@@ -321,7 +321,7 @@ def product_list(products):
                 </details>''' if len(rows) > 5 else ""
     shown = rows[:4] if rest else rows
     return f'''
-              <div class="mt-auto border-t border-line pt-4">
+              <div class="c-shop mt-auto border-t border-line pt-4">
                 <h4 class="font-bold">相关产品</h4>
                 <ul class="mt-2 grid gap-2">{"".join(shown)}
                 </ul>{rest}
@@ -336,16 +336,16 @@ def card(v, videos, content, with_year=False):
     recent = v in videos[:RECENT]
     products = info["products"] if "products" in info else auto_products(v, videos) if recent else []
     pic = cover_file(v["id"])
-    text = f'\n              <p class="leading-relaxed">{e(info["summary"])}</p>' if info.get("summary") else ""
+    text = f'\n              <p class="c-text leading-relaxed">{e(info["summary"])}</p>' if info.get("summary") else ""
     shop = product_list([x for x in products if x["url"] in urls(v.get("raw", ""))])
     push = "" if shop else "mt-auto "
     return f'''
-          <article class="relative flex flex-col border-2 border-line bg-panel">
-            <div class="relative aspect-video overflow-hidden bg-raised">
+          <article class="c-card relative flex flex-col border-2 border-line bg-panel">
+            <div class="c-pic relative aspect-video overflow-hidden bg-raised">
               {cover(pic)}
               <span class="absolute left-3 top-3 rounded bg-night px-2 py-0.5 text-sm font-bold text-snow">{date}</span>
             </div>
-            <div class="flex grow flex-col gap-3 p-5">
+            <div class="c-body flex grow flex-col gap-3 p-5">
               <h3 class="wrap-anywhere text-xl font-bold leading-snug">{e(v["title"])}</h3>{text}{shop}
               <a href="{e(v["link"])}" target="_blank" rel="noopener" class="after:absolute after:inset-0 {push}inline-flex min-h-11 items-center self-start font-bold text-volt underline decoration-2 underline-offset-4 hover:text-snow">看完整快讯</a>
             </div>
@@ -361,16 +361,16 @@ def post_card(p, content, with_year=False):
     title, text = info.get("title", title), info.get("summary", text)
     badge = "rounded bg-night px-2 py-0.5 text-sm font-bold text-snow"
     pic = f'''
-            <div class="relative aspect-square bg-raised">
+            <div class="c-pic relative aspect-square bg-raised">
               <img src="{e(p["pic"])}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
             </div>''' if p["pic"] else ""
     day = f'\n              <p><span class="{badge}">{date}</span></p>'
     shop = product_list([x for x in info.get("products", []) if x["url"] in urls(p["raw"])])
     push = "" if shop else "mt-auto "
-    body = f'\n              <p class="wrap-anywhere leading-relaxed">{e(text)}</p>' if text else ""
+    body = f'\n              <p class="c-text wrap-anywhere leading-relaxed">{e(text)}</p>' if text else ""
     return f'''
-          <article class="relative flex flex-col border-2 border-line bg-panel">{pic}
-            <div class="flex grow flex-col gap-3 p-5">{day}
+          <article class="c-card relative flex flex-col border-2 border-line bg-panel">{pic}
+            <div class="c-body flex grow flex-col gap-3 p-5">{day}
               <h3 class="wrap-anywhere text-xl font-bold leading-snug">{e(title)}</h3>{body}{shop}
               <a href="{e(p["link"])}" target="_blank" rel="noopener" class="after:absolute after:inset-0 {push}inline-flex min-h-11 items-center self-start font-bold text-volt underline decoration-2 underline-offset-4 hover:text-snow">看完整贴文</a>
             </div>
@@ -550,7 +550,7 @@ def phone_card(p, days, today, video, link):
     film = f'\n                <a href="{e(video)}" target="_blank" rel="noopener" class="flex min-h-12 items-center justify-center border-2 border-snow px-4 font-bold hover:border-volt hover:bg-volt hover:text-night">看杰哥的影片</a>' if video else ""
     buy = f'\n                <a href="{e(link)}" target="_blank" rel="noopener sponsored" class="flex min-h-12 items-center justify-center bg-volt px-4 font-bold text-night hover:bg-snow">去 Shopee 看价格</a>' if link else ""
     links = f'''
-              <div class="mt-auto grid gap-2.5">{buy}{film}
+              <div class="p-links mt-auto grid gap-2.5">{buy}{film}
               </div>''' if buy or film else ""
     price = f'''
               <p class="whitespace-nowrap"><span class="block text-sm font-bold">官方价</span><span class="font-display text-4xl leading-none">{money(p["official"])}</span></p>''' if p.get("official") else ""
@@ -559,16 +559,16 @@ def phone_card(p, days, today, video, link):
         pic = f'''
             <img src="assets/phones/{e(p["id"])}.webp" alt="{e(p["name"])} 外观" width="720" height="340" loading="lazy" class="h-auto w-full bg-raised">'''
     return f'''
-          <article data-tags="{e(" ".join(p["tags"]))}" class="flex flex-col bg-panel">{pic}
-            <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b-4 border-night bg-volt px-5 py-3 text-night">
+          <article data-tags="{e(" ".join(p["tags"]))}" class="p-card flex flex-col bg-panel">{pic}
+            <div class="p-head flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b-4 border-night bg-volt px-5 py-3 text-night">
               <div>
                 <h4 class="text-lg font-bold">{e(p["name"])}</h4>
                 <p>{e(p["spec"])}</p>
               </div>{price}
             </div>
-            <div class="flex grow flex-col gap-4 p-5">
-              <ul class="flex flex-wrap gap-2" aria-label="适合">{chips}</ul>{pitch}{table}
-              <ul class="list-disc space-y-1.5 pl-5 leading-relaxed marker:text-volt">{pros}
+            <div class="p-body flex grow flex-col gap-4 p-5">
+              <ul class="p-tags flex flex-wrap gap-2" aria-label="适合">{chips}</ul>{pitch}{table}
+              <ul class="p-pros list-disc space-y-1.5 pl-5 leading-relaxed marker:text-volt">{pros}
               </ul>{note}{links}
             </div>
           </article>'''
@@ -640,7 +640,7 @@ def gear_section(ranking, prices, videos, fb, posts):
       <div class="wrap">
         <h2 id="gear-title" class="h-section">手机推荐</h2>
         <p class="mt-3 text-lg">按价格分四档，不分排名。有「看杰哥的影片」按钮的，就是杰哥拍过的。</p>
-        <div role="group" aria-label="按用途筛选" class="mt-6 flex flex-wrap gap-2.5">{buttons}
+        <div role="group" aria-label="按用途筛选" class="p-filter mt-6 flex flex-wrap gap-2.5">{buttons}
         </div>{tiers}
         <p class="mt-8 text-sm leading-relaxed">官方价查于 {d.year}年{d.month}月{d.day}日，之后可能有变。{extra}</p>
       </div>{FILTER_JS}
@@ -698,14 +698,14 @@ def more(cards, older=""):
             <button type="button"{source} data-again class="mt-6 {look}">再看更多</button>'''
     if older:
         button += '''
-            <template><article class="relative flex flex-col border-2 border-line bg-panel">
-              <div class="relative aspect-video overflow-hidden bg-raised">
+            <template><article class="c-card relative flex flex-col border-2 border-line bg-panel">
+              <div class="c-pic relative aspect-video overflow-hidden bg-raised">
                 <img src="data:," alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover"><img src="data:," alt="" loading="lazy" class="absolute inset-0 h-full w-full object-contain">
                 <span class="absolute left-3 top-3 rounded bg-night px-2 py-0.5 text-sm font-bold text-snow"></span>
               </div>
-              <div class="flex grow flex-col gap-3 p-5">
+              <div class="c-body flex grow flex-col gap-3 p-5">
                 <h3 class="wrap-anywhere text-xl font-bold leading-snug">标题</h3>
-                <p class="leading-relaxed empty:hidden"></p>
+                <p class="c-text leading-relaxed empty:hidden"></p>
                 <a href="#news" target="_blank" rel="noopener" class="after:absolute after:inset-0 mt-auto inline-flex min-h-11 items-center self-start font-bold text-volt underline decoration-2 underline-offset-4 hover:text-snow">看完整快讯</a>
               </div>
             </article></template>'''

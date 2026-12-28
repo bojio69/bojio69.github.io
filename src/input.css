@@ -1,0 +1,41 @@
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "../update.py";
+
+@font-face {
+  font-family: "Smiley Sans";
+  src: url("../fonts/SmileySans-Oblique.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* 品牌颜色和字体：改这里，然后运行 npm run build */
+@theme {
+  --color-night: #131a32;   /* 背景 */
+  --color-snow: #f8faff;    /* 主要文字 */
+  --color-volt: #d4ff43;    /* 强调色 */
+  --color-panel: #1f2950;   /* 卡片，由背景色调亮 */
+  --color-raised: #2b3765;  /* 产品图占位 */
+  --color-line: #7785b8;    /* 边框 */
+  --font-display: "Smiley Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 4rem; }
+  h1, h2, h3, p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-volt); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .social { @apply inline-flex min-h-11 items-center rounded-full bg-panel px-5 font-bold text-snow ring-1 ring-inset ring-line hover:bg-volt hover:text-night hover:ring-volt; }
+  .h-section { @apply font-display text-5xl leading-tight sm:text-6xl; }
+}
+
+@media (width < 48rem) {
+  #gear [data-fold="on"] > article:nth-of-type(n + 3) { display: none; }
+}

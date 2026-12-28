@@ -1,0 +1,9 @@
+node_modules
+__pycache__
+_site
+*.log
+*.tmp
+index.backup.html
+facebook.json
+youtube.json
+shopee.json

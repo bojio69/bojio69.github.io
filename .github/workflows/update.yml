@@ -1,0 +1,68 @@
+name: 更新网站
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"   # 每半小时一次
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Asia/Kuala_Lumpur
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 读取权杖
+        env:
+          FACEBOOK_JSON: ${{ secrets.FACEBOOK_JSON }}
+          YOUTUBE_JSON: ${{ secrets.YOUTUBE_JSON }}
+        run: |
+          mkdir -p ~/.config/bojio && chmod 700 ~/.config/bojio
+          if [ -n "$FACEBOOK_JSON" ]; then printf '%s' "$FACEBOOK_JSON" > ~/.config/bojio/facebook.json; fi
+          if [ -n "$YOUTUBE_JSON" ]; then printf '%s' "$YOUTUBE_JSON" > ~/.config/bojio/youtube.json; fi
+
+      - name: 抓新视频和新贴文
+        run: python3 update.py || echo "有些来源这次读不到，先用上次的资料"
+
+      - name: 保存变动
+        run: |
+          git config user.name "BOJIO 网站自动更新"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "自动更新"
+          git pull --rebase
+          git push
+
+      - name: 整理要公开的文件
+        run: |
+          mkdir _site
+          cp -r index.html css assets fonts _site/
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: Facebook 连接失效时发出提醒
+        run: |
+          if grep -q "读不到 Facebook" update.log; then
+            echo "::error::Facebook 读不到，可能要重新连接"
+            exit 1
+          fi

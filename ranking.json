@@ -1,0 +1,526 @@
+{
+ "updated": "2026-12-28",
+ "tags": [
+  "性能",
+  "摄影",
+  "均衡",
+  "续航"
+ ],
+ "tiers": [
+  {
+   "name": "低端",
+   "range": "RM1,000 以下",
+   "phones": [
+    {
+     "id": "spark50",
+     "name": "TECNO SPARK 50 5G",
+     "spec": "4GB + 128GB",
+     "tags": [
+      "均衡"
+     ],
+     "link": "https://s.shopee.com.my/AAJUaG1nsY",
+     "pros": [
+      "6500mAh 电池，45W 快充",
+      "120Hz 屏幕"
+     ],
+     "search": "TECNO SPARK 50 5G",
+     "must": [
+      "spark 50",
+      "5g"
+     ],
+     "note": "屏幕是 720p",
+     "video": "https://www.youtube.com/shorts/9mYVluPgk3Y",
+     "pitch": "花小钱就能用上 5G，刷视频、聊天、追剧都顺"
+    },
+    {
+     "id": "honor500smart",
+     "name": "HONOR 500 Smart",
+     "spec": "8GB + 256GB",
+     "tags": [
+      "均衡"
+     ],
+     "link": "https://s.shopee.com.my/8fUYQKweBB",
+     "pros": [
+      "8GB 内存",
+      "50MP 主摄"
+     ],
+     "search": "HONOR 500 Smart",
+     "must": [
+      "500 smart"
+     ],
+     "official": 999,
+     "note": "充电只有 15W",
+     "pitch": "不到一千块就有 256GB，照片和 App 不怕装不下"
+    },
+    {
+     "id": "noteedge",
+     "name": "Infinix NOTE Edge",
+     "spec": "8GB + 256GB",
+     "tags": [
+      "性能",
+      "均衡"
+     ],
+     "link": "https://s.shopee.com.my/6fjU2b5wg9",
+     "pros": [
+      "机身只有 7.2mm 厚",
+      "Dimensity 7100 处理器，6500mAh 电池"
+     ],
+     "search": "Infinix NOTE Edge",
+     "must": [
+      "note edge"
+     ],
+     "official": 999,
+     "pitch": "又薄又好看，不到一千块就有 1.5K 曲面屏"
+    },
+    {
+     "id": "redmi17",
+     "name": "Redmi 17 5G",
+     "spec": "4GB + 128GB",
+     "tags": [
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/20xeU3rZ0u",
+     "pros": [
+      "6.9 寸 120Hz 屏幕",
+      "7500mAh 电池，45W 快充"
+     ],
+     "search": "Redmi 17 5G",
+     "must": [
+      "redmi 17",
+      "5g"
+     ],
+     "official": 799,
+     "note": "屏幕是 720p，内存 4GB",
+     "pitch": "屏幕大、电池大，追剧刷视频可以看很久"
+    },
+    {
+     "id": "a6c",
+     "name": "OPPO A6c",
+     "spec": "4GB + 128GB",
+     "tags": [
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/8VB8E6UvrO",
+     "pros": [
+      "7000mAh 电池",
+      "120Hz 屏幕"
+     ],
+     "search": "OPPO A6c",
+     "must": [
+      "a6c"
+     ],
+     "official": 699,
+     "note": "只支持 4G，充电 15W",
+     "pitch": "价格低、电池大，适合长辈或当备用机"
+    },
+    {
+     "id": "y11d",
+     "name": "vivo Y11d",
+     "spec": "4GB + 128GB",
+     "tags": [
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/6VQ3qNqgLt",
+     "pros": [
+      "6500mAh 电池，44W 快充",
+      "IP65 防尘防水"
+     ],
+     "search": "vivo Y11d",
+     "must": [
+      "y11d"
+     ],
+     "official": 799,
+     "note": "只支持 4G",
+     "pitch": "电池大、充电快，还能防水溅"
+    }
+   ]
+  },
+  {
+   "name": "中端",
+   "range": "RM1,000 到 RM2,500",
+   "phones": [
+    {
+     "id": "neo5gt",
+     "name": "nubia Neo 5 GT 5G",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "性能"
+     ],
+     "link": "https://s.shopee.com.my/8fPal1PSuQ",
+     "pros": [
+      "550Hz 游戏肩键，144Hz AMOLED 屏幕",
+      "6210mAh 电池，80W 快充"
+     ],
+     "search": "nubia Neo 5 GT 5G",
+     "must": [
+      "neo 5 gt"
+     ],
+     "official": 1799,
+     "video": "https://www.facebook.com/reel/1337222138302958/",
+     "pitch": "中端价就有内置散热风扇，专门为打机设计"
+    },
+    {
+     "id": "v80fe",
+     "name": "vivo V80 FE",
+     "spec": "6GB + 256GB",
+     "tags": [
+      "摄影"
+     ],
+     "link": "https://s.shopee.com.my/4fyfqx7g9V",
+     "pros": [
+      "7000mAh 电池，90W 快充",
+      "IP68 和 IP69 防水防尘"
+     ],
+     "search": "vivo V80 FE",
+     "must": [
+      "v80 fe"
+     ],
+     "official": 2399,
+     "pitch": "三颗镜头都是 50MP 蔡司，拍照配置很齐"
+    },
+    {
+     "id": "x9epro",
+     "name": "HONOR X9e Pro",
+     "spec": "8GB + 256GB",
+     "tags": [
+      "均衡",
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/60SPam78b1",
+     "pros": [
+      "80W 快充",
+      "IP69K 防水，108MP 主摄"
+     ],
+     "search": "HONOR X9e Pro",
+     "must": [
+      "x9e pro"
+     ],
+     "official": 1899,
+     "video": "https://www.facebook.com/reel/2387401918459377/",
+     "pitch": "耐摔加超大电池，11,000mAh 是这份推荐里最大的"
+    },
+    {
+     "id": "v80lite",
+     "name": "vivo V80 Lite 5G",
+     "spec": "6GB + 128GB",
+     "tags": [
+      "均衡",
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/5qAQiSl6B0",
+     "pros": [
+      "1.5K 120Hz OLED 屏幕",
+      "44W 快充"
+     ],
+     "search": "vivo V80 Lite 5G",
+     "must": [
+      "v80 lite"
+     ],
+     "official": 1499,
+     "video": "https://www.facebook.com/reel/1615390560378966/",
+     "pitch": "一千多就有 10,000mAh 电池，不用天天充电"
+    },
+    {
+     "id": "note17promax",
+     "name": "Redmi Note 17 Pro Max 5G",
+     "spec": "8GB + 256GB",
+     "tags": [
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/9fKZjsRGXW",
+     "pros": [
+      "Snapdragon 6 Gen 5 处理器"
+     ],
+     "search": "Redmi Note 17 Pro Max 5G",
+     "must": [
+      "note 17 pro max"
+     ],
+     "official": 1999,
+     "video": "https://www.facebook.com/reel/27476084895403772/",
+     "pitch": "电池大，充电也快，10,000mAh 配 100W 快充"
+    },
+    {
+     "id": "a7promax",
+     "name": "OPPO A7 Pro Max 5G",
+     "spec": "8GB + 256GB",
+     "tags": [
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/9AQuDOiW09",
+     "pros": [
+      "10,000mAh 电池，80W 快充",
+      "6.78 寸 1.5K AMOLED 屏幕"
+     ],
+     "search": "OPPO A7 Pro Max 5G",
+     "must": [
+      "a7 pro max"
+     ],
+     "official": 2499,
+     "note": "机身 224g，偏重",
+     "video": "https://www.youtube.com/watch?v=tSR6kkC2D-E",
+     "pitch": "大屏幕加大电池，追剧、刷视频更过瘾"
+    }
+   ]
+  },
+  {
+   "name": "高端",
+   "range": "RM2,500 到 RM4,000",
+   "phones": [
+    {
+     "id": "f9ultra",
+     "name": "POCO F9 Ultra",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "性能",
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/5LCUNmhBCI",
+     "pros": [
+      "Snapdragon 8 Elite Gen 5，185Hz 屏幕",
+      "8050mAh 电池，100W 快充"
+     ],
+     "search": "POCO F9 Ultra",
+     "must": [
+      "f9 ultra"
+     ],
+     "official": 3599,
+     "video": "https://www.facebook.com/reel/4061110207528373/",
+     "pitch": "三千多就有旗舰处理器，性能拉满"
+    },
+    {
+     "id": "iqoo16s",
+     "name": "iQOO 16s",
+     "spec": "8GB + 256GB",
+     "tags": [
+      "性能",
+      "均衡"
+     ],
+     "link": "https://s.shopee.com.my/1BOVums0zi",
+     "pros": [
+      "Snapdragon 8s Gen 4 处理器",
+      "7650mAh 电池"
+     ],
+     "search": "iQOO 16s",
+     "must": [
+      "iqoo 16s"
+     ],
+     "official": 3199,
+     "video": "https://www.youtube.com/watch?v=Ew2GDSOg0aA",
+     "pitch": "小巧好拿，打机、拍照、追剧都顾得到"
+    },
+    {
+     "id": "iqoo15r",
+     "name": "iQOO 15R",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "性能",
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/1CoeuIHLw",
+     "pros": [
+      "Snapdragon 8 Gen 5，144Hz 屏幕",
+      "7600mAh 电池"
+     ],
+     "search": "iQOO 15R",
+     "must": [
+      "iqoo 15r"
+     ],
+     "official": 3199,
+     "pitch": "打机打得久，大电池配 100W 快充"
+    },
+    {
+     "id": "honor600pro",
+     "name": "HONOR 600 Pro",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "摄影",
+      "均衡"
+     ],
+     "link": "https://s.shopee.com.my/60U1nn8pog",
+     "pros": [
+      "Snapdragon 8 Elite 处理器",
+      "7000mAh 电池，80W 快充"
+     ],
+     "search": "HONOR 600 Pro",
+     "must": [
+      "600 pro"
+     ],
+     "official": 3099,
+     "video": "https://www.facebook.com/reel/2233654860785661/",
+     "pitch": "200MP 主摄加 AI 相机，拍照是重点"
+    },
+    {
+     "id": "x300fe",
+     "name": "vivo X300 FE",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "摄影"
+     ],
+     "link": "https://s.shopee.com.my/6q38nOOsOw",
+     "pros": [
+      "50MP 蔡司长焦，6.31 寸屏幕",
+      "6500mAh 电池，90W 快充"
+     ],
+     "search": "vivo X300 FE",
+     "must": [
+      "x300 fe"
+     ],
+     "official": 3299,
+     "video": "https://www.facebook.com/reel/1773034507743906/",
+     "pitch": "又小又轻，还能外接 200mm 增距镜拍远处"
+    },
+    {
+     "id": "reno16pro",
+     "name": "OPPO Reno16 Pro 5G",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "摄影"
+     ],
+     "link": "https://s.shopee.com.my/70IQXKMVq0",
+     "pros": [
+      "6.32 寸 144Hz 屏幕",
+      "6700mAh 电池"
+     ],
+     "search": "OPPO Reno16 Pro 5G",
+     "must": [
+      "reno",
+      "16 pro"
+     ],
+     "official": 3699,
+     "video": "https://www.facebook.com/reel/1403878621573181/",
+     "pitch": "小屏手机也有 200MP 镜头，好拿又会拍"
+    }
+   ]
+  },
+  {
+   "name": "旗舰",
+   "range": "RM4,000 以上",
+   "phones": [
+    {
+     "id": "iqoo16",
+     "name": "iQOO 16",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "性能"
+     ],
+     "link": "https://s.shopee.com.my/7Kz9G9PKby",
+     "pros": [
+      "Snapdragon 8 Elite Extreme Gen 6",
+      "三颗 50MP 镜头"
+     ],
+     "search": "iQOO 16",
+     "must": [
+      "iqoo 16"
+     ],
+     "official": 5799,
+     "video": "https://www.youtube.com/watch?v=B1GE0mg5DsI",
+     "pitch": "2K 高清和 165Hz 高刷一起有，电竞和影像都强"
+    },
+    {
+     "id": "redmagic12pro",
+     "name": "REDMAGIC 12 Pro",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "性能",
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/7VIV5E6mdC",
+     "pros": [
+      "185Hz 屏幕，RedCore R5 游戏芯片",
+      "8400mAh 电池"
+     ],
+     "search": "REDMAGIC 12 Pro",
+     "must": [
+      "magic",
+      "12 pro"
+     ],
+     "official": 4499,
+     "video": "https://www.facebook.com/reel/2403800600432826/",
+     "pitch": "真正的电竞手机，自带风扇和双液冷"
+    },
+    {
+     "id": "magic9promax",
+     "name": "HONOR Magic9 Pro Max",
+     "spec": "12GB + 512GB",
+     "tags": [
+      "摄影",
+      "续航"
+     ],
+     "link": "https://s.shopee.com.my/2BGcMN29mX",
+     "pros": [
+      "双 200MP 镜头",
+      "8000mAh 电池"
+     ],
+     "search": "HONOR Magic9 Pro Max",
+     "must": [
+      "magic",
+      "9 pro max"
+     ],
+     "official": 5999,
+     "video": "https://www.youtube.com/watch?v=xZeje8iutZg",
+     "pitch": "和 ARRI 合作的电影级影像，拍视频和人像特别强"
+    },
+    {
+     "id": "x500promax",
+     "name": "vivo X500 Pro Max",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "摄影"
+     ],
+     "link": "https://s.shopee.com.my/8KqbgV1Deu",
+     "pros": [
+      "7800mAh 电池"
+     ],
+     "search": "vivo X500 Pro Max",
+     "must": [
+      "x500 pro max"
+     ],
+     "official": 6399,
+     "video": "https://www.facebook.com/reel/1005177695964168/",
+     "pitch": "长焦是重点，200MP 蔡司镜头拍远处更清楚"
+    },
+    {
+     "id": "findx10",
+     "name": "OPPO Find X10",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "摄影",
+      "均衡"
+     ],
+     "link": "https://s.shopee.com.my/5Au8tPCkKX",
+     "pros": [
+      "主摄和长焦都是 200MP",
+      "8000mAh 电池，80W 快充"
+     ],
+     "search": "OPPO Find X10",
+     "must": [
+      "find x10"
+     ],
+     "official": 4999,
+     "video": "https://www.facebook.com/reel/1113042394961723/",
+     "pitch": "标准版就有双 200MP 哈苏镜头，不用买到 Pro"
+    },
+    {
+     "id": "mi18promax",
+     "name": "Xiaomi 18 Pro Max",
+     "spec": "12GB + 256GB",
+     "tags": [
+      "摄影",
+      "均衡"
+     ],
+     "link": "https://s.shopee.com.my/6VPxkXq2PC",
+     "pros": [
+      "双 200MP 徕卡镜头",
+      "7050mAh 电池，100W 快充"
+     ],
+     "search": "Xiaomi 18 Pro Max",
+     "must": [
+      "18 pro max"
+     ],
+     "official": 5999,
+     "pitch": "背面多一块副屏，还有硬件级防窥屏"
+    }
+   ]
+  }
+ ]
+}

@@ -40,6 +40,7 @@ START, END = "<!-- videos:start -->", "<!-- videos:end -->"
 POSTS = ROOT / "posts.json"  # 已经收集到的 Facebook 贴文
 FB_VIDEOS = ROOT / "fb_videos.json"  # 主页影片清单，用来找每款手机有没有拍过
 FB_DATE = ROOT / "fb_videos.date"  # 上一次读主页影片清单的时间
+SMALL = ROOT / "assets" / "small"
 POST_PICS = ROOT / "assets" / "posts"
 FB_KEY = Path.home() / ".config" / "bojio" / "facebook.json"  # 放在网站文件夹外面，不会被发布
 FB_API = os.environ.get("BOJIO_FB_API") or "https://graph.facebook.com/v26.0"
@@ -249,6 +250,25 @@ def build_videos(fb):
     return sorted(videos, key=lambda v: v["date"], reverse=True)
 
 
+def small(path, width):
+    """网页用的小图（WebP），第一次用到时才制作，原图留着。"""
+    source = ROOT / path
+    target = SMALL / f"{source.stem}.webp" if width == 420 else SMALL / f"{source.stem}-{width}.webp"
+    if not target.exists():
+        try:
+            from PIL import Image
+            image = Image.open(source).convert("RGB")
+        except (ImportError, OSError):
+            return path
+        if image.width > width:
+            image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
+        out = io.BytesIO()
+        image.save(out, "WEBP", quality=68, method=6)
+        SMALL.mkdir(parents=True, exist_ok=True)
+        save(target, out.getvalue())
+    return target.relative_to(ROOT).as_posix()
+
+
 def cover_file(vid):
     """封面文件。-v 结尾的是直式影片。"""
     for name in (f"{vid}.jpg", f"{vid}-v.jpg"):
@@ -289,7 +309,12 @@ def fetch_covers(videos, now):
 def cover(pic):
     """直式封面完整显示，两边用同一张图模糊后补满。"""
     e = html.escape
-    if not pic.endswith("-v.jpg"):
+    big = small(pic, 640)
+    pic, tall = small(pic, 420), pic.endswith("-v.jpg")
+    if not tall:
+        if big != pic:
+            return (f'<img src="{e(pic)}" srcset="{e(pic)} 420w, {e(big)} 640w" sizes="(width < 48rem) 8.5rem, 23rem" alt="" '
+                    f'loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">')
         return f'<img src="{e(pic)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">'
     return (f'<img src="{e(pic)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-lg">'
             f'<img src="{e(pic)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-contain">')
@@ -365,7 +390,7 @@ def post_card(p, content, with_year=False):
     badge = "rounded bg-night px-2 py-0.5 text-sm font-bold text-snow"
     pic = f'''
             <div class="c-pic relative aspect-square bg-raised">
-              <img src="{e(p["pic"])}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
+              <img src="{e(small(p["pic"], 420))}" srcset="{e(small(p["pic"], 420))} 420w, {e(small(p["pic"], 720))} 720w" sizes="(width < 48rem) 8.5rem, 23rem" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
             </div>''' if p["pic"] else ""
     day = f'\n              <p><span class="{badge}">{date}</span></p>'
     shop = product_list([x for x in info.get("products", []) if x["url"] in urls(p["raw"])])
@@ -586,16 +611,32 @@ FILTER_JS = """
           const gear = e.currentTarget, m = e.target.closest("[data-more]"), b = e.target.closest("[data-filter]");
           if (!m && !b) return;
           const cards = [...gear.querySelectorAll("article")];
-          const change = () => {
-            for (const c of cards) c.classList.remove("pre");
-            if (m) {
-              const t = m.previousElementSibling, open = t.dataset.fold === "on";
-              t.dataset.fold = open ? "off" : "on";
-              m.setAttribute("aria-expanded", open);
-              m.textContent = open ? "收起" : m.dataset.more;
-              if (!open) t.previousElementSibling.scrollIntoView({ behavior: "instant" });
+          const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          // 新出现的卡片一张张浮出来
+          const float = (list) => {
+            if (still) return;
+            list.forEach((c, i) => c.animate([{ opacity: 0, translate: "0 2rem" }, { opacity: 1, translate: "0 0" }],
+              { duration: 450, delay: i * 90, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" }));
+          };
+          if (m) {
+            const t = m.previousElementSibling, open = t.dataset.fold === "on", rest = [...t.querySelectorAll("article")].slice(2);
+            m.setAttribute("aria-expanded", open);
+            m.textContent = open ? "收起" : m.dataset.more;
+            if (open) {
+              for (const c of rest) c.classList.remove("pre");
+              t.dataset.fold = "off";
+              float(rest);
               return;
             }
+            const close = () => { t.dataset.fold = "on"; t.previousElementSibling.scrollIntoView({ behavior: "instant", block: "start" }); };
+            if (still) return close();
+            const out = rest.map((c) => c.animate({ opacity: 0, translate: "0 1rem" }, { duration: 180, fill: "forwards" }));
+            Promise.all(out.map((a) => a.finished)).then(() => { close(); out.forEach((a) => a.cancel()); });
+            return;
+          }
+          const before = new Set(cards.filter((c) => c.offsetParent));
+          const change = () => {
+            for (const c of cards) c.classList.remove("pre");
             const want = b.dataset.filter;
             for (const x of gear.querySelectorAll("[data-more]")) {
               x.hidden = Boolean(want);
@@ -613,7 +654,10 @@ FILTER_JS = """
               t.querySelector("[data-empty]").hidden = shown > 0;
             }
           };
-          if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+          if (!document.startViewTransition || still) {
+            change();
+            return float(cards.filter((c) => c.offsetParent && !before.has(c)));
+          }
           cards.forEach((c, i) => { c.style.viewTransitionName = "phone-" + i; });
           document.startViewTransition(change).finished.finally(() => cards.forEach((c) => { c.style.viewTransitionName = ""; }));
         });
@@ -688,11 +732,12 @@ try {
       c.querySelector("a").href = link;
       c.querySelector("p").textContent = text;
       img[0].src = pic;
-      if (pic.endsWith("-v.jpg")) { img[0].classList.add("scale-125", "opacity-50", "blur-lg"); img[1].src = pic; img[0].parentNode.classList.add("c-tall"); }
+      if (pic.endsWith("-v.webp")) { img[0].classList.add("scale-125", "opacity-50", "blur-lg"); img[1].src = pic; img[0].parentNode.classList.add("c-tall"); }
       else img[1].remove();
       box.append(c);
       if (i %% 3 === 2) await frame();
     }
+    for (const x of b.items.slice(0, 24)) new Image().src = x[3];  // 先下载下一批的照片
     if (!b.items.length) b.remove();
   }
 } catch { b.textContent = "读取失败，再按一次"; }
@@ -745,7 +790,7 @@ def update():
         fetch_covers(videos, now)
         shown = [v for v in videos if cover_file(v["id"])]  # 封面还没存好的先不放
         older = [[v["title"], "{0.year}年{0.month}月{0.day}日".format(datetime.fromisoformat(v["date"])), v["link"],
-                  cover_file(v["id"]), content.get(v["id"], {}).get("summary", "")] for v in shown[COUNT + INLINE:]]
+                  small(cover_file(v["id"]), 420), content.get(v["id"], {}).get("summary", "")] for v in shown[COUNT + INLINE:]]
         cards = ("".join(card(v, videos, content) for v in shown[:COUNT])
                  + more([card(v, videos, content, with_year=True) for v in shown[COUNT:COUNT + INLINE]],
                         (OLDER.name, len(older)) if older else ""))

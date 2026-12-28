@@ -30,7 +30,7 @@ jobs:
       - name: 读取权杖
         env:
           FACEBOOK_JSON: ${{ secrets.FACEBOOK_JSON }}
-          YOUTUBE_JSON: ${{ secrets.YOUTUBE_JSON }}
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
         run: python3 .github/scripts/keys.py
 
       - name: 抓新视频和新贴文

@@ -6,11 +6,13 @@ from pathlib import Path
 folder = Path.home() / ".config" / "bojio"
 folder.mkdir(parents=True, exist_ok=True, mode=0o700)
 for name, file, need in (("FACEBOOK_JSON", "facebook.json", ("page_id", "token")),
-                         ("YOUTUBE_JSON", "youtube.json", ("key",))):
+                         ("YOUTUBE_KEY", "youtube.json", ("key",))):
     text = os.environ.get(name, "").strip()
     if not text:
         print(f"{name}：还没设定")
         continue
+    if name == "YOUTUBE_KEY" and '"' not in text:  # 直接贴金钥就可以
+        text = json.dumps({"key": text})
     # 复制时常会漏掉头尾的括号，或在中间多出换行
     text = "{" * (not text.startswith("{")) + text.rstrip(",") + "}" * (not text.endswith("}"))
     try:

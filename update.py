@@ -290,9 +290,9 @@ def cover(pic):
     """直式封面完整显示，两边用同一张图模糊后补满。"""
     e = html.escape
     if not pic.endswith("-v.jpg"):
-        return f'<img src="{e(pic)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">'
-    return (f'<img src="{e(pic)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-lg">'
-            f'<img src="{e(pic)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-contain">')
+        return f'<img src="{e(pic)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">'
+    return (f'<img src="{e(pic)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-lg">'
+            f'<img src="{e(pic)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-contain">')
 
 
 def product_list(products):
@@ -344,7 +344,7 @@ def card(v, videos, content, with_year=False):
     push = "" if shop else "mt-auto "
     return f'''
           <article class="c-card relative flex flex-col border-2 border-line bg-panel">
-            <div class="c-pic relative aspect-video overflow-hidden bg-raised">
+            <div class="c-pic c-day{" c-tall" if pic.endswith("-v.jpg") else ""} relative aspect-video overflow-hidden bg-raised">
               {cover(pic)}
               <span class="absolute left-3 top-3 rounded bg-night px-2 py-0.5 text-sm font-bold text-snow">{date}</span>
             </div>
@@ -365,7 +365,7 @@ def post_card(p, content, with_year=False):
     badge = "rounded bg-night px-2 py-0.5 text-sm font-bold text-snow"
     pic = f'''
             <div class="c-pic relative aspect-square bg-raised">
-              <img src="{e(p["pic"])}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
+              <img src="{e(p["pic"])}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
             </div>''' if p["pic"] else ""
     day = f'\n              <p><span class="{badge}">{date}</span></p>'
     shop = product_list([x for x in info.get("products", []) if x["url"] in urls(p["raw"])])
@@ -671,24 +671,30 @@ def update_posts(now):
 
 
 MORE_JS = """
+const frame = () => new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 60); });
 const box = b.previousElementSibling, hidden = [...box.querySelectorAll(':scope > [hidden]')];
-hidden.slice(0, %d).forEach((x) => { x.hidden = false; });
-if (hidden.length || !b.dataset.src) { if (hidden.length <= %d && !b.dataset.src) b.remove(); return; }
 b.disabled = true;
 try {
-  b.items ??= await (await fetch(b.dataset.src)).json();
-  for (const [title, date, link, pic, text] of b.items.splice(0, %d)) {
-    const c = b.nextElementSibling.content.cloneNode(true), img = c.querySelectorAll("img");
-    c.querySelector("h3").textContent = title;
-    c.querySelector("span").textContent = date;
-    c.querySelector("a").href = link;
-    c.querySelector("p").textContent = text;
-    img[0].src = pic;
-    if (pic.endsWith("-v.jpg")) { img[0].classList.add("scale-125", "opacity-50", "blur-lg"); img[1].src = pic; }
-    else img[1].remove();
-    box.append(c);
+  if (hidden.length) {
+    // 每次画面只加 3 张，手机才不会卡
+    for (const [i, x] of hidden.slice(0, %d).entries()) { x.hidden = false; if (i %% 3 === 2) await frame(); }
+    if (hidden.length <= %d && !b.dataset.src) b.remove();
+  } else {
+    b.items ??= await (await fetch(b.dataset.src)).json();
+    for (const [i, [title, date, link, pic, text]] of b.items.splice(0, %d).entries()) {
+      const c = b.nextElementSibling.content.cloneNode(true), img = c.querySelectorAll("img");
+      c.querySelector("h3").textContent = title;
+      c.querySelector("span").textContent = date;
+      c.querySelector("a").href = link;
+      c.querySelector("p").textContent = text;
+      img[0].src = pic;
+      if (pic.endsWith("-v.jpg")) { img[0].classList.add("scale-125", "opacity-50", "blur-lg"); img[1].src = pic; img[0].parentNode.classList.add("c-tall"); }
+      else img[1].remove();
+      box.append(c);
+      if (i %% 3 === 2) await frame();
+    }
+    if (!b.items.length) b.remove();
   }
-  if (!b.items.length) b.remove();
 } catch { b.textContent = "读取失败，再按一次"; }
 b.disabled = false;
 """
@@ -709,8 +715,8 @@ def more(cards, older=""):
     if older:
         button += '''
             <template><article class="c-card relative flex flex-col border-2 border-line bg-panel">
-              <div class="c-pic relative aspect-video overflow-hidden bg-raised">
-                <img src="data:," alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover"><img src="data:," alt="" loading="lazy" class="absolute inset-0 h-full w-full object-contain">
+              <div class="c-pic c-day relative aspect-video overflow-hidden bg-raised">
+                <img src="data:," alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover"><img src="data:," alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-contain">
                 <span class="absolute left-3 top-3 rounded bg-night px-2 py-0.5 text-sm font-bold text-snow"></span>
               </div>
               <div class="c-body flex grow flex-col gap-3 p-5">

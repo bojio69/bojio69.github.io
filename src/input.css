@@ -50,18 +50,20 @@ header a:not([href="#top"])::after {
   transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 header a[data-now]::after { transform: scaleX(1); }
-.group\/p[open] > ul, .group[open] > div { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.group\/p[open] > ul { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 @keyframes rise { from { opacity: 0; translate: 0 1rem; } }
 @keyframes settle { from { scale: 1.08; } }
 @keyframes read { from { transform: scaleX(0); } }
 
+@media print { .pre { opacity: 1 !important; translate: none !important; } }
 @media (prefers-reduced-motion: no-preference) {
   a, button, summary { transition: background-color 0.2s, color 0.2s, border-color 0.2s, scale 0.2s; -webkit-tap-highlight-color: transparent; }
   .p-links a:active, .c-shop a:active, .social:active, button:active, #contact a:active, summary:active { scale: 0.96; }
   .c-card, .p-card { transition: opacity 0.4s, translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.2s, border-color 0.2s; }
-  .c-card.pre, .p-card.pre { opacity: 0; translate: 0 1.5rem; }
-  .c-card:active:not(:has(.c-shop a:active, summary:active)) { scale: 0.985; }
+  .c-card.pre, .p-card.pre { opacity: 0; translate: 0 1.5rem; transition: none; }
+  .c-card.pre.above, .p-card.pre.above { translate: 0 -1.5rem; }
+  .c-body > a:active { scale: 0.96; }
   .hero h1, .hero-text > p, .hero-text > nav { animation: rise 0.8s backwards cubic-bezier(0.2, 0.8, 0.2, 1); }
   .hero-text > p { animation-delay: 0.12s; }
   .hero-text > nav { animation-delay: 0.22s; }
@@ -118,10 +120,10 @@ header a[data-now]::after { transform: scaleX(1); }
     column-gap: 0.75rem; padding: 0.625rem; border-width: 1px;
   }
   .c-pic { grid-area: 1 / 1 / span 4; align-self: start; overflow: visible; }
-  .c-pic:has(> span) { margin-bottom: 1.375rem; }
+  .c-day { margin-bottom: 1.375rem; }
   .c-pic img.blur-lg { display: none; }
-  .c-pic:has(img[src$="-v.jpg"]) { aspect-ratio: 4 / 5; }
-  .c-pic img[src$="-v.jpg"]:last-of-type { object-fit: cover; object-position: 50% 20%; }
+  .c-tall { aspect-ratio: 4 / 5; }
+  .c-tall img { object-fit: cover; object-position: 50% 20%; }
   .c-pic > span { left: 0; top: 100%; padding: 0.1875rem 0 0; font-size: 0.8125rem; font-weight: 400; background: none; }
   .c-body { display: contents; }
   .c-body > * { grid-column: 2; }

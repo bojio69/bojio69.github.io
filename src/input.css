@@ -45,13 +45,19 @@
   .h-section { font-size: 2.25rem; }
   .h-section + p { margin-top: 0.25rem; font-size: 1rem; }
 
-  /* 首页：名字和照片并排 */
-  .hero { grid-template-columns: 1fr 39%; gap: 0 0.75rem; align-items: center; padding-block: 1rem 0.5rem; }
-  .hero-text { display: contents; }
-  .hero h1 { font-size: clamp(4.5rem, 25vw, 9rem); line-height: 1.08; }
-  .hero > img { grid-area: 1 / 2; }
-  .hero-text > p, .hero-text > nav { grid-column: 1 / -1; max-width: none; }
-  .hero-text > p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.5; }
+  /* 首页：照片铺满上方，往下虚化成背景的深蓝 */
+  .hero { --photo: min(125vw, 36rem); position: relative; display: grid; gap: 0; padding-block: 0 0.5rem; }
+  .hero > img {
+    grid-area: 1 / 1; align-self: start; justify-self: start; aspect-ratio: auto;
+    width: calc(100% + 2rem); max-width: none; margin-inline: -1rem; height: var(--photo); object-position: 50% 35%;
+  }
+  .hero::before, .hero::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--photo) + 1px); pointer-events: none; }
+  .hero::before { z-index: 1; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); mask-image: linear-gradient(transparent 55%, #000 82%); -webkit-mask-image: linear-gradient(transparent 55%, #000 82%); }
+  .hero::after { z-index: 1; background: linear-gradient(transparent 42%, color-mix(in srgb, var(--color-night) 55%, transparent) 64%, color-mix(in srgb, var(--color-night) 90%, transparent) 80%, var(--color-night) 96%); }
+  .hero-text { grid-area: 1 / 1; z-index: 2; padding-top: calc(var(--photo) * 0.69); }
+  .hero h1 { font-size: clamp(3.75rem, 21.5vw, 8rem); line-height: 1.1; white-space: nowrap; }
+  .hero h1 > span { display: inline; }
+  .hero-text > p { max-width: none; margin-top: 0.5rem; font-size: 1.125rem; line-height: 1.5; }
   .hero-text > nav { margin-top: 0.875rem; }
   .hero ul { gap: 0.5rem; }
   .social { padding-inline: 0.875rem; font-size: 0.9375rem; }
@@ -100,13 +106,13 @@
   .p-filter button { flex: 1; padding-inline: 0; font-size: 0.9375rem; }
   .p-card:not([hidden]) { display: grid; grid-template-columns: 8.5rem 1fr; }
   .p-card > img { height: 100%; min-height: 5.75rem; object-fit: cover; object-position: 50% 100%; }
-  .p-head { flex-direction: column; flex-wrap: nowrap; align-items: start; justify-content: center; gap: 0.125rem; padding: 0.5rem 0.75rem; border: 0; }
+  .p-head { flex-direction: column; flex-wrap: nowrap; align-items: start; justify-content: center; gap: 0.125rem; padding: 0.625rem 0.75rem 0; border: 0; color: var(--color-snow); background: none; }
   .p-head:first-child { grid-column: 1 / -1; }
-  .p-head h4 { font-size: 1rem; line-height: 1.25; }
+  .p-head h4 { font-size: 1.0625rem; line-height: 1.25; }
   .p-head h4 + p { font-size: 0.8125rem; }
   .p-head > p { display: flex; align-items: baseline; gap: 0.375rem; }
-  .p-head > p > span:first-child { font-size: 0.75rem; }
-  .p-head > p > span:last-child { font-size: 1.625rem; }
+  .p-head > p > span:first-child { font-size: 0.75rem; font-weight: 400; }
+  .p-head > p > span:last-child { color: var(--color-volt); font-size: 1.5rem; }
   .p-body { grid-column: 1 / -1; gap: 0.375rem; padding: 0.75rem; }
   .p-tags { display: none; }
   .p-body > p { font-size: 0.9375rem; line-height: 1.5; }

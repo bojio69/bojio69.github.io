@@ -11,6 +11,7 @@ import functools
 import hashlib
 import html
 import http.server
+import io
 import json
 import os
 import re
@@ -21,24 +22,20 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-CHANNEL_ID = "UC7IzAPyjg3FccyimhPuaH0w"  # 傑哥BOJIO
 COUNT = 3            # 直接显示几个视频，其余的收进「更多」
 EVERY_MINUTES = 10   # 多久检查一次
 PORT = 3000
-RETRY_WAITS = (10, 30)  # YouTube 偶尔会读取失败，隔几秒再试
 
 ROOT = Path(__file__).resolve().parent
 PAGE = ROOT / "index.html"
-ARCHIVE = ROOT / "videos.json"  # 已经收集到的视频记录
+ARCHIVE = ROOT / "videos.json"  # 最新 60 个视频的原文，写介绍时用
 CONTENT = ROOT / "content.json"  # 每期的原创摘要和产品链接
 LOG = ROOT / "update.log"  # 运行记录，出问题时看这里
 THUMBS = ROOT / "assets" / "thumbs"
-FEED = os.environ.get("BOJIO_FEED") or f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
 START, END = "<!-- videos:start -->", "<!-- videos:end -->"
 POSTS = ROOT / "posts.json"  # 已经收集到的 Facebook 贴文
 FB_VIDEOS = ROOT / "fb_videos.json"  # 主页影片清单，用来找每款手机有没有拍过
@@ -52,14 +49,14 @@ SHOPEE_KEY = FB_KEY.with_name("shopee.json")  # python3 shopee_setup.py
 SHOPEE_API = os.environ.get("BOJIO_SHOPEE_API") or "https://open-api.affiliate.shopee.com.my/graphql"
 SHOPEE_HOURS = 6     # 每隔几小时查一次 Shopee 价格，记录当天最低的
 G_START, G_END = "<!-- gear:start -->", "<!-- gear:end -->"
-YT_KEY = FB_KEY.with_name("youtube.json")  # 有这个文件就能读到全部视频（python3 youtube_setup.py）
-YT_FULL = FB_KEY.with_name("youtube-all.txt")  # 上一次读完整清单的时间
-YT_API = os.environ.get("BOJIO_YT_API") or "https://www.googleapis.com/youtube/v3"
-RECENT = 30          # 最新的几个视频会存缩略图和自动抓产品链接，更旧的不会
+RECENT = 30          # 最新的几个视频会自动抓产品链接，更旧的不会
+COVERS = 150         # 每次最多下载几张影片封面
+INLINE = 48          # 「更多」里直接写进网页的视频数，其余的按「再看更多」才读取
+OLDER = ROOT / "more-videos.json"
+YT_LINKS = ROOT / "yt_links.json"  # 早期写好、连去 YouTube 的视频
 PAGE_SIZE = 24       # 「更多」每次显示几个
+M_START, M_END = "<!-- more:start -->", "<!-- more:end -->"
 P_START, P_END = "<!-- posts:start -->", "<!-- posts:end -->"
-NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
-      "m": "http://search.yahoo.com/mrss/"}
 MYT = timezone(timedelta(hours=8))
 
 
@@ -71,16 +68,6 @@ def say(text):
         LOG.write_text("\n".join(lines[-200:]) + "\n", encoding="utf-8")
     except OSError:
         pass
-
-
-def get_feed():
-    for wait in RETRY_WAITS:
-        try:
-            return get(FEED)
-        except OSError as err:
-            say(f"[{datetime.now():%H:%M}] YouTube 暂时读不到（{err}），{wait} 秒后再试")
-            time.sleep(wait)
-    return get(FEED)
 
 
 def get(url, **headers):
@@ -113,25 +100,6 @@ def auto_products(video, videos):
         elif not shop and "http" not in line and re.match(r"[^\w#＃@•（(\s]", line) and line[0] not in "🛒🛍🔥📌✨":
             name = re.sub(r"^\W+|[^\w)）+]+$", "", line.replace("*", ""))[:60]
     return found
-
-
-def read_feed():
-    videos = []
-    for e in ET.fromstring(get_feed()).findall("a:entry", NS):
-        vid = e.findtext("yt:videoId", "", NS)
-        if not re.fullmatch(r"[\w-]{11}", vid):
-            continue
-        link = e.find("a:link", NS)
-        link = link.get("href", "") if link is not None else ""
-        if not link.startswith("https://www.youtube.com/"):
-            link = f"https://www.youtube.com/watch?v={vid}"
-        videos.append({
-            "id": vid, "link": link, "title": e.findtext("a:title", "", NS).strip(),
-            "raw": e.findtext("m:group/m:description", "", NS),  # 完整说明栏，用来找产品链接
-            "date": datetime.fromisoformat(
-                e.findtext("a:published", "", NS).replace("Z", "+00:00")).astimezone(MYT).isoformat(),
-        })
-    return videos
 
 
 def short(text, size):
@@ -181,18 +149,18 @@ def read_posts():
 
 
 def read_fb_videos(now):
-    """每天读一次主页的影片清单（只要文字和链接）。读不到不影响其他部分。"""
+    """返回（主页影片清单, 是否成功）。每次读最新 50 个，每天重读一次完整清单。"""
     old = load(FB_VIDEOS, [])
-    whole = bool(old) and "full" in old[0]  # 旧清单的文字截短过，要重读一次才看得到全部链接
-    last = float(load(FB_DATE, 0) or (FB_VIDEOS.stat().st_mtime if FB_VIDEOS.exists() else 0))
-    if not FB_KEY.exists() or whole and time.time() - last < 86400:
-        return old
+    if not FB_KEY.exists():
+        return old, True
+    full = not old or "time" not in old[0] or time.time() - float(load(FB_DATE, 0)) > 86400
     key = json.loads(FB_KEY.read_text(encoding="utf-8"))
     found, after = [], ""
     try:
-        for _ in range(30):
-            query = urllib.parse.urlencode({"fields": "id,title,description,created_time,permalink_url", "limit": 100,
-                                            "access_token": key["token"], **({"after": after} if after else {})})
+        while True:
+            query = urllib.parse.urlencode({"fields": "id,title,description,created_time,permalink_url,published",
+                                            "limit": 100 if full else 50, "access_token": key["token"],
+                                            **({"after": after} if after else {})})
             try:
                 data = json.loads(get(f"{FB_API}/{key['page_id']}/videos?{query}"))
             except urllib.error.HTTPError as err:
@@ -203,20 +171,27 @@ def read_fb_videos(now):
                 raise OSError(reason.replace(key["token"], "***")) from None
             for v in data.get("data", []):
                 link = v.get("permalink_url", "")
-                found.append({"id": v["id"], "date": v.get("created_time", "")[:10],
+                if v.get("published") is False or not link:
+                    continue
+                found.append({"id": v["id"], "date": v["created_time"][:10], "time": v["created_time"],
                               "link": link if link.startswith("https://www.facebook.com/") else "https://www.facebook.com" + link,
-                              "text": (v.get("title", "") + "\n" + v.get("description", "")).strip(), "full": True})
+                              "text": (v.get("title", "") + "\n" + v.get("description", "")).strip()})
             after = data.get("paging", {}).get("cursors", {}).get("after", "")
-            if not after or "next" not in data.get("paging", {}):
+            if not full or not after or "next" not in data.get("paging", {}):
                 break
     except (OSError, ValueError, KeyError) as err:
-        say(f"[{now}] 读不到 Facebook 影片清单。原因：{type(err).__name__}: {err}")
-        if not found:
-            return old
+        say(f"[{now}] 读不到 Facebook 影片。原因：{type(err).__name__}: {err}")
+        return old, False
+    if not found:
+        return old, True
+    if full:
+        save(FB_DATE, str(int(time.time())).encode())
+        say(f"[{now}] Facebook 影片清单共 {len(found)} 个")
+    else:
+        oldest = min(v["time"] for v in found)
+        found += [v for v in old if v["time"] < oldest]
     save_records(FB_VIDEOS, found)
-    save(FB_DATE, str(int(time.time())).encode())
-    say(f"[{now}] Facebook 影片清单共 {len(found)} 个")
-    return found
+    return found, True
 
 
 def post_picture(pid, url):
@@ -258,64 +233,63 @@ def merge(fresh, archive, full=False):
     return sorted(videos, key=lambda v: v["date"], reverse=True)
 
 
-def read_api():
-    """用 YouTube API 读视频。每天读一次完整清单，其余时间只读最新 50 个。"""
-    key = json.loads(YT_KEY.read_text(encoding="utf-8"))["key"]
-    full = not YT_FULL.exists() or time.time() - YT_FULL.stat().st_mtime > 86400
-    videos, page = [], ""
-    while True:
-        query = urllib.parse.urlencode({"part": "snippet,contentDetails", "maxResults": 50,
-                                        "playlistId": "UU" + CHANNEL_ID[2:], "pageToken": page})
+def build_videos(fb):
+    """视频区的清单：主页全部有标题的影片。早期写好的 16 个继续连去 YouTube。"""
+    old = load(YT_LINKS, {})
+    videos = []
+    for v in fb:
+        if v["id"] in old:
+            videos.append(old[v["id"]])
+            continue
+        lines = [re.sub(r"https?://\S+|[#＃]\S+", "", x).strip() for x in v["text"].splitlines()]
+        title = next((x for x in lines if re.search(r"\w", x)), "")
+        if title:
+            when = datetime.strptime(v.get("time") or v["date"] + "T04:00:00+0000", "%Y-%m-%dT%H:%M:%S%z").astimezone(MYT)
+            videos.append({"id": v["id"], "link": v["link"], "title": short(title, 70), "raw": v["text"], "date": when.isoformat()})
+    return sorted(videos, key=lambda v: v["date"], reverse=True)
+
+
+def cover_file(vid):
+    """封面文件。-v 结尾的是直式影片。"""
+    for name in (f"{vid}.jpg", f"{vid}-v.jpg"):
+        if (THUMBS / name).exists():
+            return f"assets/thumbs/{name}"
+    return ""
+
+
+def fetch_covers(videos, now):
+    """下载还没有的封面，缩小后存起来（Facebook 的图片网址会过期）。每次最多 COVERS 张，由新到旧。"""
+    todo = [v for v in videos if not cover_file(v["id"])][:COVERS]
+    if not todo or not FB_KEY.exists():
+        return
+    from PIL import Image
+    token = json.loads(FB_KEY.read_text(encoding="utf-8"))["token"]
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    done = 0
+    for v in todo:
         try:
-            data = json.loads(get(f"{YT_API}/playlistItems?{query}", **{"X-Goog-Api-Key": key}))
-        except urllib.error.HTTPError as err:
-            try:
-                reason = json.loads(err.read())["error"]["message"]
-            except (ValueError, KeyError, TypeError):
-                reason = f"HTTP {err.code}"
-            raise OSError(reason.replace(key, "***")) from None
-        for item in data.get("items", []):
-            vid = item["contentDetails"].get("videoId", "")
-            day = item["contentDetails"].get("videoPublishedAt")  # 私人或已删除的视频没有这一项
-            if day and re.fullmatch(r"[\w-]{11}", vid):
-                videos.append({
-                    "id": vid, "link": f"https://www.youtube.com/watch?v={vid}",
-                    "title": item["snippet"]["title"].strip(), "raw": item["snippet"].get("description", ""),
-                    "date": datetime.fromisoformat(day.replace("Z", "+00:00")).astimezone(MYT).isoformat()})
-        page = data.get("nextPageToken", "")
-        if not full or not page:
-            break
-    return videos, full
+            query = urllib.parse.urlencode({"fields": "thumbnails{uri,is_preferred}", "access_token": token})
+            pics = json.loads(get(f"{FB_API}/{v['id']}?{query}"))["thumbnails"]["data"]
+            pic = next((p for p in pics if p.get("is_preferred")), pics[0])
+            image = Image.open(io.BytesIO(get(pic["uri"]))).convert("RGB")
+        except (OSError, ValueError, KeyError, IndexError):
+            continue
+        tall = image.height > image.width
+        image.thumbnail((640, 640))
+        out = io.BytesIO()
+        image.save(out, "JPEG", quality=80, optimize=True, progressive=True)
+        save(THUMBS / f"{v['id']}{'-v' if tall else ''}.jpg", out.getvalue())
+        done += 1
+    say(f"[{now}] 新存了 {done} 张影片封面")
 
 
-def read_videos(now):
-    """返回（视频, 是不是完整清单）。API 读不到时改用公开更新源。"""
-    if YT_KEY.exists():
-        try:
-            videos, full = read_api()
-            if videos:
-                return videos, full
-        except (OSError, ValueError, KeyError) as err:
-            say(f"[{now}] YouTube API 读不到，改用公开更新源。原因：{type(err).__name__}: {err}")
-    return read_feed(), False
-
-
-def thumbnail(vid):
-    """下载缩略图；下载不到就直接用 YouTube 的网址。"""
-    path = THUMBS / f"{vid}.jpg"
-    if not path.exists():
-        THUMBS.mkdir(parents=True, exist_ok=True)
-        for size in ("maxresdefault", "hqdefault"):
-            try:
-                data = get(f"https://i.ytimg.com/vi/{vid}/{size}.jpg")
-            except OSError:
-                continue
-            if data[:2] == b"\xff\xd8":
-                save(path, data)
-                break
-        else:
-            return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
-    return f"assets/thumbs/{vid}.jpg"
+def cover(pic):
+    """直式封面完整显示，两边用同一张图模糊后补满。"""
+    e = html.escape
+    if not pic.endswith("-v.jpg"):
+        return f'<img src="{e(pic)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">'
+    return (f'<img src="{e(pic)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-lg">'
+            f'<img src="{e(pic)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-contain">')
 
 
 def product_list(products):
@@ -361,14 +335,14 @@ def card(v, videos, content, with_year=False):
     info = content.get(v["id"], {})
     recent = v in videos[:RECENT]
     products = info["products"] if "products" in info else auto_products(v, videos) if recent else []
-    pic = thumbnail(v["id"]) if recent else f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg"
+    pic = cover_file(v["id"])
     text = f'\n              <p class="leading-relaxed">{e(info["summary"])}</p>' if info.get("summary") else ""
     shop = product_list([x for x in products if x["url"] in urls(v.get("raw", ""))])
     push = "" if shop else "mt-auto "
     return f'''
           <article class="relative flex flex-col border-2 border-line bg-panel">
-            <div class="relative aspect-video bg-raised">
-              <img src="{e(pic)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
+            <div class="relative aspect-video overflow-hidden bg-raised">
+              {cover(pic)}
               <span class="absolute left-3 top-3 rounded bg-night px-2 py-0.5 text-sm font-bold text-snow">{date}</span>
             </div>
             <div class="flex grow flex-col gap-3 p-5">
@@ -686,16 +660,58 @@ def update_posts(now):
     return posts, True
 
 
-def more(cards):
+MORE_JS = """
+const box = b.previousElementSibling, hidden = [...box.querySelectorAll(':scope > [hidden]')];
+hidden.slice(0, %d).forEach((x) => { x.hidden = false; });
+if (hidden.length || !b.dataset.src) { if (hidden.length <= %d && !b.dataset.src) b.remove(); return; }
+b.disabled = true;
+try {
+  b.items ??= await (await fetch(b.dataset.src)).json();
+  for (const [title, date, link, pic, text] of b.items.splice(0, %d)) {
+    const c = b.nextElementSibling.content.cloneNode(true), img = c.querySelectorAll("img");
+    c.querySelector("h3").textContent = title;
+    c.querySelector("span").textContent = date;
+    c.querySelector("a").href = link;
+    c.querySelector("p").textContent = text;
+    img[0].src = pic;
+    if (pic.endsWith("-v.jpg")) { img[0].classList.add("scale-125", "opacity-50", "blur-lg"); img[1].src = pic; }
+    else img[1].remove();
+    box.append(c);
+  }
+  if (!b.items.length) b.remove();
+} catch { b.textContent = "读取失败，再按一次"; }
+b.disabled = false;
+"""
+
+
+def more(cards, older=""):
+    """older 是（文件名, 数量）：放不进网页的旧视频，按「再看更多」才读取。"""
     if not cards:
         return ""
-    total = len(cards)
+    total = len(cards) + (older[1] if older else 0)
     cards = [c if n < PAGE_SIZE else c.replace("<article ", "<article hidden ", 1) for n, c in enumerate(cards)]
-    button = f'''
-            <button type="button" class="mx-auto mt-6 flex min-h-12 w-full max-w-xs cursor-pointer items-center justify-center border-2 border-snow px-6 text-lg font-bold hover:border-volt hover:bg-volt hover:text-night" onclick="const c=[...this.previousElementSibling.querySelectorAll(':scope > [hidden]')];c.slice(0,{PAGE_SIZE}).forEach(x=>x.hidden=false);if(c.length&lt;={PAGE_SIZE})this.remove()">再看更多</button>''' if total > PAGE_SIZE else ""
+    look = "mx-auto flex min-h-12 w-full max-w-xs cursor-pointer items-center justify-center border-2 border-snow px-6 text-lg font-bold hover:border-volt hover:bg-volt hover:text-night"
+    button = ""
+    if total > PAGE_SIZE:
+        source = f' data-src="{older[0]}"' if older else ""
+        button = f'''
+            <button type="button"{source} data-again class="mt-6 {look}">再看更多</button>'''
+    if older:
+        button += '''
+            <template><article class="relative flex flex-col border-2 border-line bg-panel">
+              <div class="relative aspect-video overflow-hidden bg-raised">
+                <img src="data:," alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover"><img src="data:," alt="" loading="lazy" class="absolute inset-0 h-full w-full object-contain">
+                <span class="absolute left-3 top-3 rounded bg-night px-2 py-0.5 text-sm font-bold text-snow"></span>
+              </div>
+              <div class="flex grow flex-col gap-3 p-5">
+                <h3 class="wrap-anywhere text-xl font-bold leading-snug">标题</h3>
+                <p class="leading-relaxed empty:hidden"></p>
+                <a href="#news" target="_blank" rel="noopener" class="after:absolute after:inset-0 mt-auto inline-flex min-h-11 items-center self-start font-bold text-volt underline decoration-2 underline-offset-4 hover:text-snow">看完整快讯</a>
+              </div>
+            </article></template>'''
     return f'''
           <details class="group md:col-span-3">
-            <summary class="mx-auto flex min-h-12 w-full max-w-xs cursor-pointer list-none items-center justify-center border-2 border-snow px-6 text-lg font-bold hover:border-volt hover:bg-volt hover:text-night [&::-webkit-details-marker]:hidden"><span class="group-open:hidden">更多（{total}）</span><span class="hidden group-open:inline">收起</span></summary>
+            <summary class="{look} list-none [&::-webkit-details-marker]:hidden"><span class="group-open:hidden">更多（{total}）</span><span class="hidden group-open:inline">收起</span></summary>
             <div class="mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-3">{"".join(cards)}
             </div>{button}
           </details>'''
@@ -706,17 +722,17 @@ def update():
     now = datetime.now().strftime("%H:%M")
     try:
         content = load(CONTENT, {})
-        ok = True
-        try:
-            fresh, full = read_videos(now)
-        except (OSError, ET.ParseError) as err:
-            say(f"[{now}] 读不到 YouTube，先用上次的视频资料。原因：{type(err).__name__}: {err}")
-            fresh, full, ok = [], False, False
-        videos = merge(fresh, ARCHIVE, full)
+        fb, ok = read_fb_videos(now)
+        videos = build_videos(fb)
         if not videos:
             raise ValueError("还没有任何视频资料")
-        cards = ("".join(card(v, videos, content) for v in videos[:COUNT])
-                 + more([card(v, videos, content, with_year=True) for v in videos[COUNT:]]))
+        fetch_covers(videos, now)
+        shown = [v for v in videos if cover_file(v["id"])]  # 封面还没存好的先不放
+        older = [[v["title"], "{0.year}年{0.month}月{0.day}日".format(datetime.fromisoformat(v["date"])), v["link"],
+                  cover_file(v["id"]), content.get(v["id"], {}).get("summary", "")] for v in shown[COUNT + INLINE:]]
+        cards = ("".join(card(v, videos, content) for v in shown[:COUNT])
+                 + more([card(v, videos, content, with_year=True) for v in shown[COUNT:COUNT + INLINE]],
+                        (OLDER.name, len(older)) if older else ""))
         page = PAGE.read_text(encoding="utf-8")
         if page.count(START) != 1 or page.count(END) != 1:
             raise ValueError("index.html 里找不到 videos:start / videos:end 标记")
@@ -731,7 +747,6 @@ def update():
         head, rest = new.split(P_START)
         new = head + P_START + post_section(posts, content) + "\n    " + P_END + rest.split(P_END)[1]
         ok = ok and posts_ok
-        fb = read_fb_videos(now)
         ranking = load(RANKING, None)
         if ranking:
             if G_START not in new:  # 第一次：换掉旧的示例榜单
@@ -740,10 +755,14 @@ def update():
                     raise ValueError("index.html 里找不到榜单区")
             head, rest = new.split(G_START)
             new = head + G_START + gear_section(ranking, update_prices(ranking, now), videos, fb, posts) + "\n    " + G_END + rest.split(G_END)[1]
-        save_records(ARCHIVE, videos)
-        if full:
-            YT_FULL.write_text(now, encoding="utf-8")
+        save_records(ARCHIVE, videos[:60])
+        save(OLDER, json.dumps(older, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
         new = new.replace('href="#gear">榜单</a>', 'href="#gear">推荐</a>')
+        script = f"{M_START}<script>document.addEventListener('click', async (e) => {{ const b = e.target.closest('[data-again]'); if (!b) return;{MORE_JS % (PAGE_SIZE, PAGE_SIZE, PAGE_SIZE)}}});</script>{M_END}"
+        if M_START in new:
+            new = new.split(M_START)[0] + script + new.split(M_END)[1]
+        else:
+            new = new.replace("</body>", script + "\n</body>")
         if new == page:
             say(f"[{now}] 没有新内容")
             return ok
@@ -751,7 +770,7 @@ def update():
         if not backup.exists():
             save(backup, page.encode("utf-8"))
         save(PAGE, new.encode("utf-8"))
-        say(f"[{now}] 网站已更新，共 {len(videos)} 个视频、{len(posts)} 篇贴文。最新的视频是：")
+        say(f"[{now}] 网站已更新，共 {len(shown)} 个视频、{len(posts)} 篇贴文。最新的视频是：")
         for v in videos[:COUNT]:
             say(f"   - {v['title']}")
         return ok
@@ -770,7 +789,7 @@ class Preview(http.server.SimpleHTTPRequestHandler):
 
 
 def stamps():
-    return [p.stat().st_mtime if p.exists() else 0 for p in (Path(__file__).resolve(), CONTENT, FB_KEY, YT_KEY,
+    return [p.stat().st_mtime if p.exists() else 0 for p in (Path(__file__).resolve(), CONTENT, FB_KEY,
                                                         RANKING, SHOPEE_KEY)]
 
 

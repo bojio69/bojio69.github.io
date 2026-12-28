@@ -53,7 +53,7 @@ RECENT = 30          # 最新的几个视频会自动抓产品链接，更旧的
 COVERS = 150         # 每次最多下载几张影片封面
 INLINE = 48          # 「更多」里直接写进网页的视频数，其余的按「再看更多」才读取
 OLDER = ROOT / "more-videos.json"
-YT_LINKS = ROOT / "yt_links.json"  # 早期写好、连去 YouTube 的视频
+YT_LINKS = ROOT / "yt_links.json"  # 早期从 YouTube 写好的视频，编号对应
 PAGE_SIZE = 24       # 「更多」每次显示几个
 M_START, M_END = "<!-- more:start -->", "<!-- more:end -->"
 P_START, P_END = "<!-- posts:start -->", "<!-- posts:end -->"
@@ -234,12 +234,12 @@ def merge(fresh, archive, full=False):
 
 
 def build_videos(fb):
-    """视频区的清单：主页全部有标题的影片。早期写好的 16 个继续连去 YouTube。"""
+    """视频区的清单：主页全部有标题的影片。早期写好的 16 个沿用原来的编号。"""
     old = load(YT_LINKS, {})
     videos = []
     for v in fb:
         if v["id"] in old:
-            videos.append(old[v["id"]])
+            videos.append({**old[v["id"]], "link": v["link"]})
             continue
         lines = [re.sub(r"https?://\S+|[#＃]\S+", "", x).strip() for x in v["text"].splitlines()]
         title = next((x for x in lines if re.search(r"\w", x)), "")

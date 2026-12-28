@@ -65,7 +65,7 @@ header a[data-now]::after { transform: scaleX(1); }
   .hero h1, .hero-text > p, .hero-text > nav { animation: rise 0.8s backwards cubic-bezier(0.2, 0.8, 0.2, 1); }
   .hero-text > p { animation-delay: 0.12s; }
   .hero-text > nav { animation-delay: 0.22s; }
-  .hero > img { animation: settle 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .hero > img { transform-origin: 50% 100%; animation: settle 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @media (hover: hover) {
     .c-pic img { transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .c-card:hover { border-color: var(--color-volt); }

@@ -265,14 +265,17 @@ def fetch_covers(videos, now):
     from PIL import Image
     token = json.loads(FB_KEY.read_text(encoding="utf-8"))["token"]
     THUMBS.mkdir(parents=True, exist_ok=True)
-    done = 0
+    done, failed = 0, {}
     for v in todo:
         try:
-            query = urllib.parse.urlencode({"fields": "thumbnails{uri,is_preferred}", "access_token": token})
-            pics = json.loads(get(f"{FB_API}/{v['id']}?{query}"))["thumbnails"]["data"]
-            pic = next((p for p in pics if p.get("is_preferred")), pics[0])
-            image = Image.open(io.BytesIO(get(pic["uri"]))).convert("RGB")
-        except (OSError, ValueError, KeyError, IndexError):
+            query = urllib.parse.urlencode({"fields": "thumbnails{uri,is_preferred},picture", "access_token": token})
+            data = json.loads(get(f"{FB_API}/{v['id']}?{query}"))
+            pics = data.get("thumbnails", {}).get("data", [])
+            uri = next((p["uri"] for p in pics if p.get("is_preferred")), pics[0]["uri"] if pics else data["picture"])
+            image = Image.open(io.BytesIO(get(uri))).convert("RGB")
+        except (OSError, ValueError, KeyError) as err:
+            reason = f"{type(err).__name__} {getattr(err, 'code', '')}".strip()
+            failed[reason] = failed.get(reason, 0) + 1
             continue
         tall = image.height > image.width
         image.thumbnail((640, 640))
@@ -280,7 +283,7 @@ def fetch_covers(videos, now):
         image.save(out, "JPEG", quality=80, optimize=True, progressive=True)
         save(THUMBS / f"{v['id']}{'-v' if tall else ''}.jpg", out.getvalue())
         done += 1
-    say(f"[{now}] 新存了 {done} 张影片封面")
+    say(f"[{now}] 新存了 {done} 张影片封面" + (f"，存不到：{failed}" if failed else ""))
 
 
 def cover(pic):

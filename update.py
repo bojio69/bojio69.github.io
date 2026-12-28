@@ -763,6 +763,9 @@ def update():
             new = new.split(M_START)[0] + script + new.split(M_END)[1]
         else:
             new = new.replace("</body>", script + "\n</body>")
+        # 样式改了就换编号，访客不会看到旧样式
+        version = hashlib.sha256((ROOT / "css" / "style.css").read_bytes()).hexdigest()[:8]
+        new = re.sub(r'href="css/style\.css(\?v=\w+)?"', f'href="css/style.css?v={version}"', new)
         if new == page:
             say(f"[{now}] 没有新内容")
             return ok

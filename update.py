@@ -579,36 +579,43 @@ def phone_card(p, days, today, video, link):
 
 FILTER_JS = """
       <script>
-        // 手机上每档先显示 2 台，按按钮再看其他
+        // 手机上每档先显示 2 台，按按钮再看其他；切换时卡片顺着移动
         for (const t of document.querySelectorAll("#gear [data-tier]")) t.dataset.fold = "on";
         for (const m of document.querySelectorAll("#gear [data-more]")) m.hidden = false;
         document.getElementById("gear").addEventListener("click", (e) => {
-          const m = e.target.closest("[data-more]");
-          if (m) {
-            const t = m.previousElementSibling, open = t.dataset.fold === "on";
-            t.dataset.fold = open ? "off" : "on";
-            m.setAttribute("aria-expanded", open);
-            m.textContent = open ? "收起" : m.dataset.more;
-            if (!open) t.previousElementSibling.scrollIntoView();
-            return;
-          }
-          const b = e.target.closest("[data-filter]");
-          if (!b) return;
-          for (const x of e.currentTarget.querySelectorAll("[data-more]")) {
-            x.hidden = Boolean(b.dataset.filter);
-            x.setAttribute("aria-expanded", false);
-            x.textContent = x.dataset.more;
-            x.previousElementSibling.dataset.fold = b.dataset.filter ? "off" : "on";
-          }
-          for (const x of e.currentTarget.querySelectorAll("[data-filter]")) x.setAttribute("aria-pressed", x === b);
-          for (const t of e.currentTarget.querySelectorAll("[data-tier]")) {
-            let shown = 0;
-            for (const c of t.querySelectorAll("article")) {
-              c.hidden = Boolean(b.dataset.filter) && !c.dataset.tags.split(" ").includes(b.dataset.filter);
-              shown += !c.hidden;
+          const gear = e.currentTarget, m = e.target.closest("[data-more]"), b = e.target.closest("[data-filter]");
+          if (!m && !b) return;
+          const cards = [...gear.querySelectorAll("article")];
+          const change = () => {
+            for (const c of cards) c.classList.remove("pre");
+            if (m) {
+              const t = m.previousElementSibling, open = t.dataset.fold === "on";
+              t.dataset.fold = open ? "off" : "on";
+              m.setAttribute("aria-expanded", open);
+              m.textContent = open ? "收起" : m.dataset.more;
+              if (!open) t.previousElementSibling.scrollIntoView({ behavior: "instant" });
+              return;
             }
-            t.querySelector("[data-empty]").hidden = shown > 0;
-          }
+            const want = b.dataset.filter;
+            for (const x of gear.querySelectorAll("[data-more]")) {
+              x.hidden = Boolean(want);
+              x.setAttribute("aria-expanded", false);
+              x.textContent = x.dataset.more;
+              x.previousElementSibling.dataset.fold = want ? "off" : "on";
+            }
+            for (const x of gear.querySelectorAll("[data-filter]")) x.setAttribute("aria-pressed", x === b);
+            for (const t of gear.querySelectorAll("[data-tier]")) {
+              let shown = 0;
+              for (const c of t.querySelectorAll("article")) {
+                c.hidden = Boolean(want) && !c.dataset.tags.split(" ").includes(want);
+                shown += !c.hidden;
+              }
+              t.querySelector("[data-empty]").hidden = shown > 0;
+            }
+          };
+          if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+          cards.forEach((c, i) => { c.style.viewTransitionName = "phone-" + i; });
+          document.startViewTransition(change).finished.finally(() => cards.forEach((c) => { c.style.viewTransitionName = ""; }));
         });
       </script>"""
 

@@ -17,7 +17,7 @@
   <meta name="theme-color" content="#131a32">
   <link rel="canonical" href="https://bojio69.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=7fcab8f5">
+  <link rel="stylesheet" href="css/style.css?v=1589eb26">
 </head>
 <!-- 还没有真实链接的按钮都带有 data-todo。填好 href 之后，把 data-todo 删掉。 -->
 <body id="top" class="bg-night font-sans text-base text-snow antialiased">
@@ -1950,36 +1950,43 @@
         <p class="mt-8 text-sm leading-relaxed">官方价查于 2026年12月28日，之后可能有变。Shopee 价格每天会变，以结账页面为准。</p>
       </div>
       <script>
-        // 手机上每档先显示 2 台，按按钮再看其他
+        // 手机上每档先显示 2 台，按按钮再看其他；切换时卡片顺着移动
         for (const t of document.querySelectorAll("#gear [data-tier]")) t.dataset.fold = "on";
         for (const m of document.querySelectorAll("#gear [data-more]")) m.hidden = false;
         document.getElementById("gear").addEventListener("click", (e) => {
-          const m = e.target.closest("[data-more]");
-          if (m) {
-            const t = m.previousElementSibling, open = t.dataset.fold === "on";
-            t.dataset.fold = open ? "off" : "on";
-            m.setAttribute("aria-expanded", open);
-            m.textContent = open ? "收起" : m.dataset.more;
-            if (!open) t.previousElementSibling.scrollIntoView();
-            return;
-          }
-          const b = e.target.closest("[data-filter]");
-          if (!b) return;
-          for (const x of e.currentTarget.querySelectorAll("[data-more]")) {
-            x.hidden = Boolean(b.dataset.filter);
-            x.setAttribute("aria-expanded", false);
-            x.textContent = x.dataset.more;
-            x.previousElementSibling.dataset.fold = b.dataset.filter ? "off" : "on";
-          }
-          for (const x of e.currentTarget.querySelectorAll("[data-filter]")) x.setAttribute("aria-pressed", x === b);
-          for (const t of e.currentTarget.querySelectorAll("[data-tier]")) {
-            let shown = 0;
-            for (const c of t.querySelectorAll("article")) {
-              c.hidden = Boolean(b.dataset.filter) && !c.dataset.tags.split(" ").includes(b.dataset.filter);
-              shown += !c.hidden;
+          const gear = e.currentTarget, m = e.target.closest("[data-more]"), b = e.target.closest("[data-filter]");
+          if (!m && !b) return;
+          const cards = [...gear.querySelectorAll("article")];
+          const change = () => {
+            for (const c of cards) c.classList.remove("pre");
+            if (m) {
+              const t = m.previousElementSibling, open = t.dataset.fold === "on";
+              t.dataset.fold = open ? "off" : "on";
+              m.setAttribute("aria-expanded", open);
+              m.textContent = open ? "收起" : m.dataset.more;
+              if (!open) t.previousElementSibling.scrollIntoView({ behavior: "instant" });
+              return;
             }
-            t.querySelector("[data-empty]").hidden = shown > 0;
-          }
+            const want = b.dataset.filter;
+            for (const x of gear.querySelectorAll("[data-more]")) {
+              x.hidden = Boolean(want);
+              x.setAttribute("aria-expanded", false);
+              x.textContent = x.dataset.more;
+              x.previousElementSibling.dataset.fold = want ? "off" : "on";
+            }
+            for (const x of gear.querySelectorAll("[data-filter]")) x.setAttribute("aria-pressed", x === b);
+            for (const t of gear.querySelectorAll("[data-tier]")) {
+              let shown = 0;
+              for (const c of t.querySelectorAll("article")) {
+                c.hidden = Boolean(want) && !c.dataset.tags.split(" ").includes(want);
+                shown += !c.hidden;
+              }
+              t.querySelector("[data-empty]").hidden = shown > 0;
+            }
+          };
+          if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+          cards.forEach((c, i) => { c.style.viewTransitionName = "phone-" + i; });
+          document.startViewTransition(change).finished.finally(() => cards.forEach((c) => { c.style.viewTransitionName = ""; }));
         });
       </script>
     </section>
@@ -2000,7 +2007,7 @@
           </div>
         </div>
         <div>
-          <p class="font-display text-7xl leading-none text-volt sm:text-8xl">44 万+</p>
+          <p data-count class="font-display text-7xl leading-none text-volt sm:text-8xl">44 万+</p>
           <p class="mt-2 text-lg font-bold">五个平台的粉丝加起来</p>
           <table class="mt-6 w-full text-lg tabular-nums">
             <caption class="sr-only">各平台粉丝数</caption>
@@ -2033,6 +2040,48 @@
       clearTimeout(timer);
       timer = setTimeout(() => { notice.style.opacity = 0; notice.textContent = ""; }, 2500);
     });
+  </script>
+<script>
+    // 动态效果：滑到才浮出来、导航跟着亮、粉丝数跳动。关掉动画的手机和旧浏览器会直接显示全部内容
+    (() => {
+      const links = [...document.querySelectorAll("header a[href^='#']:not([href='#top'])")];
+      const light = new IntersectionObserver((list) => {
+        for (const x of list) if (x.isIntersecting) for (const a of links)
+          a.toggleAttribute("data-now", a.hash === (x.target.id === "posts" ? "#news" : "#" + x.target.id));
+          else if (x.target.id === "news" && x.boundingClientRect.top > 0) for (const a of links) a.removeAttribute("data-now");
+      }, { rootMargin: "-45% 0px -50%" });
+      for (const s of document.querySelectorAll("#news, #posts, #gear, #contact")) light.observe(s);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const show = new IntersectionObserver((list) => {
+        list.filter((x) => x.isIntersecting).forEach((x, i) => {
+          const el = x.target;
+          show.unobserve(el);
+          el.style.transitionDelay = Math.min(i, 4) * 60 + "ms";
+          el.classList.remove("pre");
+          setTimeout(() => { el.style.transitionDelay = ""; }, 1100);
+          if (el.matches("[data-count]")) count(el);
+        });
+      }, { rootMargin: "0px 0px 4%" });
+      const count = (el) => {
+        const [, n, rest] = el.textContent.match(/^(\d+)(.*)$/s) ?? [], from = performance.now();
+        if (!n) return;
+        const step = (t) => {
+          const p = Math.min((t - from) / 1100, 1);
+          el.textContent = Math.round(n * (1 - (1 - p) ** 3)) + rest;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      const wait = (el) => {
+        if (el.getBoundingClientRect().top > innerHeight || el.hidden || !el.offsetParent) { el.classList.add("pre"); show.observe(el); }
+      };
+      const what = ".c-card, .p-card, .h-section, [data-count]";
+      document.querySelectorAll(what).forEach(wait);
+      new MutationObserver((list) => {
+        for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches(what)) wait(n);
+      }).observe(document.getElementById("news"), { childList: true, subtree: true });
+    })();
   </script>
 <!-- more:start --><script>document.addEventListener('click', async (e) => { const b = e.target.closest('[data-again]'); if (!b) return;
 const box = b.previousElementSibling, hidden = [...box.querySelectorAll(':scope > [hidden]')];

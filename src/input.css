@@ -36,6 +36,54 @@
   .h-section { @apply font-display text-5xl leading-tight sm:text-6xl; }
 }
 
+/* 层次和动态效果（电脑和手机都有） */
+#posts, #contact { background: #182040; }
+.h-section::after {
+  content: ""; display: block; width: 3.5rem; height: 0.375rem; margin-top: 0.5rem;
+  background: var(--color-volt); transform: skewX(-14deg); transform-origin: left;
+  transition: transform 0.6s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.h-section.pre::after { transform: skewX(-14deg) scaleX(0); }
+header a { position: relative; }
+header a:not([href="#top"])::after {
+  content: ""; position: absolute; inset: auto 0 0.25rem; height: 0.1875rem; background: var(--color-volt);
+  transform: scaleX(0); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+header a[data-now]::after { transform: scaleX(1); }
+.group\/p[open] > ul, .group[open] > div { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@keyframes rise { from { opacity: 0; translate: 0 1rem; } }
+@keyframes settle { from { scale: 1.08; } }
+@keyframes read { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  a, button, summary { transition: background-color 0.2s, color 0.2s, border-color 0.2s, scale 0.2s; -webkit-tap-highlight-color: transparent; }
+  .p-links a:active, .c-shop a:active, .social:active, button:active, #contact a:active, summary:active { scale: 0.96; }
+  .c-card, .p-card { transition: opacity 0.4s, translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.2s, border-color 0.2s; }
+  .c-card.pre, .p-card.pre { opacity: 0; translate: 0 1.5rem; }
+  .c-card:active:not(:has(.c-shop a:active, summary:active)) { scale: 0.985; }
+  .hero h1, .hero-text > p, .hero-text > nav { animation: rise 0.8s backwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .hero-text > p { animation-delay: 0.12s; }
+  .hero-text > nav { animation-delay: 0.22s; }
+  .hero > img { animation: settle 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (hover: hover) {
+    .c-pic img { transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .c-card:hover { border-color: var(--color-volt); }
+    .c-card:hover .c-pic { overflow: hidden; }
+    .c-card:hover .c-pic img { scale: 1.05; }
+  }
+  /* 顶部的荧光绿细线：看到网页的哪里 */
+  @supports (animation-timeline: scroll()) {
+    header::after {
+      content: ""; position: absolute; inset: auto 0 -2px; height: 2px; background: var(--color-volt);
+      transform-origin: left; animation: read linear both; animation-timeline: scroll(root);
+    }
+  }
+  header { view-transition-name: top; }
+  ::view-transition-group(*) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  ::view-transition-group(top) { z-index: 1; }
+}
+
 /* 手机版：紧凑排法。电脑版不受影响 */
 @media (width < 48rem) {
   #gear [data-fold="on"] > article:nth-of-type(n + 3) { display: none; }

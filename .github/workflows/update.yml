@@ -31,10 +31,7 @@ jobs:
         env:
           FACEBOOK_JSON: ${{ secrets.FACEBOOK_JSON }}
           YOUTUBE_JSON: ${{ secrets.YOUTUBE_JSON }}
-        run: |
-          mkdir -p ~/.config/bojio && chmod 700 ~/.config/bojio
-          if [ -n "$FACEBOOK_JSON" ]; then printf '%s' "$FACEBOOK_JSON" > ~/.config/bojio/facebook.json; fi
-          if [ -n "$YOUTUBE_JSON" ]; then printf '%s' "$YOUTUBE_JSON" > ~/.config/bojio/youtube.json; fi
+        run: python3 .github/scripts/keys.py
 
       - name: 抓新视频和新贴文
         run: python3 update.py || echo "有些来源这次读不到，先用上次的资料"

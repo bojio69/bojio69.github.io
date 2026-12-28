@@ -3,8 +3,8 @@
 @source "../update.py";
 
 @font-face {
-  font-family: "Smiley Sans";
-  src: url("../fonts/SmileySans-Oblique.woff2") format("woff2");
+  font-family: "Bojio Title";
+  src: url("../fonts/title.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -16,7 +16,7 @@
   --color-panel: #1f2950;   /* 卡片，由背景色调亮 */
   --color-raised: #2b3765;  /* 产品图占位 */
   --color-line: #7785b8;    /* 边框 */
-  --font-display: "Smiley Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --font-display: "Bojio Title", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
 }
 

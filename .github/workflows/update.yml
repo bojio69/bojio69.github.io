@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir _site
           # deals 没有优惠时不存在，所以逐个检查
-          for x in index.html 404.html sitemap.xml robots.txt search-index.json search-text.json css js fonts phones pick compare search guides deals business en; do
+          for x in index.html 404.html sitemap.xml robots.txt search-index.json search-text.json css js fonts phones library pick compare search guides deals business en; do
             if [ -e "$x" ]; then cp -r "$x" _site/; fi
           done
           # 网页只用压缩过的小图，原图留在仓库就好

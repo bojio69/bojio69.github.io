@@ -124,6 +124,7 @@ def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True,
     <div class="wrap">
       <ul>
         <li><a href="/phones/">选手机</a></li>
+        <li><a href="/library/">亲测手机库</a></li>
         <li><a href="/compare/">手机对比</a></li>
         <li><a href="/search/?type=news">科技快讯</a></li>
         <li><a href="/search/">实测影片</a></li>
@@ -282,7 +283,7 @@ def phones_page(phones):
     body = f'''
     <section class="wrap page" data-phones>
       <h1 class="h-section">选手机</h1>
-      <p class="lead">选预算、选用途，看看有哪些机型符合。</p>
+      <p class="lead">选预算、选用途，看看有哪些机型符合。找旧款，可以到<a href="/library/">杰哥亲测手机库</a>。</p>
       <nav class="tiers" aria-label="按档位浏览">{tiers}</nav>
       <div class="two">
         <dialog id="filters" class="filters" aria-label="筛选条件">
@@ -671,7 +672,7 @@ def home_films(items, shorts, total):
     </section>'''
 
 
-def home_guides(guides, phones, deals):
+def home_guides(guides, phones, deals, owned):
     uses = "".join(f'<li><a href="/phones/?use={USE_ID[u]}">{u}</a></li>' for u in USE_ID if any(u in p["uses"] for p in phones))
     offer = f'''
     <section id="deals" aria-labelledby="deals-title">
@@ -684,6 +685,7 @@ def home_guides(guides, phones, deals):
         <div class="row-top"><h2 id="guides-title" class="h-row">按用途选购</h2><a href="/phones/" class="link">看全部 {len(phones)} 款手机</a></div>
         <ul class="topics">{guide_links(guides, phones)}</ul>
         <div class="use-row"><h3>直接筛选</h3><ul>{uses}</ul></div>
+        <a href="/library/" class="to-lib"><b>杰哥亲测手机库</b><span>从旧款到新款，{owned} 款手机的影片都在这里</span></a>
       </div>
     </section>{offer}'''
 
@@ -700,9 +702,74 @@ def home_more(items, total):
     </section>'''
 
 
+# ---------- 杰哥亲测手机库 ----------
+
+def years(x):
+    a, b = x["films"][-1]["d"][:4], x["films"][0]["d"][:4]
+    return a if a == b else f"{a}–{b}"
+
+
+def library_page(library):
+    groups = {}
+    for x in library:
+        groups.setdefault(x["brand"], []).append(x)
+    films = len({v["i"] for x in library for v in x["films"]})
+    every = sorted({v["d"][:4] for x in library for v in x["films"]}, reverse=True)
+    wide = lambda x: " tall" if "-v." in x["cover"] else ""
+    boxes = "".join(f'''
+        <details class="maker" data-maker{" open" if n == 0 else ""}>
+          <summary><h2>{e(b)}</h2><span data-many>{len(xs)} 款</span></summary>
+          <ul class="lib">{"".join(f'''
+            <li data-phone="{e((x["brand"] + " " + x["name"] + " " + " ".join(x.get("also", []))).lower())}" data-years="{" ".join(sorted({v["d"][:4] for v in x["films"]}))}"><a href="/library/{x["id"]}/"><img src="/assets/small/{e(x["cover"])}" alt="" class="{wide(x).strip()}" width="104" height="80" loading="lazy" decoding="async"><span><b>{e(x["name"])}</b><small>{years(x)} 年，{len(x["films"])} 条影片</small></span></a></li>''' for x in xs)}
+          </ul>
+        </details>''' for n, (b, xs) in enumerate(groups.items()))
+    body = f'''
+    <section class="wrap page" data-library>
+      <h1 class="h-section">杰哥亲测手机库</h1>
+      <p class="lead">{len(library)} 款手机，{films} 条影片。只收杰哥自己拍过影片的手机，点进去就能看当时怎么说。</p>
+      <form class="lib-find" role="search" data-lib-form>
+        <label class="sr" for="lib-q">搜索型号</label><input id="lib-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜型号，例如 X9b">
+        <select aria-label="拍摄年份"><option value="">全部年份</option>{"".join(f"<option>{y}</option>" for y in every)}</select>
+      </form>
+      <div class="bar"><p class="count" role="status" data-count-text>共 {len(library)} 款</p><button type="button" class="link" data-reset hidden>清空条件</button></div>
+      <p class="order">{ORDER}年份是杰哥拍影片的年份。</p>
+      <p class="none" data-none hidden>手机库里没有这个型号。<a href="/search/?type=all" data-lib-search>到全站搜搜看</a></p>
+      <div class="makers">{boxes}
+      </div>
+    </section>'''
+    return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {len(library)} 款手机，按品牌和型号找影片，从 {every[-1]} 年到 {every[0]} 年。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
+
+
+def library_phone(x, same, small):
+    p, films = x["info"], x["films"]
+    old = datetime.now(MYT).date().toordinal() - datetime.fromisoformat(films[0]["d"]).toordinal() > 365
+    note = '<p class="order">这是旧款。影片里的价格和优惠是当时的，现在可能已经不同。</p>' if old else ""
+    if p:
+        rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(p, k, u))}</td></tr>' for k, n, u in SPECS if spec(p, k, u))
+        facts = f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table><p><a href="/phones/{p["id"]}/" class="btn line">看价格和选购资料</a></p>'
+    else:
+        facts = ""  # 规格核实好才放
+    posts = f'<h2 class="h-row">相关贴文</h2><div class="c-grid">{"".join(map(news_card, x["posts"]))}</div>' if x["posts"] else ""
+    others = f'<h2 class="h-row">其他 {e(x["brand"])} 手机</h2><ul class="lib-more">{"".join(f'<li><a href="/library/{y["id"]}/">{e(y["name"])}</a></li>' for y in same)}</ul>' if same else ""
+    body = f'''
+    <article class="wrap page lib-page">
+      <a href="/library/" class="back">返回手机库</a>
+      <h1 class="h-section">{e(x["name"])}</h1>
+      <p class="lead">杰哥在 {years(x)} 年拍过 {len(films)} 条影片。</p>{note}
+      <h2 class="h-row">杰哥的影片</h2>
+      <div class="c-grid">{"".join(news_card(v, 3, n > 2) for n, v in enumerate(films))}
+      </div>
+      {facts}
+      {posts}
+      {others}
+    </article>'''
+    return shell(f'{x["name"]} 杰哥实测影片', f'{x["name"]}：杰哥在 {years(x)} 年拍的 {len(films)} 条影片。{films[0]["t"][:60]}', f"/library/{x['id']}/", body, look="mist",
+                 crumbs=[("亲测手机库", "/library/"), (x["name"], f"/library/{x['id']}/")])
+
+
 # ---------- 全部写出来 ----------
 
-def build(phones, guides, deals, business, related, small, search):
+def build(library, phones, guides, deals, business, related, small, search):
     pages = {
         "phones/index.html": phones_page(phones), "pick/index.html": pick_page(phones), "compare/index.html": compare_page(phones),
         "guides/index.html": guides_page(guides, phones), "search/index.html": search,
@@ -714,13 +781,16 @@ def build(phones, guides, deals, business, related, small, search):
       <p><a href="/">回首页</a></p></section>''', index=False)}
     for p in phones:
         pages[f"phones/{p['id']}/index.html"] = phone_page(p, related(p), small)
+    pages["library/index.html"] = library_page(library)
+    for n, x in enumerate(library):
+        pages[f"library/{x['id']}/index.html"] = library_phone(x, [y for y in library if y["brand"] == x["brand"] and y is not x], small)
     for g in guides:
         pages[f"guides/{g['id']}/index.html"] = guide_page(g, phones)
     if deals:
         pages["deals/index.html"] = deals_page(deals)
     else:
         shutil.rmtree(ROOT / "deals", ignore_errors=True)
-    for folder in ("phones", "guides"):  # 已经拿掉的机型和专题，旧页面也删掉
+    for folder in ("phones", "guides", "library"):  # 已经拿掉的机型和专题，旧页面也删掉
         for old in (ROOT / folder).glob("*/index.html"):
             if old.relative_to(ROOT).as_posix() not in pages:
                 shutil.rmtree(old.parent)

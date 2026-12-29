@@ -611,4 +611,49 @@
     if (box.top > innerHeight) el.classList.add("pre");
     rise.observe(el);
   }
+
+  // 杰哥亲测手机库：搜型号、选年份
+  const lib = $("[data-library]");
+  if (lib) {
+    const box = $("input", lib), pick = $("select", lib), clear = $("[data-reset]", lib), none = $("[data-none]", lib);
+    const flat = (t) => t.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+    const rows = $$("[data-phone]", lib).map((el) => ({ el, text: flat(el.dataset.phone), years: el.dataset.years.split(" ") }));
+    const makers = $$("[data-maker]", lib).map((el) => ({ el, rows: rows.filter((r) => el.contains(r.el)) }));
+    let opened = null; // 开始找之前打开了哪些品牌，清空后照旧
+    const show = (save = true) => {
+      const words = box.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean), year = pick.value, on = !!(words.length || year);
+      if (on && !opened) opened = makers.map((m) => m.el.open);
+      let total = 0;
+      makers.forEach((m, n) => {
+        let count = 0;
+        for (const r of m.rows) {
+          const hit = words.every((w) => r.text.includes(w)) && (!year || r.years.includes(year));
+          r.el.hidden = !hit;
+          count += hit;
+        }
+        m.el.hidden = !count;
+        $("[data-many]", m.el).textContent = `${count} 款`;
+        if (on) m.el.open = count > 0 && (!!words.length || m.el.open); else if (opened) m.el.open = opened[n];
+        total += count;
+      });
+      if (!on) opened = null;
+      $("[data-count-text]", lib).textContent = on ? `找到 ${total} 款` : `共 ${total} 款`;
+      clear.hidden = !on;
+      none.hidden = total > 0;
+      $("[data-lib-search]", lib).href = "/search/?type=all&q=" + encodeURIComponent(box.value.trim());
+      const q = new URLSearchParams();
+      if (box.value.trim()) q.set("q", box.value.trim());
+      if (year) q.set("year", year);
+      if (save) go(location.pathname + (q.size ? "?" + q : ""));
+    };
+    const q = new URLSearchParams(location.search);
+    box.value = q.get("q") ?? "";
+    pick.value = q.get("year") ?? "";
+    if (pick.selectedIndex < 0) pick.value = "";
+    if (box.value || pick.value) show(false);
+    box.addEventListener("input", () => show());
+    pick.addEventListener("change", () => show());
+    $("form", lib).addEventListener("submit", (e) => { e.preventDefault(); box.blur(); });
+    clear.addEventListener("click", () => { box.value = pick.value = ""; show(); box.focus(); });
+  }
 })();

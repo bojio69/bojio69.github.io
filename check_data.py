@@ -50,6 +50,14 @@ def check():
         for k, t in p.get("tested", {}).items():
             if not t.get("value") or not t.get("how"):
                 bad.append(f"{where}：实测 {k} 要写数值和测试条件")
+    shelf = read("library.json").get("phones", [])
+    codes = [x.get("id") for x in shelf]
+    bad += [f"手机库编号重复：{i}" for i in sorted({i for i in codes if codes.count(i) > 1}, key=str)]
+    for x in shelf:
+        if not (re.fullmatch(r"[a-z0-9-]+", x.get("id") or "") and x.get("brand") and x.get("name")):
+            bad.append(f"手机库 {x.get('id')}：要有 id（小写英文、数字、连字符）、brand 和 name")
+        if x.get("phone") and x["phone"] not in ids:
+            bad.append(f"手机库 {x.get('id')}：phones.json 里没有 {x['phone']}")
     names = [g.get("id") for g in read("guides.json").get("guides", [])]
     bad += [f"专题编号重复：{i}" for i in sorted({i for i in names if names.count(i) > 1})]
     for g in read("guides.json").get("guides", []):

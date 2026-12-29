@@ -347,6 +347,41 @@ def find_video(p, videos, fb):
     return ""
 
 
+SUFFIX = {"pro", "ultra", "plus", "+", "max", "lite", "fe", "mini", "neo", "air", "turbo"}
+# 型号后面跟着这些字，就是另一款手机
+OTHER_MODEL = (r"(?!\d|\s*(?:pro|ultra|plus|\+|max|lite|fe(?![a-z])|mini|turbo|air|flip|pm(?![a-z]))|[a-z](?![a-z])|s\s?(?:pro|ultra))")
+
+
+def model_name(name):
+    """library.json 的型号写法变成比对规则，空格有没有都可以。"""
+    words = re.findall(r"[a-z]+|\d+|[^\sa-z\d]", name.lower())
+    return re.compile(r"(?<![a-z0-9])" + r"\s*".join(map(re.escape, words))
+                      + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g))") + OTHER_MODEL)
+
+
+def build_library(data, rows, phones, posts):
+    """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。"""
+    films = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"]).lower())) for x in rows if x["k"] == "v"]
+    near = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"] + " / " + x.get("s", "")).lower())) for x in rows if x["k"] == "p"]
+    by_phone = {p["id"]: p for p in phones}
+    items = [dict(x) for x in data.get("phones", [])]
+    known = {x.get("phone") for x in items} | set(data.get("not", []))
+    items += [{"id": p["id"], "brand": p["brand"], "name": p["name"], "phone": p["id"]} for p in phones if p["film"] and p["id"] not in known]
+    done = []
+    for x in items:
+        p = by_phone.get(x.get("phone"))
+        rules = [model_name(re.sub(r"\s*5g$", "", n, flags=re.I)) for n in (x["name"], *x.get("also", []))]
+        add, skip = set(x.get("add", [])), set(x.get("skip", []))
+        own = [v for v, t in films if v["i"] not in skip and (v["i"] in add or any(r.search(t) for r in rules)
+                                                             or (p and p["film"] == "https://www.facebook.com/" + v["l"]))]
+        if own:
+            own.sort(key=lambda v: v["d"], reverse=True)
+            cover = next((v["c"] for v in own if v.get("c") and "-v." not in v["c"]), own[0].get("c", ""))
+            done.append({**x, "ram": 0, "storage": 0, "info": p, "films": own, "cover": cover,
+                         "posts": [v for v, t in near if any(r.search(t) for r in rules)][:6]})
+    return sorted(done, key=pages.natural)
+
+
 def update_posts(now):
     """返回（贴文, 是否成功）。还没连接 Facebook 时直接跳过。"""
     if not FB_KEY.exists():
@@ -518,6 +553,8 @@ def update():
             films = [v for v in shown if name.search(near(v)) or v["link"] == p["film"]]
             return [by_id[v["id"]] for v in films[:6]], [by_id[x["id"]] for x in posts if name.search(near(x) + x["raw"])][:3]
 
+        library = build_library(load(ROOT / "library.json", {}), rows, phones, posts)
+
         page = PAGE.read_text(encoding="utf-8")
         # 首页同一条内容只出现一次：依编号和去掉参数的网址判断
         when = {x["id"]: x["date"] for x in [*shown, *posts]}
@@ -535,7 +572,7 @@ def update():
         parts = {
             "lead": pages.home_lead(lead), "feed": pages.home_feed(feed), "budget": pages.home_budget(),
             "films": pages.home_films(wide, tall, len(shown)),
-            "guides": pages.home_guides(guides, phones, deals),
+            "guides": pages.home_guides(guides, phones, deals, len(library)),
             "posts": pages.home_more([x for x in rest if x["k"] == "p"][:6], len(posts)),
             "audience": pages.audience(business), "contact": pages.contact(business),
             "deals-nav": '<li><a href="/deals/">优惠</a></li>' if deals else "",
@@ -554,7 +591,7 @@ def update():
             save(PAGE, new.encode("utf-8"))  # 内页的顶部导航取自首页，所以先写首页
         try:
             write_index(rows, body, phones)
-            pages.build(phones, guides, deals, business, related, small,
+            pages.build(library, phones, guides, deals, business, related, small,
                         pages.search_page("".join(pages.news_card(x, 2, n > 5) for n, x in enumerate(rows[:24])), len(shown), len(posts)))
         except Exception:
             save(PAGE, old.encode("utf-8"))
@@ -596,7 +633,7 @@ def serve():
             # 每次都重新运行这个文件，所以程序或 content.json 改了会自动生效，不用重启
             before = stamps()
             ok = subprocess.run([sys.executable, str(Path(__file__).resolve())]).returncode == 0
-            # 一直失败就越等越久（10、20、30 分钟），免得被 YouTube 当成机器人
+            # 一直失败就越等越久（10、20、30 分钟），免得一直打扰 Facebook
             fails = 0 if ok else fails + 1
             until = time.time() + EVERY_MINUTES * min(max(fails, 1), 3) * 60
             while time.time() < until and stamps() == before:

@@ -1,0 +1,643 @@
+{
+ "_说明": "手机资料。顺序不影响网页，网页会自动按品牌和型号排列。price 是同版本官方价，不知道就写 null。",
+ "uses": [
+  "摄影",
+  "视频",
+  "游戏",
+  "续航",
+  "均衡",
+  "小屏",
+  "耐用",
+  "长辈"
+ ],
+ "phones": [
+  {
+   "id": "tecno-spark-50-5g",
+   "image": "spark50",
+   "brand": "TECNO",
+   "name": "TECNO SPARK 50 5G",
+   "ram": 4,
+   "storage": 128,
+   "price": null,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "均衡": "5G 网络，120Hz 屏幕，6500mAh 电池"
+   },
+   "pitch": "预算有限也能用上 5G，日常刷视频、聊天",
+   "note": "屏幕是 720p。各店售价不一，还没有能核实的官方价",
+   "specs": {
+    "screen": "720p，120Hz",
+    "battery": 6500,
+    "charge": 45,
+    "net": "5G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/AAJUaG1nsY",
+   "video": "https://www.facebook.com/reel/1787857212284823/"
+  },
+  {
+   "id": "honor-500-smart",
+   "image": "honor500smart",
+   "brand": "HONOR",
+   "name": "HONOR 500 Smart",
+   "ram": 8,
+   "storage": 256,
+   "price": 999,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "均衡": "8GB 内存，256GB 容量，50MP 主摄"
+   },
+   "pitch": "千元内的 256GB 版本，照片和 App 有位置放",
+   "note": "充电只有 15W",
+   "specs": {
+    "camera": "50MP 主摄",
+    "charge": 15
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/8fUYQKweBB"
+  },
+  {
+   "id": "infinix-note-edge",
+   "image": "noteedge",
+   "brand": "Infinix",
+   "name": "Infinix NOTE Edge",
+   "ram": 8,
+   "storage": 256,
+   "price": 999,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "均衡": "256GB 容量，6500mAh 电池"
+   },
+   "pitch": "7.2mm 机身，1.5K 曲面屏",
+   "note": "",
+   "specs": {
+    "chip": "Dimensity 7100",
+    "screen": "1.5K 曲面屏",
+    "battery": 6500,
+    "thick": "7.2mm"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/6fjU2b5wg9"
+  },
+  {
+   "id": "redmi-17-5g",
+   "image": "redmi17",
+   "brand": "Redmi",
+   "name": "Redmi 17 5G",
+   "ram": 4,
+   "storage": 128,
+   "price": 799,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "续航": "7500mAh 电池"
+   },
+   "pitch": "6.9 寸大屏幕，适合追剧刷视频",
+   "note": "屏幕是 720p，内存 4GB",
+   "specs": {
+    "screen": "6.9 寸，720p，120Hz",
+    "battery": 7500,
+    "charge": 45,
+    "net": "5G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/20xeU3rZ0u"
+  },
+  {
+   "id": "oppo-a6c",
+   "image": "a6c",
+   "brand": "OPPO",
+   "name": "OPPO A6c",
+   "ram": 4,
+   "storage": 128,
+   "price": 699,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "续航": "7000mAh 电池",
+    "长辈": "大电池，价格 RM1,000 以内，适合打电话、看视频"
+   },
+   "pitch": "给长辈用或当备用机的选择",
+   "note": "只支持 4G，充电 15W",
+   "specs": {
+    "screen": "120Hz",
+    "battery": 7000,
+    "charge": 15,
+    "net": "4G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/8VB8E6UvrO"
+  },
+  {
+   "id": "vivo-y11d",
+   "image": "y11d",
+   "brand": "vivo",
+   "name": "vivo Y11d",
+   "ram": 4,
+   "storage": 128,
+   "price": 799,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "耐用": "IP65 防尘防水",
+    "长辈": "6500mAh 电池，44W 快充，价格 RM1,000 以内"
+   },
+   "pitch": "电池加快充，日常防水溅",
+   "note": "只支持 4G",
+   "specs": {
+    "battery": 6500,
+    "charge": 44,
+    "protect": "IP65",
+    "net": "4G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/6VQ3qNqgLt"
+  },
+  {
+   "id": "nubia-neo-5-gt-5g",
+   "image": "neo5gt",
+   "brand": "nubia",
+   "name": "nubia Neo 5 GT 5G",
+   "ram": 12,
+   "storage": 256,
+   "price": 1799,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "游戏": "内置散热风扇，550Hz 游戏肩键，144Hz 屏幕"
+   },
+   "pitch": "内置散热风扇和游戏肩键",
+   "note": "",
+   "specs": {
+    "chip": "Dimensity 7400",
+    "screen": "6.8 寸，1.5K，144Hz AMOLED",
+    "battery": 6210,
+    "charge": 80,
+    "protect": "IP64",
+    "net": "5G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/8fPal1PSuQ",
+   "video": "https://www.facebook.com/reel/1337222138302958/"
+  },
+  {
+   "id": "vivo-v80-fe",
+   "image": "v80fe",
+   "brand": "vivo",
+   "name": "vivo V80 FE",
+   "ram": 6,
+   "storage": 256,
+   "price": 2399,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "三颗 50MP 蔡司镜头",
+    "续航": "7000mAh 电池，90W 快充",
+    "耐用": "IP68 和 IP69 防水防尘"
+   },
+   "pitch": "三颗 50MP 蔡司镜头，配大电池",
+   "note": "",
+   "specs": {
+    "chip": "Dimensity 7400-Turbo",
+    "screen": "6.59 寸，1.5K，120Hz AMOLED",
+    "battery": 7000,
+    "charge": 90,
+    "camera": "三颗 50MP 蔡司镜头",
+    "protect": "IP68 / IP69"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/4fyfqx7g9V"
+  },
+  {
+   "id": "honor-x9e-pro",
+   "image": "x9epro",
+   "brand": "HONOR",
+   "name": "HONOR X9e Pro",
+   "ram": 8,
+   "storage": 256,
+   "price": 1899,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "均衡": "108MP 主摄，256GB 容量",
+    "续航": "11,000mAh 电池",
+    "耐用": "主打抗摔，IP69K 防水"
+   },
+   "pitch": "主打抗摔和大电池",
+   "note": "",
+   "specs": {
+    "battery": 11000,
+    "charge": 80,
+    "camera": "108MP 主摄",
+    "protect": "IP69K"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/60SPam78b1",
+   "video": "https://www.facebook.com/reel/2387401918459377/"
+  },
+  {
+   "id": "vivo-v80-lite-5g",
+   "image": "v80lite",
+   "brand": "vivo",
+   "name": "vivo V80 Lite 5G",
+   "ram": 6,
+   "storage": 128,
+   "price": 1499,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "均衡": "1.5K 120Hz OLED 屏幕，10,000mAh 电池",
+    "续航": "10,000mAh 电池"
+   },
+   "pitch": "一千多的价位，配 10,000mAh 电池",
+   "note": "",
+   "specs": {
+    "screen": "1.5K，120Hz OLED",
+    "battery": 10000,
+    "charge": 44,
+    "net": "5G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/5qAQiSl6B0",
+   "video": "https://www.facebook.com/reel/1615390560378966/"
+  },
+  {
+   "id": "redmi-note-17-pro-max-5g",
+   "image": "note17promax",
+   "brand": "Redmi",
+   "name": "Redmi Note 17 Pro Max 5G",
+   "ram": 8,
+   "storage": 256,
+   "price": 1999,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "续航": "10,000mAh 电池，100W 快充"
+   },
+   "pitch": "大电池配 100W 快充",
+   "note": "",
+   "specs": {
+    "chip": "Snapdragon 6 Gen 5",
+    "battery": 10000,
+    "charge": 100,
+    "net": "5G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/9fKZjsRGXW",
+   "video": "https://www.facebook.com/reel/27476084895403772/"
+  },
+  {
+   "id": "oppo-a7-pro-max-5g",
+   "image": "a7promax",
+   "brand": "OPPO",
+   "name": "OPPO A7 Pro Max 5G",
+   "ram": 8,
+   "storage": 256,
+   "price": 2499,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "续航": "10,000mAh 电池，80W 快充"
+   },
+   "pitch": "大屏幕加大电池，适合追剧刷视频",
+   "note": "机身 224g，偏重",
+   "specs": {
+    "screen": "6.78 寸，1.5K AMOLED",
+    "battery": 10000,
+    "charge": 80,
+    "weight": 224,
+    "net": "5G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/9AQuDOiW09",
+   "video": "https://www.facebook.com/reel/1104596022611561/"
+  },
+  {
+   "id": "poco-f9-ultra",
+   "image": "f9ultra",
+   "brand": "POCO",
+   "name": "POCO F9 Ultra",
+   "ram": 12,
+   "storage": 256,
+   "price": 3599,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "游戏": "Snapdragon 8 Elite Gen 5，185Hz 屏幕",
+    "续航": "8050mAh 电池，100W 快充"
+   },
+   "pitch": "旗舰处理器，185Hz 高刷屏幕",
+   "note": "",
+   "specs": {
+    "chip": "Snapdragon 8 Elite Gen 5",
+    "screen": "185Hz",
+    "battery": 8050,
+    "charge": 100
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/5LCUNmhBCI",
+   "video": "https://www.facebook.com/reel/4061110207528373/"
+  },
+  {
+   "id": "iqoo-16s",
+   "image": "iqoo16s",
+   "brand": "iQOO",
+   "name": "iQOO 16s",
+   "ram": 8,
+   "storage": 256,
+   "price": 3199,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "50MP 潜望长焦",
+    "游戏": "Snapdragon 8s Gen 4，144Hz 屏幕",
+    "均衡": "256GB 容量，7650mAh 电池，50MP 潜望长焦",
+    "续航": "7650mAh 电池，90W 快充",
+    "耐用": "IP68 和 IP69 防水防尘"
+   },
+   "pitch": "144Hz 屏幕，配潜望长焦和大电池",
+   "note": "RM3,199 是 8GB + 256GB 版本的官方价，12GB 版本另计",
+   "specs": {
+    "chip": "Snapdragon 8s Gen 4",
+    "screen": "6.59 寸，1.5K，144Hz AMOLED",
+    "battery": 7650,
+    "charge": 90,
+    "camera": "50MP 潜望长焦",
+    "protect": "IP68 / IP69"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/1BOVums0zi",
+   "video": "https://www.facebook.com/reel/2140333756596511/"
+  },
+  {
+   "id": "iqoo-15r",
+   "image": "iqoo15r",
+   "brand": "iQOO",
+   "name": "iQOO 15R",
+   "ram": 12,
+   "storage": 256,
+   "price": 3199,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "游戏": "Snapdragon 8 Gen 5，144Hz 屏幕",
+    "续航": "7600mAh 电池，100W 快充"
+   },
+   "pitch": "144Hz 屏幕，大电池配 100W 快充",
+   "note": "",
+   "specs": {
+    "chip": "Snapdragon 8 Gen 5",
+    "screen": "144Hz",
+    "battery": 7600,
+    "charge": 100
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/1CoeuIHLw"
+  },
+  {
+   "id": "honor-600-pro",
+   "image": "honor600pro",
+   "brand": "HONOR",
+   "name": "HONOR 600 Pro",
+   "ram": 12,
+   "storage": 256,
+   "price": 3099,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "200MP 主摄",
+    "均衡": "Snapdragon 8 Elite，7000mAh 电池，256GB 容量",
+    "续航": "7000mAh 电池，80W 快充"
+   },
+   "pitch": "200MP 主摄，加 AI 相机功能",
+   "note": "",
+   "specs": {
+    "chip": "Snapdragon 8 Elite",
+    "battery": 7000,
+    "charge": 80,
+    "camera": "200MP 主摄"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/60U1nn8pog",
+   "video": "https://www.facebook.com/reel/2233654860785661/"
+  },
+  {
+   "id": "vivo-x300-fe",
+   "image": "x300fe",
+   "brand": "vivo",
+   "name": "vivo X300 FE",
+   "ram": 12,
+   "storage": 256,
+   "price": 3299,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "50MP 蔡司长焦，可外接 200mm 增距镜",
+    "小屏": "6.31 寸屏幕"
+   },
+   "pitch": "小屏幕机身，可外接 200mm 增距镜",
+   "note": "",
+   "specs": {
+    "screen": "6.31 寸",
+    "battery": 6500,
+    "charge": 90,
+    "camera": "50MP 蔡司长焦"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/6q38nOOsOw",
+   "video": "https://www.facebook.com/reel/1773034507743906/"
+  },
+  {
+   "id": "oppo-reno16-pro-5g",
+   "image": "reno16pro",
+   "brand": "OPPO",
+   "name": "OPPO Reno16 Pro 5G",
+   "ram": 12,
+   "storage": 256,
+   "price": 3699,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "200MP 镜头",
+    "小屏": "6.32 寸屏幕"
+   },
+   "pitch": "小屏幕机身，配 200MP 镜头",
+   "note": "",
+   "specs": {
+    "screen": "6.32 寸，144Hz",
+    "battery": 6700,
+    "camera": "200MP 镜头",
+    "net": "5G"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/70IQXKMVq0",
+   "video": "https://www.facebook.com/reel/1403878621573181/"
+  },
+  {
+   "id": "iqoo-16",
+   "image": "iqoo16",
+   "brand": "iQOO",
+   "name": "iQOO 16",
+   "ram": 12,
+   "storage": 256,
+   "price": 5799,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "游戏": "Snapdragon 8 Elite Extreme Gen 6，2K 165Hz 屏幕",
+    "摄影": "三颗 50MP 镜头，含潜望长焦",
+    "续航": "8,000mAh 以上的电池，100W 快充"
+   },
+   "pitch": "2K 分辨率，165Hz 高刷屏幕",
+   "note": "",
+   "specs": {
+    "chip": "Snapdragon 8 Elite Extreme Gen 6",
+    "screen": "2K，165Hz AMOLED",
+    "charge": 100,
+    "camera": "三颗 50MP，含潜望长焦"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/7Kz9G9PKby",
+   "video": "https://www.facebook.com/reel/1733235278378856/"
+  },
+  {
+   "id": "redmagic-12-pro",
+   "image": "redmagic12pro",
+   "brand": "REDMAGIC",
+   "name": "REDMAGIC 12 Pro",
+   "ram": 12,
+   "storage": 256,
+   "price": 4499,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "游戏": "185Hz 屏幕，散热风扇，游戏肩键",
+    "续航": "8400mAh 电池"
+   },
+   "pitch": "主动散热风扇、双液冷和游戏肩键",
+   "note": "",
+   "specs": {
+    "screen": "185Hz",
+    "battery": 8400
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/7VIV5E6mdC",
+   "video": "https://www.facebook.com/reel/2403800600432826/"
+  },
+  {
+   "id": "honor-magic9-pro-max",
+   "image": "magic9promax",
+   "brand": "HONOR",
+   "name": "HONOR Magic9 Pro Max",
+   "ram": 12,
+   "storage": 512,
+   "price": 5999,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "双 200MP 镜头",
+    "视频": "和 ARRI 合作的电影级影像",
+    "续航": "8000mAh 电池"
+   },
+   "pitch": "和 ARRI 合作影像，主打视频和人像",
+   "note": "",
+   "specs": {
+    "battery": 8000,
+    "camera": "双 200MP 镜头"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/2BGcMN29mX",
+   "video": "https://www.facebook.com/reel/1860755971822974/"
+  },
+  {
+   "id": "vivo-x500-pro-max",
+   "image": "x500promax",
+   "brand": "vivo",
+   "name": "vivo X500 Pro Max",
+   "ram": 12,
+   "storage": 256,
+   "price": 6399,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "200MP 蔡司长焦",
+    "续航": "7800mAh 电池"
+   },
+   "pitch": "主打长焦，可配专用增距镜套装",
+   "note": "",
+   "specs": {
+    "battery": 7800,
+    "camera": "200MP 蔡司长焦"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/8KqbgV1Deu",
+   "video": "https://www.facebook.com/reel/1005177695964168/"
+  },
+  {
+   "id": "oppo-find-x10",
+   "image": "findx10",
+   "brand": "OPPO",
+   "name": "OPPO Find X10",
+   "ram": 12,
+   "storage": 256,
+   "price": 4999,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "主摄和长焦都是 200MP，哈苏影像",
+    "均衡": "256GB 容量，8000mAh 电池",
+    "续航": "8000mAh 电池，80W 快充"
+   },
+   "pitch": "主摄和长焦都是 200MP，哈苏影像",
+   "note": "",
+   "specs": {
+    "battery": 8000,
+    "charge": 80,
+    "camera": "主摄和长焦都是 200MP"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/5Au8tPCkKX",
+   "video": "https://www.facebook.com/reel/1113042394961723/"
+  },
+  {
+   "id": "xiaomi-18-pro-max",
+   "image": "mi18promax",
+   "brand": "Xiaomi",
+   "name": "Xiaomi 18 Pro Max",
+   "ram": 12,
+   "storage": 256,
+   "price": 5999,
+   "currency": "MYR",
+   "price_checked": "2026-12-28",
+   "uses": {
+    "摄影": "双 200MP 徕卡镜头",
+    "均衡": "Snapdragon 8 Elite Extreme Gen 6，256GB 容量，背面副屏",
+    "续航": "7050mAh 电池，100W 快充"
+   },
+   "pitch": "背面副屏，加硬件级防窥屏",
+   "note": "",
+   "specs": {
+    "chip": "Snapdragon 8 Elite Extreme Gen 6",
+    "screen": "6.9 寸，硬件级防窥",
+    "battery": 7050,
+    "charge": 100,
+    "camera": "双 200MP 徕卡镜头"
+   },
+   "tested": {},
+   "link": "https://s.shopee.com.my/6VPxkXq2PC"
+  }
+ ],
+ "use_rules": {
+  "摄影": "有 200MP 主摄、长焦镜头，或品牌影像合作的资料",
+  "视频": "有拍视频方面的明确资料",
+  "游戏": "有高刷屏幕，再加旗舰级处理器、散热风扇或游戏肩键",
+  "续航": "电池 7,000mAh 或以上",
+  "均衡": "内存、容量、屏幕、电池没有明显缺一样",
+  "小屏": "屏幕 6.4 寸以下",
+  "耐用": "IP65 或以上，或主打抗摔",
+  "长辈": "价格 RM1,000 以内，电池 6,500mAh 或以上，操作需求简单"
+ }
+}

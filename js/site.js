@@ -1,0 +1,567 @@
+// BOJIO 杰哥网站的全部互动。每一段只在有对应区块的页面运行；没有 JavaScript 时基本内容和外链照样能用。
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const rm = (n) => "RM" + n.toLocaleString("en-MY");
+  const ORDER = "以下机型排名不分先后，按品牌及型号字母顺序展示，方便查找。";
+
+  // 统计接口：只在本页记录，不会送出去。以后要接统计服务，监听 bojio:event 就可以
+  const track = (name, data = {}) => {
+    const event = { name, ...data, page: location.pathname };
+    (window.bojioEvents ??= []).push(event);
+    dispatchEvent(new CustomEvent("bojio:event", { detail: event }));
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-ev]");
+    if (a) track(a.dataset.ev, { id: a.dataset.id, to: a.dataset.to });
+  });
+
+  // 本机保存。浏览器不给存的时候，改成只记住这一页
+  const memory = {};
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? memory[k] ?? []; } catch { return memory[k] ?? []; } };
+  const keep = (k, v) => { memory[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 只留在本页 */ } };
+  const PICKED = "bojio.compare", SAVED = "bojio.saved", MAX = 4;
+
+  // 提示
+  let timer;
+  const say = (text) => {
+    let box = $("#notice");
+    if (!box) { box = document.createElement("p"); box.id = "notice"; box.setAttribute("role", "status"); document.body.append(box); }
+    box.textContent = text;
+    box.classList.add("on");
+    clearTimeout(timer);
+    timer = setTimeout(() => box.classList.remove("on"), 2800);
+  };
+  const copy = async (text, done) => {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const t = document.createElement("textarea");
+      t.value = text; t.className = "sr"; document.body.append(t); t.select();
+      const ok = document.execCommand?.("copy");
+      t.remove();
+      if (!ok) return say("复制不到，请手动选取：" + text);
+    }
+    say(done);
+  };
+  const go = (url) => { try { history.replaceState(history.state, "", url); } catch { /* 网址改不了也能继续用 */ } };
+
+  // 返回时恢复位置
+  const back = performance.getEntriesByType("navigation")[0]?.type;
+  const restore = () => {
+    if (back !== "back_forward" && back !== "reload") return;
+    try { const y = sessionStorage.getItem("bojio.y:" + location.pathname + location.search); if (y) scrollTo({ top: +y, behavior: "instant" }); } catch { /* 没有记录 */ }
+  };
+  // 这几页的内容由程序排出来，所以只由上面的 restore 负责，浏览器不要再插手
+  if (document.querySelector("[data-search], [data-phones], [data-compare-page]")) history.scrollRestoration = "manual";
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("bojio.y:" + location.pathname + location.search, scrollY); } catch { /* 略过 */ } });
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-copy], [data-copy-page], [data-share-page], [data-open], [data-close], [data-back-list]");
+    if (!t) return;
+    if (t.dataset.copy) copy(t.dataset.copy, document.documentElement.lang === "en" ? "Copied" : "复制好了");
+    else if (t.matches("[data-copy-page]")) copy(location.href, "链接复制好了，可以贴给朋友");
+    else if (t.matches("[data-share-page]")) {
+      if (navigator.share) navigator.share({ title: document.title, url: location.href }).catch(() => {});
+      else copy(location.href, "链接复制好了");
+    } else if (t.dataset.open) document.getElementById(t.dataset.open).showModal();
+    else if (t.matches("[data-close]")) t.closest("dialog")?.close();
+    else if (document.referrer.startsWith(location.origin + "/phones/?") || document.referrer === location.origin + "/phones/") { e.preventDefault(); history.back(); }
+  });
+  // 选单里按了链接就收起来
+  $("#menu")?.addEventListener("click", (e) => { if (e.target.closest("a")) try { e.currentTarget.hidePopover(); } catch { /* 电脑版没有弹出 */ } });
+  $("[data-search-link]")?.addEventListener("click", (e) => { const q = $("#q"); if (q) { e.preventDefault(); q.focus(); } });
+  $$("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d && d.open) d.close(); }));
+
+  // 太长的介绍可以展开
+  const clamp = (root) => {
+    for (const box of $$(".c-text:not([data-ready])", root)) {
+      const p = $("p", box);
+      if (!p || !p.offsetParent) continue;
+      box.dataset.ready = "";
+      if (p.scrollHeight <= p.clientHeight + 2) continue;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "link"; b.textContent = "展开全文"; b.setAttribute("aria-expanded", "false");
+      b.onclick = () => { const on = box.classList.toggle("open"); b.textContent = on ? "收起" : "展开全文"; b.setAttribute("aria-expanded", on); };
+      box.append(b);
+    }
+  };
+
+  // ---------- 对比和收藏 ----------
+  let bar;
+  const marks = () => {
+    const picked = read(PICKED), saved = read(SAVED);
+    for (const b of $$("[data-compare]")) {
+      const on = picked.some((x) => x.id === b.dataset.id);
+      b.setAttribute("aria-pressed", on);
+      b.textContent = on ? "已加入对比" : "加入对比";
+    }
+    for (const b of $$("[data-save]")) {
+      const on = saved.includes(b.dataset.id);
+      b.setAttribute("aria-pressed", on);
+      b.textContent = on ? "已收藏" : "收藏";
+    }
+    if ($("[data-compare-page]") || $("[data-pick]")) return;
+    if (picked.length && !bar) {
+      bar = document.createElement("aside");
+      bar.className = "tray"; bar.setAttribute("aria-label", "已选的对比机型");
+      document.body.append(bar);
+      bar.addEventListener("click", (e) => { if (e.target.closest("button")) { keep(PICKED, []); marks(); say("已清空对比"); } });
+    }
+    if (!bar) return;
+    bar.hidden = !picked.length;
+    document.body.classList.toggle("has-tray", picked.length > 0);
+    bar.innerHTML = `<div class="wrap"><p><b>已选 ${picked.length} / ${MAX} 款</b><span>${esc(picked.map((x) => x.name).join("、"))}</span></p>
+      <button type="button" class="link">清空</button><a class="btn main" href="/compare/?ids=${picked.map((x) => x.id).join(",")}">${picked.length < 2 ? "去对比页" : "开始对比"}</a></div>`;
+  };
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-compare]"), s = e.target.closest("[data-save]");
+    if (c) {
+      const list = read(PICKED), on = list.some((x) => x.id === c.dataset.id);
+      if (!on && list.length >= MAX) return say(`最多对比 ${MAX} 款，先拿掉一款再加`);
+      keep(PICKED, on ? list.filter((x) => x.id !== c.dataset.id) : [...list, { id: c.dataset.id, name: c.dataset.name }]);
+      if (!on) track("compare_add", { id: c.dataset.id });
+      marks();
+    } else if (s) {
+      const list = read(SAVED), on = list.includes(s.dataset.id);
+      keep(SAVED, on ? list.filter((x) => x !== s.dataset.id) : [...list, s.dataset.id]);
+      marks();
+      say(on ? "已取消收藏" : "收藏好了，只存在这个浏览器");
+      dispatchEvent(new Event("bojio:saved"));
+    }
+  });
+  addEventListener("storage", marks);
+
+  // ---------- 手机筛选 ----------
+  const island = $("#phone-data");
+  const DB = island && JSON.parse(island.textContent);
+
+  const parse = (q) => {
+    const num = (k) => { const v = (q.get(k) ?? "").trim(); return v !== "" && isFinite(v) && +v >= 0 ? +v : null; };
+    const s = { budget: q.get("budget") ?? "", min: num("min"), max: num("max"), use: [...new Set(q.getAll("use"))].filter((u) => DB.uses[u]),
+      any: q.get("mode") === "any", brand: q.getAll("brand"), film: q.has("film"), fav: q.has("fav"), sort: ["up", "down"].includes(q.get("sort")) ? q.get("sort") : "" };
+    if (!/^\d+-\d*$/.test(s.budget)) s.budget = "";
+    if (s.min !== null || s.max !== null) s.budget = "";
+    return s;
+  };
+  // 快捷区间：含下限、不含上限。自己填的最高价：包含那个数字。没有价格的机型不会放进任何预算
+  const range = (s) => {
+    if (s.budget) { const [a, b] = s.budget.split("-"); return { low: +a, high: b ? +b : Infinity, full: false, on: true }; }
+    return { low: s.min ?? 0, high: s.max ?? Infinity, full: true, on: s.min !== null || s.max !== null };
+  };
+  const wrong = (s) => s.min !== null && s.max !== null && s.min > s.max;
+  const rest = (p, s) => (!s.brand.length || s.brand.includes(p.brand)) && (!s.film || p.film) && (!s.fav || read(SAVED).includes(p.id))
+    && (!s.use.length || (s.any ? s.use.some((u) => p.uses[u]) : s.use.every((u) => p.uses[u])));
+  const fits = (p, s) => {
+    const r = range(s);
+    if (r.on && (p.price === null || p.price < r.low || (r.full ? p.price > r.high : p.price >= r.high))) return false;
+    return rest(p, s);
+  };
+  const budgetText = (s) => {
+    const r = range(s);
+    if (!r.on) return "";
+    if (r.high === Infinity) return `${rm(r.low)} 以上`;
+    if (r.full) return r.low ? `${rm(r.low)}–${r.high.toLocaleString("en-MY")}` : `${rm(r.high)} 以内`;
+    return r.low ? `${rm(r.low)}–${(r.high - 1).toLocaleString("en-MY")}` : `${rm(r.high)} 以下`;
+  };
+  const title = (s) => [budgetText(s), s.use.map((u) => DB.uses[u]).join(s.any ? "或" : "与"), s.brand.join("、"), s.film ? "有影片" : "", s.fav ? "我的收藏" : ""].filter(Boolean).join("｜");
+  const query = (s) => {
+    const q = new URLSearchParams();
+    if (s.budget) q.set("budget", s.budget);
+    if (s.min !== null) q.set("min", s.min);
+    if (s.max !== null) q.set("max", s.max);
+    s.use.forEach((u) => q.append("use", u));
+    if (s.any) q.set("mode", "any");
+    s.brand.forEach((b) => q.append("brand", b));
+    if (s.film) q.set("film", 1);
+    if (s.fav) q.set("fav", 1);
+    if (s.sort) q.set("sort", s.sort);
+    return q.toString();
+  };
+  const fill = (form, s) => {
+    for (const x of form.elements) {
+      if (x.name === "budget") x.checked = !(s.min !== null || s.max !== null) && x.value === s.budget;
+      else if (x.name === "min" || x.name === "max") x.value = s[x.name] ?? "";
+      else if (x.name === "use" || x.name === "brand") x.checked = s[x.name].includes(x.value);
+      else if (x.name === "mode") x.checked = (x.value === "any") === s.any;
+      else if (x.name === "film" || x.name === "fav") x.checked = s[x.name];
+    }
+  };
+  // 选了快捷区间就清掉自己填的金额，反过来也一样
+  const tidy = (form, target) => {
+    if (target.name === "budget") { form.elements.min.value = ""; form.elements.max.value = ""; }
+    else if ((target.name === "min" || target.name === "max")) for (const x of form.elements.budget) x.checked = false;
+    if (target.name === "min" || target.name === "max") if (!form.elements.min.value && !form.elements.max.value) form.elements.budget[0].checked = true;
+  };
+  const complain = (form, s) => {
+    const bad = $("[data-bad]", form);
+    bad.hidden = !wrong(s);
+    bad.textContent = wrong(s) ? "最低价比最高价还高，请改一下" : "";
+    return wrong(s);
+  };
+
+  const list = $("[data-phones]");
+  if (list) {
+    const form = $("[data-filters]"), grid = $("[data-list]"), sort = $("[data-sort]"), cards = new Map($$(".p-card", grid).map((c) => [c.id, c]));
+    let s = parse(new URLSearchParams(location.search)), first = true;
+    const relax = () => {
+      const r = range(s), tries = [];
+      if (s.use.length > 1 && !s.any) tries.push(["改成符合任一用途", { ...s, any: true }]);
+      if (s.use.length > 1) for (const u of s.use) tries.push([`不看「${DB.uses[u]}」`, { ...s, use: s.use.filter((x) => x !== u) }]);
+      if (s.use.length === 1) tries.push(["不限用途", { ...s, use: [] }]);
+      if (r.on) {
+        const above = DB.phones.filter((p) => p.price !== null && p.price >= r.high && rest(p, s)).map((p) => p.price);
+        if (above.length) { const up = Math.min(...above); tries.push([`预算加到 ${rm(up)}`, { ...s, budget: "", min: r.low || null, max: up }]); }
+        const under = DB.phones.filter((p) => p.price !== null && p.price < r.low && rest(p, s)).map((p) => p.price);
+        if (under.length) tries.push([`最低价降到 ${rm(Math.max(...under))}`, { ...s, budget: "", min: Math.max(...under), max: r.high === Infinity ? null : r.high }]);
+      }
+      if (s.brand.length) tries.push(["不限品牌", { ...s, brand: [] }]);
+      if (s.film) tries.push(["没有影片的也看", { ...s, film: false }]);
+      if (s.fav) tries.push(["不限收藏", { ...s, fav: false }]);
+      return tries.map(([name, next]) => [name, next, DB.phones.filter((p) => fits(p, next)).length]).filter((x) => x[2]);
+    };
+    const show = () => {
+      const bad = complain(form, s), found = bad ? [] : DB.phones.filter((p) => fits(p, s)), ids = new Set(found.map((p) => p.id));
+      const on = title(s), before = new Set([...cards.values()].filter((c) => !c.hidden)), order = [...DB.phones];
+      if (s.sort) order.sort((a, b) => (a.price === null) - (b.price === null) || (s.sort === "up" ? a.price - b.price : b.price - a.price));
+      const now = $$(".p-card", grid).map((c) => c.id);
+      if (order.some((p, i) => p.id !== now[i])) for (const p of order) grid.append(cards.get(p.id));
+      const fresh = [];
+      for (const p of DB.phones) {
+        const c = cards.get(p.id), box = $("[data-match]", c);
+        c.classList.remove("pre");
+        c.hidden = !ids.has(p.id);
+        if (!c.hidden && !before.has(c)) fresh.push(c);
+        const hit = s.use.filter((u) => p.uses[u]);
+        box.hidden = !s.use.length;
+        box.innerHTML = s.use.length ? `<p><strong>符合：</strong>${hit.map((u) => `${DB.uses[u]}（${esc(p.uses[u])}）`).join("；")}</p>${p.gaps.length ? `<p>还缺资料：${p.gaps.join("、")}</p>` : ""}` : "";
+      }
+      if (!first && !still) fresh.slice(0, 9).forEach((c) => c.animate([{ opacity: 0 }, { opacity: 1 }], 220));
+      const active = [s.budget || s.min !== null || s.max !== null, ...s.use, ...s.brand, s.film, s.fav].filter(Boolean).length;
+      $("#found").textContent = bad ? "请先改好预算" : !on ? `共 ${found.length} 款` : found.length === 1 ? `${on}：有 1 款符合你选择的条件` : `${on}：${found.length} 款`;
+      $("[data-order]").textContent = s.sort ? "按你选择的价格顺序展示，排名不分先后。" : ORDER;
+      $("[data-order]").hidden = !found.length;
+      const lost = range(s).on && !bad ? DB.phones.filter((p) => p.price === null && rest(p, s)) : [];
+      $("[data-unknown]").hidden = !lost.length;
+      $("[data-unknown]").innerHTML = lost.length ? `没有列入：${lost.map((p) => `<a href="/phones/${p.id}/">${esc(p.name)}</a>`).join("、")}，因为价格待更新。` : "";
+      $("[data-active]").textContent = active ? `（${active}）` : "";
+      $("[data-share]").hidden = !on || bad;
+      $("[data-edit]").href = "/pick/?" + query(s);
+      $("[data-close]").textContent = `看 ${found.length} 款`;
+      $("[data-clear-saved]").hidden = !read(SAVED).length;
+      for (const a of $$("[data-tier]")) a.toggleAttribute("aria-current", a.dataset.tier === s.budget);
+      const none = $("[data-none]"), ways = found.length || bad ? [] : relax();
+      none.hidden = found.length > 0 || bad;
+      if (!none.hidden) {
+        none.innerHTML = `<p>${s.fav && !read(SAVED).length ? "你还没有收藏手机。按卡片上的「收藏」就会放到这里。" : "没有机型同时符合这些条件。"}${ways.length ? "可以试试放宽一项：" : ""}</p>
+          <div class="chips">${ways.map(([n, , c], i) => `<button type="button" class="btn line" data-way="${i}">${n}（${c} 款）</button>`).join("")}<button type="button" class="btn line" data-reset>清空全部</button></div>`;
+        none.onclick = (e) => { const b = e.target.closest("[data-way]"); if (b) set(ways[b.dataset.way][1]); };
+        if (!first) track("no_result", { kind: "phone" });
+      }
+      const q = query(s);
+      if (!bad) go(location.pathname + (q ? "?" + q : ""));
+      sort.value = s.sort;
+      first = false;
+    };
+    const set = (next) => { s = next; fill(form, s); show(); };
+    form.addEventListener("input", (e) => {
+      tidy(form, e.target);
+      const q = new URLSearchParams(new FormData(form));
+      s = { ...parse(q), sort: s.sort };
+      show();
+      if (e.type === "input") clearTimeout(form.t), form.t = setTimeout(() => track("filter", { budget: budgetText(s), use: s.use.join(","), brand: s.brand.join(",") }), 800);
+    });
+    form.addEventListener("submit", (e) => { e.preventDefault(); $("#filters").open && $("#filters").close(); });
+    sort.addEventListener("change", () => { s.sort = sort.value; show(); });
+    list.addEventListener("click", (e) => {
+      if (e.target.closest("[data-reset]")) set(parse(new URLSearchParams()));
+      const tier = e.target.closest("[data-tier]");
+      if (tier && !e.metaKey && !e.ctrlKey) { e.preventDefault(); set({ ...s, budget: tier.dataset.tier === s.budget ? "" : tier.dataset.tier, min: null, max: null }); }
+      if (e.target.closest("[data-clear-saved]")) { keep(SAVED, []); marks(); show(); say("收藏已清除"); }
+    });
+    addEventListener("bojio:saved", () => { if (s.fav) show(); else $("[data-clear-saved]").hidden = !read(SAVED).length; });
+    fill(form, s);
+    show();
+    restore();
+  }
+
+  // ---------- 三步选机 ----------
+  const pick = $("[data-pick]");
+  if (pick) {
+    const steps = $$("[data-step]", pick), state = () => parse(new URLSearchParams(new FormData(pick)));
+    const at = (n) => { steps.forEach((x, i) => { x.hidden = i !== n; }); $("legend", steps[n]).scrollIntoView({ block: "center", behavior: "instant" }); const l = $("legend", steps[n]); l.tabIndex = -1; l.focus({ preventScroll: true }); };
+    const live = () => {
+      const s = state(), n = DB.phones.filter((p) => fits(p, s)).length;
+      complain(pick, s);
+      $("[data-live]").textContent = n ? `目前有 ${n} 款符合` : "目前没有机型符合，下一页可以放宽条件";
+    };
+    fill(pick, parse(new URLSearchParams(location.search)));
+    steps.forEach((x, i) => { x.hidden = i > 0; });
+    live();
+    pick.addEventListener("input", (e) => { tidy(pick, e.target); live(); });
+    pick.addEventListener("click", (e) => {
+      if (e.target.closest("[data-next]")) { if (!complain(pick, state())) at(1); }
+      if (e.target.closest("[data-back]")) at(0);
+    });
+    pick.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (complain(pick, state())) return at(0);
+      const s = state();
+      track("pick_done", { budget: budgetText(s), use: s.use.join(",") });
+      location.href = "/phones/?" + query(s);
+    });
+  }
+
+  // ---------- 对比 ----------
+  const versus = $("[data-compare-page]");
+  if (versus) {
+    const table = $("[data-table]"), only = $("[data-only]"), add = $("[data-add]"), ask = new URLSearchParams(location.search);
+    const known = (ids) => [...new Set(ids)].filter((i) => DB.phones.some((p) => p.id === i));
+    let ids = known(ask.has("ids") ? ask.get("ids").split(",") : read(PICKED).map((x) => x.id));
+    if (ids.length > MAX) say(`最多对比 ${MAX} 款，只显示前 ${MAX} 款`);
+    ids = ids.slice(0, MAX);
+    only.checked = ask.has("diff");
+    const draw = () => {
+      const ps = ids.map((i) => DB.phones.find((p) => p.id === i));
+      keep(PICKED, ps.map((p) => ({ id: p.id, name: p.name })));
+      go(location.pathname + (ids.length ? `?ids=${ids.join(",")}${only.checked ? "&diff=1" : ""}` : ""));
+      $("[data-none]").hidden = ids.length > 0;
+      table.hidden = !ids.length;
+      $("[data-chosen]").textContent = `已选 ${ids.length} / ${MAX} 款`;
+      const lines = [["官方价", (p) => (p.price === null ? "价格待更新" : rm(p.price))], ["内存和容量", (p) => `${p.ram}GB + ${p.storage}GB`],
+        ...DB.rows.map((n, i) => [n, (p) => p.rows[i]]), ...DB.tests.map((n, i) => [n, (p) => p.tests[i], true]),
+        ["适合", (p) => Object.keys(p.uses).map((u) => DB.uses[u]).join("、")], ["主打", (p) => p.pitch], ["选购注意", (p) => p.note || "没有特别注明"]]
+        .map(([n, f, test]) => [n, ps.map((p) => f(p) || "暂无数据"), test])
+        .filter(([, v, test]) => (!test || v.some((x) => x !== "暂无数据")) && (!only.checked || new Set(v).size > 1));
+      const swap = (id) => `<label class="sr" for="s-${id}">换另一款</label><select id="s-${id}" data-swap="${id}">${DB.phones.map((p) => `<option value="${p.id}"${p.id === id ? " selected" : ""}${p.id !== id && ids.includes(p.id) ? " disabled" : ""}>${esc(p.name)}</option>`).join("")}</select>`;
+      table.innerHTML = ids.length ? `<table class="vs" style="--n:${ps.length}"><thead><tr><th scope="col">项目</th>${ps.map((p) => `<th scope="col"><img src="${p.image}" alt="" width="720" height="340"><a href="/phones/${p.id}/">${esc(p.name)}</a>${swap(p.id)}<button type="button" class="link" data-drop="${p.id}">移除</button></th>`).join("")}</tr></thead>
+        <tbody>${lines.map(([n, v]) => `<tr><th scope="row">${n}</th>${v.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}
+        <tr><th scope="row">链接</th>${ps.map((p) => `<td>${p.buy ? `<a href="${esc(p.buy)}" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="${p.id}" data-to="Shopee">去 Shopee 查价</a>` : "暂无链接"}${p.film ? `<br><a href="${esc(p.film)}" target="_blank" rel="noopener" data-ev="watch" data-id="${p.id}" data-to="Facebook">看影片</a>` : ""}</td>`).join("")}</tr></tbody></table>${ids.length === 1 ? '<p class="order">再加一款就可以对比。</p>' : ""}` : "";
+    };
+    add.addEventListener("change", () => {
+      const id = add.value;
+      add.value = "";
+      if (!id) return;
+      if (ids.includes(id)) return say("这款已经在对比里");
+      if (ids.length >= MAX) return say(`最多对比 ${MAX} 款，先移除一款再加`);
+      ids.push(id); track("compare_add", { id }); draw();
+    });
+    only.addEventListener("change", draw);
+    versus.addEventListener("change", (e) => { const x = e.target.closest("[data-swap]"); if (x) { ids[ids.indexOf(x.dataset.swap)] = x.value; draw(); $(`#s-${x.value}`)?.focus(); } });
+    versus.addEventListener("click", (e) => {
+      const x = e.target.closest("[data-drop]");
+      if (x) { ids = ids.filter((i) => i !== x.dataset.drop); draw(); add.focus(); }
+      if (e.target.closest("[data-empty]")) { ids = []; draw(); add.focus(); }
+    });
+    draw();
+    if (ids.length > 1) track("compare_view", { ids: ids.join(",") });
+    restore();
+  }
+
+  // ---------- 搜索 ----------
+  const search = $("[data-search]");
+  if (search) {
+    const form = $("[data-search-form]"), out = $("[data-results]"), info = $("[data-count-text]"), none = $("[data-none]"), more = $("[data-more]"), f = form.elements;
+    const plain = (t) => t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+    // 中英文都当同一个牌子
+    const same = ["apple 苹果 蘋果", "honor 荣耀 榮耀", "huawei 华为 華為", "xiaomi 小米", "redmi 红米 紅米", "samsung 三星", "oneplus 一加", "realme 真我", "redmagic 红魔 紅魔", "ugreen 绿联 綠聯", "dji 大疆", "sony 索尼", "tesla 特斯拉", "nubia 努比亚"].map((x) => x.split(" "));
+    const words = (q) => q.split(/\s+/).map(plain).filter(Boolean).map((w) => same.find((g) => g.includes(w)) ?? [w]);
+    const STEP = 24;
+    let db, bodies, s, run = 0;
+    const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
+    const load = async () => {
+      if (db) return;
+      const raw = await get("/search-index.json");
+      const goods = new Map();
+      raw.items.forEach((x, n) => {
+        Object.assign(x, { n, s: x.s ?? "", g: x.g ?? [], b: x.b ?? [], c: x.c ?? "" });
+        x.kt = plain(x.t); x.kg = plain(x.g.map((g) => g[0]).join(" ")); x.kb = plain(x.b.join(" ") + x.a + x.s);
+        for (const [name, store, url] of x.g) {
+          const key = plain(name), g = goods.get(key) ?? { name, links: new Map(), d: x.d, from: x, b: x.b, a: x.a, key };
+          if (!g.links.has(store)) g.links.set(store, url);
+          goods.set(key, g);
+        }
+      });
+      db = { ...raw, goods: [...goods.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase(), "en", { numeric: true })) };
+      const put = (sel, all, tail = "") => { sel.innerHTML = '<option value="">全部</option>' + all.map((x) => `<option value="${esc(x)}">${esc(x)}${tail}</option>`).join(""); };
+      const count = (k) => { const m = {}; raw.items.forEach((x) => [x[k]].flat().forEach((v) => { m[v] = (m[v] ?? 0) + 1; })); return m; };
+      put(f.brand, Object.keys(count("b")).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+      const cats = count("a");
+      put(f.cat, ["手机", "平板", "电脑", "耳机与手表", "相机", "配件", "汽车", "其他"].filter((c) => cats[c]));
+      put(f.year, [...new Set(raw.items.map((x) => x.d.slice(0, 4)))].sort().reverse(), " 年");
+    };
+    const cover = (x) => {
+      const src = x.c.startsWith("assets/") ? "/" + x.c : "/assets/small/" + x.c, tall = x.c.includes("-v.");
+      return `${tall ? `<img src="${src}" alt="" loading="lazy" decoding="async" class="blur">` : ""}<img src="${src}" alt="" loading="lazy" decoding="async" class="${tall ? "fit" : "fill"}">`;
+    };
+    const date = (d) => { const [y, m, n] = d.split("-").map(Number); return `${y}年${m}月${n}日`; };
+    const shop = (name, store, url, id) => `<a href="${esc(url)}" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="${id}" data-to="${esc(store)}" aria-label="${esc(name)}，去 ${esc(store)}">${esc(store)}</a>`;
+    const card = (x) => {
+      const film = x.k === "v", url = "https://www.facebook.com/" + x.l, ev = `target="_blank" rel="noopener" data-ev="${film ? "watch" : "post"}" data-id="${x.i}" data-to="Facebook"`;
+      const by = new Map();
+      for (const g of x.g) by.set(g[0], [...(by.get(g[0]) ?? []), g]);
+      const rows = [...by].map(([n, l]) => `<li><span>${esc(n)}</span><span class="shop-to">${l.map((g) => shop(n, g[1], g[2], x.i)).join("")}</span></li>`);
+      return `<article class="c-card${x.c ? "" : " bare"}">${x.c ? `<a href="${esc(url)}" ${ev} class="c-pic${x.c.includes("-v.") ? " tall" : film ? "" : " square"}" tabindex="-1" aria-hidden="true">${cover(x)}${film ? '<span class="where">Facebook</span>' : ""}</a>` : ""}
+        <div class="c-body"><p class="c-date"><time datetime="${x.d}">${date(x.d)}</time></p><h2><a href="${esc(url)}" ${ev}>${esc(x.t)}</a></h2>${x.s ? `<div class="c-text"><p>${esc(x.s)}</p></div>` : ""}
+        <a href="${esc(url)}" ${ev} class="go">${film ? "观看影片" : "查看原帖"}</a>${rows.length ? `<div class="c-shop"><h3>相关产品</h3><ul>${rows.slice(0, 2).join("")}</ul>${rows.length > 2 ? `<details><summary>另有 ${rows.length - 2} 件产品</summary><ul>${rows.slice(2).join("")}</ul></details>` : ""}</div>` : ""}</div></article>`;
+    };
+    const phone = ([id, name, , ver, price, image]) => `<li><a href="/phones/${id}/"><img src="/assets/phones/${image}.webp" alt="" width="720" height="340" loading="lazy"><b>${esc(name)}</b><span>${ver}</span><span>${price === null ? "价格待更新" : "官方价 " + rm(price)}</span></a></li>`;
+    const good = (g) => `<li><b>${esc(g.name)}</b><span class="shop-to">${[...g.links].map(([a, b]) => shop(g.name, a, b, g.from.i)).join("")}</span><small>链接来自 ${date(g.d)}的<a href="https://www.facebook.com/${esc(g.from.l)}" target="_blank" rel="noopener">${g.from.k === "v" ? "影片" : "贴文"}</a></small></li>`;
+    const lists = { video: (a) => `<div class="c-grid">${a.map(card).join("")}</div>`, post: (a) => `<div class="c-grid">${a.map(card).join("")}</div>`, phone: (a) => `<ul class="strip wide">${a.map(phone).join("")}</ul>`, product: (a) => `<ul class="goods">${a.map(good).join("")}</ul>` };
+    const names = { video: "影片", post: "贴文", phone: "手机", product: "产品" }, unit = { video: "个", post: "篇", phone: "款", product: "件" };
+
+    const find = () => {
+      const w = words(s.q), hit = (hay) => w.every((g) => g.some((t) => hay.includes(t)));
+      const has = (x) => (!s.brand || x.b.includes(s.brand)) && (!s.cat || x.a === s.cat) && (!s.year || x.d.startsWith(s.year));
+      const items = [];
+      for (const x of db.items) {
+        if (!has(x)) continue;
+        let score = 0;
+        if (w.length) {
+          if (!hit(x.kt + "\n" + x.kg + "\n" + x.kb + "\n" + (bodies?.[x.n] ?? ""))) continue;
+          for (const g of w) score += g.some((t) => x.kt.includes(t)) ? 6 : g.some((t) => x.kg.includes(t)) ? 4 : g.some((t) => x.kb.includes(t)) ? 2 : 1;
+        }
+        items.push([score, x]);
+      }
+      const rel = s.sort === "rel" || (s.sort === "" && s.type === "all" && w.length);
+      if (rel) items.sort((a, b) => b[0] - a[0] || (a[1].d < b[1].d ? 1 : a[1].d > b[1].d ? -1 : 0));
+      return {
+        video: items.filter((x) => x[1].k === "v").map((x) => x[1]), post: items.filter((x) => x[1].k === "p").map((x) => x[1]),
+        phone: s.year || (s.cat && s.cat !== "手机") ? [] : db.phones.filter((p) => (!s.brand || p[2] === s.brand) && hit(plain(p[1] + p[2] + p[6]) + "\n" + (same.find((g) => g.includes(plain(p[2]))) ?? []).join("\n"))),
+        product: db.goods.filter((g) => has({ b: g.b, a: g.a, d: g.d }) && hit(g.key + "\n" + (same.filter((x) => x.some((t) => g.key.includes(t))).flat().join("\n")))),
+      };
+    };
+    const show = () => {
+      const r = find(), total = Object.values(r).reduce((n, a) => n + a.length, 0), all = s.type === "all", mine = all ? total : r[s.type].length;
+      const tag = [s.q && `「${s.q}」`, s.brand, s.cat, s.year && s.year + " 年"].filter(Boolean).join("、");
+      info.textContent = all ? `${tag || "全部内容"}：共 ${total.toLocaleString()} 项` : `${tag ? tag + "：" : "共 "}${mine.toLocaleString()} ${unit[s.type]}${names[s.type]}`;
+      for (const l of $$(".tabs label")) { const t = $("input", l).value; $("span", l).textContent = (t === "all" ? "全部" : names[t]) + (s.q || s.brand || s.cat || s.year ? ` ${(t === "all" ? total : r[t].length).toLocaleString()}` : ""); }
+      $("[data-order]").hidden = !(mine && (s.type === "phone" || (all && r.phone.length)));
+      out.innerHTML = all ? Object.keys(names).filter((t) => r[t].length).map((t) => `<section class="kind"><h2>${names[t]}</h2>${lists[t](r[t].slice(0, t === "phone" || t === "product" ? 6 : 3))}${r[t].length > (t === "phone" || t === "product" ? 6 : 3) ? `<button type="button" class="btn line more" data-tab="${t}">看全部 ${r[t].length.toLocaleString()} ${unit[t]}${names[t]}</button>` : ""}</section>`).join("")
+        : mine ? lists[s.type](r[s.type].slice(0, s.n)) : "";
+      if (all) $$(".kind .c-card h2", out).forEach((h) => { const x = document.createElement("h3"); x.innerHTML = h.innerHTML; h.replaceWith(x); });
+      more.hidden = all || mine <= s.n;
+      none.hidden = mine > 0;
+      if (!mine) {
+        const other = all ? [] : Object.keys(names).filter((t) => r[t].length);
+        none.innerHTML = `<p>没有找到${tag ? esc(tag) + "的" : ""}${all ? "内容" : names[s.type]}。${other.length ? "其他类型有：" : "可以换个型号或品牌，或清空条件再试。"}</p><div class="chips">${other.map((t) => `<button type="button" class="btn line" data-tab="${t}">${names[t]}（${r[t].length}）</button>`).join("")}<button type="button" class="btn line" data-reset>清空条件</button></div>`;
+      }
+      clamp(out);
+      return mine;
+    };
+    const url = () => {
+      const q = new URLSearchParams();
+      for (const k of ["q", "brand", "cat", "year", "sort"]) if (s[k]) q.set(k, s[k]);
+      if (s.type !== "video") q.set("type", s.type);
+      if (s.n > STEP) q.set("n", s.n);
+      go(location.pathname + (q.size ? "?" + q : ""));
+    };
+    const update = async (note = true) => {
+      const id = ++run;
+      url();
+      $("[data-reset]", form).hidden = !(s.q || s.brand || s.cat || s.year);
+      f.sort.closest("label").hidden = !["video", "post"].includes(s.type);
+      if (!db) info.textContent = "正在读取资料…";
+      search.setAttribute("aria-busy", "true");
+      try {
+        await load();
+        if (id !== run) return;
+        f.brand.value = s.brand; f.cat.value = s.cat; f.year.value = s.year;
+        let n = show();
+        if (s.q && !bodies) {
+          if (!n) { none.hidden = true; info.textContent = "正在找影片说明和贴文正文…"; }
+          bodies = await get("/search-text.json");
+          if (id !== run) return;
+          n = show();
+        }
+        if (note && s.q) track(n ? "search" : "no_result", { kind: s.type, length: s.q.length, found: n });
+      } catch {
+        if (id !== run) return;
+        if (db) { info.textContent += "（影片说明和贴文正文读取失败，只找了标题和产品）"; if (!out.innerHTML) none.hidden = false; none.insertAdjacentHTML("beforeend", '<button type="button" class="btn line" data-again>重试</button>'); none.hidden = false; }
+        else { out.innerHTML = ""; more.hidden = true; info.textContent = "搜索资料读取失败"; none.hidden = false; none.innerHTML = '<p>可能是网络不稳定，不是没有内容。</p><button type="button" class="btn main" data-again>重试</button>'; }
+      } finally { if (id === run) search.removeAttribute("aria-busy"); }
+    };
+    const take = () => { const d = new FormData(form); s = { q: (d.get("q") ?? "").trim().slice(0, 80), type: d.get("type") ?? "video", brand: d.get("brand") ?? "", cat: d.get("cat") ?? "", year: d.get("year") ?? "", sort: d.get("sort") ?? "", n: STEP }; };
+    const q = new URLSearchParams(location.search);
+    s = { q: (q.get("q") ?? "").trim().slice(0, 80), type: q.get("type") === "all" || names[q.get("type")] ? q.get("type") : "video", brand: q.get("brand") ?? "", cat: q.get("cat") ?? "", year: q.get("year") ?? "", sort: q.get("sort") === "rel" ? "rel" : "", n: Math.min(Math.max(Math.trunc(+q.get("n")) || STEP, STEP), 1500) };
+    f.q.value = s.q; f.sort.value = s.sort;
+    for (const x of f.type) x.checked = x.value === s.type;
+    if (q.has("focus")) f.q.focus();
+    // 没有条件时，网页本来就有最新 24 个影片，不用等资料
+    update().then(restore);
+    form.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(form.t); take(); update(); f.q.blur(); });
+    form.addEventListener("input", (e) => { clearTimeout(form.t); form.t = setTimeout(() => { take(); update(); }, e.target === f.q ? 280 : 0); });
+    search.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-tab]"), big = e.target.closest("[data-more]");
+      if (t) { for (const x of f.type) x.checked = x.value === t.dataset.tab; take(); update(false); search.scrollIntoView({ block: "start", behavior: "instant" }); }
+      else if (e.target.closest("[data-again]")) update();
+      else if (e.target.closest("[data-reset]")) { const keepType = s.type; form.reset(); for (const x of f.type) x.checked = x.value === keepType; take(); s.q = f.q.value = ""; update(false); f.q.focus(); }
+      else if (big) {
+        const from = s.n, r = find()[s.type];
+        s.n += STEP; url();
+        const box = out.firstElementChild, add = document.createElement("template");
+        add.innerHTML = lists[s.type](r.slice(from, s.n));
+        const fresh = [...add.content.firstElementChild.children];
+        box.append(...fresh);
+        more.hidden = r.length <= s.n;
+        clamp(out);
+        if (!still) fresh.slice(0, 9).forEach((c, i) => c.animate([{ opacity: 0, translate: "0 1rem" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: i * 40, easing: "ease-out", fill: "backwards" }));
+        fresh[0]?.querySelector("a:not([tabindex])")?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  // ---------- 优惠：过期就收起来 ----------
+  const expire = () => {
+    for (const box of $$("[data-deals]")) {
+      for (const d of $$("[data-until]", box)) if (new Date(d.dataset.until) <= new Date()) d.remove();
+      if (box.children.length) continue;
+      const none = $("[data-none]", box.parentNode);
+      if (none) none.hidden = false; else box.closest("section").hidden = true;
+    }
+  };
+  if ($("[data-deals]")) { expire(); setInterval(expire, 60000); }
+
+  clamp(document);
+  marks();
+  addEventListener("pageshow", (e) => { if (e.persisted) marks(); });
+
+  // ---------- 动态效果 ----------
+  // 首页导航跟着亮
+  const here = $$(".top #menu a[href='/#contact'], .top #menu a[href='/phones/'], .top #menu a[href='/search/']");
+  if (document.body.classList.contains("home")) {
+    const goes = { gear: "/phones/", news: "/search/", posts: "/search/", contact: "/#contact" };
+    const light = new IntersectionObserver((l) => {
+      for (const x of l) if (x.isIntersecting) for (const a of here) a.toggleAttribute("data-now", a.getAttribute("href") === goes[x.target.id]);
+    }, { rootMargin: "-45% 0px -50%" });
+    for (const id of ["gear", "news", "posts", "guides", "contact"]) if ($("#" + id)) light.observe($("#" + id));
+  }
+  // 图片提早下载，滑到时已经准备好
+  const near = new IntersectionObserver((l) => {
+    for (const x of l) if (x.isIntersecting) { near.unobserve(x.target); $$("img", x.target).forEach((i) => { i.loading = "eager"; }); }
+  }, { rootMargin: "0px 0px 1400px" });
+  $$(".c-card, .p-card, .strip").forEach((x) => near.observe(x));
+  if (still) return;
+  // 往下或往上滑进画面时浮出来
+  const count = (el) => {
+    const [, n, tail] = el.textContent.match(/^(\d+)(.*)$/s) ?? [], from = performance.now();
+    if (!n) return;
+    const step = (t) => { const p = Math.min(Math.max(t - from, 0) / 1000, 1); el.textContent = Math.round(n * (1 - (1 - p) ** 3)) + tail; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const rise = new IntersectionObserver((l) => {
+    let i = 0;
+    for (const { target: el, isIntersecting: seen, boundingClientRect: box } of l) {
+      if (seen) {
+        if (!el.classList.contains("pre")) continue;
+        el.style.transitionDelay = Math.min(i++, 4) * 60 + "ms";
+        el.classList.remove("pre");
+        if (el.matches("[data-count]") && !el.done) { el.done = true; count(el); }
+      } else if (box.height) { el.style.transitionDelay = ""; el.classList.toggle("above", box.top < 0); el.classList.add("pre"); }
+    }
+  }, { rootMargin: "0px 0px 4%" });
+  for (const [el, box] of $$("[data-list] .p-card, .home .c-card, .home .h-section, [data-count], .topics li, .budgets li").map((el) => [el, el.getBoundingClientRect()])) {
+    if (box.top > innerHeight) el.classList.add("pre");
+    rise.observe(el);
+  }
+})();

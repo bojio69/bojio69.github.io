@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>选手机：按预算和用途找｜BOJIO 杰哥</title>
+  <meta name="description" content="按预算、用途和品牌筛选大马买得到的手机，机型排名不分先后。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bojio69.github.io/phones/">
+  <meta property="og:site_name" content="BOJIO 杰哥">
+  <meta property="og:title" content="选手机：按预算和用途找">
+  <meta property="og:description" content="按预算、用途和品牌筛选大马买得到的手机，机型排名不分先后。">
+  <meta property="og:image" content="https://bojio69.github.io/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#131a32">
+  <link rel="canonical" href="https://bojio69.github.io/phones/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css?v=d5969c22">
+  <script src="/js/site.js?v=c4e24492" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://bojio69.github.io/"},{"@type":"ListItem","position":2,"name":"选手机","item":"https://bojio69.github.io/phones/"}]}</script>
+</head>
+<body id="top">
+  <a href="#main" class="skip">跳到主要内容</a>
+  <header class="top">
+    <nav aria-label="主导航" class="wrap">
+      <a href="/#top" class="logo">BOJIO 杰哥</a>
+      <a href="/pick/" class="quick">帮我选</a>
+      <a href="/search/?type=all" class="icon" aria-label="搜索" data-search-link><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
+      <button type="button" class="icon burger" aria-label="菜单" popovertarget="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+      <ul id="menu" popover>
+        <li><a href="/phones/" aria-current="page">选手机</a></li>
+        <li><a href="/search/">影片与贴文</a></li>
+        <!-- deals-nav:start --><!-- deals-nav:end -->
+        <li><a href="/#contact">商务合作</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="wrap page" data-phones>
+      <h1 class="h-section">选手机</h1>
+      <p class="lead">选预算、选用途，看看有哪些机型符合。</p>
+      <nav class="tiers" aria-label="按档位浏览"><a href="/phones/?budget=0-1000" data-tier="0-1000">入门级<small>RM1,000 以下</small></a><a href="/phones/?budget=1000-2500" data-tier="1000-2500">中端<small>RM1,000–2,499</small></a><a href="/phones/?budget=2500-4000" data-tier="2500-4000">高端<small>RM2,500–3,999</small></a><a href="/phones/?budget=4000-" data-tier="4000-">旗舰<small>RM4,000 以上</small></a></nav>
+      <div class="two">
+        <dialog id="filters" class="filters" aria-label="筛选条件">
+          <form data-filters>
+            <div class="f-top"><h2>筛选条件</h2><button type="button" class="link" data-reset>清空全部</button></div>
+            <fieldset><legend>预算</legend><div class="chips"><label class="chip"><input type="radio" name="budget" value="" checked><span>不限预算</span></label><label class="chip"><input type="radio" name="budget" value="0-500"><span>RM500 以下</span></label><label class="chip"><input type="radio" name="budget" value="500-1000"><span>RM500–999</span></label><label class="chip"><input type="radio" name="budget" value="1000-1500"><span>RM1,000–1,499</span></label><label class="chip"><input type="radio" name="budget" value="1500-2000"><span>RM1,500–1,999</span></label><label class="chip"><input type="radio" name="budget" value="2000-3000"><span>RM2,000–2,999</span></label><label class="chip"><input type="radio" name="budget" value="3000-4000"><span>RM3,000–3,999</span></label><label class="chip"><input type="radio" name="budget" value="4000-"><span>RM4,000 以上</span></label></div>
+            <div class="own"><label>最低 RM <input type="number" name="min" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+              <label>最高 RM <input type="number" name="max" min="0" step="1" inputmode="numeric" placeholder="例如 1500"></label></div>
+            <p class="bad" data-bad role="alert" hidden></p></fieldset>
+            <fieldset><legend>用途（可多选）</legend><div class="chips"><label class="chip"><input type="checkbox" name="use" value="camera"><span>摄影</span></label><label class="chip"><input type="checkbox" name="use" value="video"><span>视频</span></label><label class="chip"><input type="checkbox" name="use" value="gaming"><span>游戏</span></label><label class="chip"><input type="checkbox" name="use" value="battery"><span>续航</span></label><label class="chip"><input type="checkbox" name="use" value="balanced"><span>均衡</span></label><label class="chip"><input type="checkbox" name="use" value="compact"><span>小屏</span></label><label class="chip"><input type="checkbox" name="use" value="durable"><span>耐用</span></label><label class="chip"><input type="checkbox" name="use" value="senior"><span>长辈</span></label></div>
+            <div class="mode" role="group" aria-label="用途怎样算符合"><label><input type="radio" name="mode" value="" checked> 全部符合</label>
+              <label><input type="radio" name="mode" value="any"> 符合任一用途</label></div></fieldset>
+            <fieldset><legend>品牌</legend><div class="chips"><label class="chip"><input type="checkbox" name="brand" value="HONOR"><span>HONOR</span></label><label class="chip"><input type="checkbox" name="brand" value="Infinix"><span>Infinix</span></label><label class="chip"><input type="checkbox" name="brand" value="iQOO"><span>iQOO</span></label><label class="chip"><input type="checkbox" name="brand" value="nubia"><span>nubia</span></label><label class="chip"><input type="checkbox" name="brand" value="OPPO"><span>OPPO</span></label><label class="chip"><input type="checkbox" name="brand" value="POCO"><span>POCO</span></label><label class="chip"><input type="checkbox" name="brand" value="REDMAGIC"><span>REDMAGIC</span></label><label class="chip"><input type="checkbox" name="brand" value="Redmi"><span>Redmi</span></label><label class="chip"><input type="checkbox" name="brand" value="TECNO"><span>TECNO</span></label><label class="chip"><input type="checkbox" name="brand" value="vivo"><span>vivo</span></label><label class="chip"><input type="checkbox" name="brand" value="Xiaomi"><span>Xiaomi</span></label></div></fieldset>
+            <fieldset><legend>其他</legend><div class="chips">
+              <label class="chip"><input type="checkbox" name="film" value="1"><span>杰哥拍过影片</span></label>
+              <label class="chip"><input type="checkbox" name="fav" value="1"><span>我的收藏</span></label></div>
+              <button type="button" class="link" data-clear-saved hidden>清除全部收藏</button></fieldset>
+            <button type="button" class="btn main f-done" data-close>看 24 款</button>
+          </form>
+        </dialog>
+        <div>
+          <div class="bar">
+            <button type="button" class="btn line f-open" data-open="filters">筛选<span data-active></span></button>
+            <h2 id="found" class="count" role="status">共 24 款</h2>
+            <label class="sort">顺序 <select name="sort" data-sort><option value="">品牌 A–Z</option><option value="up">价格由低到高</option><option value="down">价格由高到低</option></select></label>
+          </div>
+          <p class="order" data-order>以下机型排名不分先后，按品牌及型号字母顺序展示，方便查找。</p>
+          <p class="order" data-unknown hidden></p>
+          <div class="bar slim" data-share hidden><button type="button" class="link" data-copy-page>复制这个结果的链接</button><a class="link" data-edit href="/pick/">修改条件</a></div>
+          <div class="none" data-none hidden></div>
+          <div class="p-grid" data-list>
+          <article class="p-card" id="honor-500-smart">
+            <a href="/phones/honor-500-smart/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/honor500smart.webp" alt="HONOR 500 Smart 外观" width="720" height="340" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/honor-500-smart/">HONOR 500 Smart</a></h3>
+              <p class="p-spec">8GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM999</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>均衡</li></ul>
+              <p class="p-line"><strong>主打：</strong>千元内的 256GB 版本，照片和 App 有位置放</p>
+              <p class="p-line"><strong>要注意：</strong>充电只有 15W</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/8fUYQKweBB" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="honor-500-smart" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/honor-500-smart/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="honor-500-smart" data-name="HONOR 500 Smart" aria-pressed="false">加入对比</button><button type="button" data-save data-id="honor-500-smart" data-name="HONOR 500 Smart" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="honor-600-pro">
+            <a href="/phones/honor-600-pro/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/honor600pro.webp" alt="HONOR 600 Pro 外观" width="720" height="340" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/honor-600-pro/">HONOR 600 Pro</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM3,099</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>均衡</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>200MP 主摄，加 AI 相机功能</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/60U1nn8pog" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="honor-600-pro" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/2233654860785661/" target="_blank" rel="noopener" data-ev="watch" data-id="honor-600-pro" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="honor-600-pro" data-name="HONOR 600 Pro" aria-pressed="false">加入对比</button><button type="button" data-save data-id="honor-600-pro" data-name="HONOR 600 Pro" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="honor-magic9-pro-max">
+            <a href="/phones/honor-magic9-pro-max/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/magic9promax.webp" alt="HONOR Magic9 Pro Max 外观" width="720" height="340" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/honor-magic9-pro-max/">HONOR Magic9 Pro Max</a></h3>
+              <p class="p-spec">12GB + 512GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM5,999</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>视频</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>和 ARRI 合作影像，主打视频和人像</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/2BGcMN29mX" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="honor-magic9-pro-max" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1860755971822974/" target="_blank" rel="noopener" data-ev="watch" data-id="honor-magic9-pro-max" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="honor-magic9-pro-max" data-name="HONOR Magic9 Pro Max" aria-pressed="false">加入对比</button><button type="button" data-save data-id="honor-magic9-pro-max" data-name="HONOR Magic9 Pro Max" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="honor-x9e-pro">
+            <a href="/phones/honor-x9e-pro/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/x9epro.webp" alt="HONOR X9e Pro 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/honor-x9e-pro/">HONOR X9e Pro</a></h3>
+              <p class="p-spec">8GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM1,899</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>均衡</li><li>续航</li><li>耐用</li></ul>
+              <p class="p-line"><strong>主打：</strong>主打抗摔和大电池</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/60SPam78b1" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="honor-x9e-pro" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/2387401918459377/" target="_blank" rel="noopener" data-ev="watch" data-id="honor-x9e-pro" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="honor-x9e-pro" data-name="HONOR X9e Pro" aria-pressed="false">加入对比</button><button type="button" data-save data-id="honor-x9e-pro" data-name="HONOR X9e Pro" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="infinix-note-edge">
+            <a href="/phones/infinix-note-edge/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/noteedge.webp" alt="Infinix NOTE Edge 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/infinix-note-edge/">Infinix NOTE Edge</a></h3>
+              <p class="p-spec">8GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM999</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>均衡</li></ul>
+              <p class="p-line"><strong>主打：</strong>7.2mm 机身，1.5K 曲面屏</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/6fjU2b5wg9" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="infinix-note-edge" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/infinix-note-edge/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="infinix-note-edge" data-name="Infinix NOTE Edge" aria-pressed="false">加入对比</button><button type="button" data-save data-id="infinix-note-edge" data-name="Infinix NOTE Edge" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="iqoo-15r">
+            <a href="/phones/iqoo-15r/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/iqoo15r.webp" alt="iQOO 15R 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/iqoo-15r/">iQOO 15R</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM3,199</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>游戏</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>144Hz 屏幕，大电池配 100W 快充</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/1CoeuIHLw" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="iqoo-15r" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/iqoo-15r/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="iqoo-15r" data-name="iQOO 15R" aria-pressed="false">加入对比</button><button type="button" data-save data-id="iqoo-15r" data-name="iQOO 15R" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="iqoo-16">
+            <a href="/phones/iqoo-16/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/iqoo16.webp" alt="iQOO 16 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/iqoo-16/">iQOO 16</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM5,799</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>游戏</li><li>摄影</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>2K 分辨率，165Hz 高刷屏幕</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/7Kz9G9PKby" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="iqoo-16" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1733235278378856/" target="_blank" rel="noopener" data-ev="watch" data-id="iqoo-16" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="iqoo-16" data-name="iQOO 16" aria-pressed="false">加入对比</button><button type="button" data-save data-id="iqoo-16" data-name="iQOO 16" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="iqoo-16s">
+            <a href="/phones/iqoo-16s/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/iqoo16s.webp" alt="iQOO 16s 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/iqoo-16s/">iQOO 16s</a></h3>
+              <p class="p-spec">8GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM3,199</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>游戏</li><li>均衡</li><li>续航</li><li>耐用</li></ul>
+              <p class="p-line"><strong>主打：</strong>144Hz 屏幕，配潜望长焦和大电池</p>
+              <p class="p-line"><strong>要注意：</strong>RM3,199 是 8GB + 256GB 版本的官方价，12GB 版本另计</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/1BOVums0zi" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="iqoo-16s" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/2140333756596511/" target="_blank" rel="noopener" data-ev="watch" data-id="iqoo-16s" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="iqoo-16s" data-name="iQOO 16s" aria-pressed="false">加入对比</button><button type="button" data-save data-id="iqoo-16s" data-name="iQOO 16s" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="nubia-neo-5-gt-5g">
+            <a href="/phones/nubia-neo-5-gt-5g/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/neo5gt.webp" alt="nubia Neo 5 GT 5G 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/nubia-neo-5-gt-5g/">nubia Neo 5 GT 5G</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM1,799</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>游戏</li></ul>
+              <p class="p-line"><strong>主打：</strong>内置散热风扇和游戏肩键</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/8fPal1PSuQ" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="nubia-neo-5-gt-5g" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1337222138302958/" target="_blank" rel="noopener" data-ev="watch" data-id="nubia-neo-5-gt-5g" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="nubia-neo-5-gt-5g" data-name="nubia Neo 5 GT 5G" aria-pressed="false">加入对比</button><button type="button" data-save data-id="nubia-neo-5-gt-5g" data-name="nubia Neo 5 GT 5G" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="oppo-a6c">
+            <a href="/phones/oppo-a6c/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/a6c.webp" alt="OPPO A6c 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/oppo-a6c/">OPPO A6c</a></h3>
+              <p class="p-spec">4GB + 128GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM699</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>续航</li><li>长辈</li></ul>
+              <p class="p-line"><strong>主打：</strong>给长辈用或当备用机的选择</p>
+              <p class="p-line"><strong>要注意：</strong>只支持 4G，充电 15W</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/8VB8E6UvrO" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="oppo-a6c" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/oppo-a6c/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="oppo-a6c" data-name="OPPO A6c" aria-pressed="false">加入对比</button><button type="button" data-save data-id="oppo-a6c" data-name="OPPO A6c" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="oppo-a7-pro-max-5g">
+            <a href="/phones/oppo-a7-pro-max-5g/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/a7promax.webp" alt="OPPO A7 Pro Max 5G 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/oppo-a7-pro-max-5g/">OPPO A7 Pro Max 5G</a></h3>
+              <p class="p-spec">8GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM2,499</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>大屏幕加大电池，适合追剧刷视频</p>
+              <p class="p-line"><strong>要注意：</strong>机身 224g，偏重</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/9AQuDOiW09" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="oppo-a7-pro-max-5g" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1104596022611561/" target="_blank" rel="noopener" data-ev="watch" data-id="oppo-a7-pro-max-5g" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="oppo-a7-pro-max-5g" data-name="OPPO A7 Pro Max 5G" aria-pressed="false">加入对比</button><button type="button" data-save data-id="oppo-a7-pro-max-5g" data-name="OPPO A7 Pro Max 5G" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="oppo-find-x10">
+            <a href="/phones/oppo-find-x10/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/findx10.webp" alt="OPPO Find X10 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/oppo-find-x10/">OPPO Find X10</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM4,999</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>均衡</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>主摄和长焦都是 200MP，哈苏影像</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/5Au8tPCkKX" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="oppo-find-x10" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1113042394961723/" target="_blank" rel="noopener" data-ev="watch" data-id="oppo-find-x10" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="oppo-find-x10" data-name="OPPO Find X10" aria-pressed="false">加入对比</button><button type="button" data-save data-id="oppo-find-x10" data-name="OPPO Find X10" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="oppo-reno16-pro-5g">
+            <a href="/phones/oppo-reno16-pro-5g/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/reno16pro.webp" alt="OPPO Reno16 Pro 5G 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/oppo-reno16-pro-5g/">OPPO Reno16 Pro 5G</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM3,699</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>小屏</li></ul>
+              <p class="p-line"><strong>主打：</strong>小屏幕机身，配 200MP 镜头</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/70IQXKMVq0" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="oppo-reno16-pro-5g" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1403878621573181/" target="_blank" rel="noopener" data-ev="watch" data-id="oppo-reno16-pro-5g" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="oppo-reno16-pro-5g" data-name="OPPO Reno16 Pro 5G" aria-pressed="false">加入对比</button><button type="button" data-save data-id="oppo-reno16-pro-5g" data-name="OPPO Reno16 Pro 5G" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="poco-f9-ultra">
+            <a href="/phones/poco-f9-ultra/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/f9ultra.webp" alt="POCO F9 Ultra 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/poco-f9-ultra/">POCO F9 Ultra</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM3,599</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>游戏</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>旗舰处理器，185Hz 高刷屏幕</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/5LCUNmhBCI" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="poco-f9-ultra" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/4061110207528373/" target="_blank" rel="noopener" data-ev="watch" data-id="poco-f9-ultra" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="poco-f9-ultra" data-name="POCO F9 Ultra" aria-pressed="false">加入对比</button><button type="button" data-save data-id="poco-f9-ultra" data-name="POCO F9 Ultra" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="redmagic-12-pro">
+            <a href="/phones/redmagic-12-pro/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/redmagic12pro.webp" alt="REDMAGIC 12 Pro 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/redmagic-12-pro/">REDMAGIC 12 Pro</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM4,499</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>游戏</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>主动散热风扇、双液冷和游戏肩键</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/7VIV5E6mdC" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="redmagic-12-pro" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/2403800600432826/" target="_blank" rel="noopener" data-ev="watch" data-id="redmagic-12-pro" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="redmagic-12-pro" data-name="REDMAGIC 12 Pro" aria-pressed="false">加入对比</button><button type="button" data-save data-id="redmagic-12-pro" data-name="REDMAGIC 12 Pro" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="redmi-17-5g">
+            <a href="/phones/redmi-17-5g/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/redmi17.webp" alt="Redmi 17 5G 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/redmi-17-5g/">Redmi 17 5G</a></h3>
+              <p class="p-spec">4GB + 128GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM799</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>6.9 寸大屏幕，适合追剧刷视频</p>
+              <p class="p-line"><strong>要注意：</strong>屏幕是 720p，内存 4GB</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/20xeU3rZ0u" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="redmi-17-5g" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/redmi-17-5g/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="redmi-17-5g" data-name="Redmi 17 5G" aria-pressed="false">加入对比</button><button type="button" data-save data-id="redmi-17-5g" data-name="Redmi 17 5G" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="redmi-note-17-pro-max-5g">
+            <a href="/phones/redmi-note-17-pro-max-5g/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/note17promax.webp" alt="Redmi Note 17 Pro Max 5G 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/redmi-note-17-pro-max-5g/">Redmi Note 17 Pro Max 5G</a></h3>
+              <p class="p-spec">8GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM1,999</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>大电池配 100W 快充</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/9fKZjsRGXW" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="redmi-note-17-pro-max-5g" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/27476084895403772/" target="_blank" rel="noopener" data-ev="watch" data-id="redmi-note-17-pro-max-5g" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="redmi-note-17-pro-max-5g" data-name="Redmi Note 17 Pro Max 5G" aria-pressed="false">加入对比</button><button type="button" data-save data-id="redmi-note-17-pro-max-5g" data-name="Redmi Note 17 Pro Max 5G" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="tecno-spark-50-5g">
+            <a href="/phones/tecno-spark-50-5g/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/spark50.webp" alt="TECNO SPARK 50 5G 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/tecno-spark-50-5g/">TECNO SPARK 50 5G</a></h3>
+              <p class="p-spec">4GB + 128GB</p>
+              <p class="p-price none"><span>官方价</span> <b>价格待更新</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>均衡</li></ul>
+              <p class="p-line"><strong>主打：</strong>预算有限也能用上 5G，日常刷视频、聊天</p>
+              <p class="p-line"><strong>要注意：</strong>屏幕是 720p。各店售价不一，还没有能核实的官方价</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/AAJUaG1nsY" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="tecno-spark-50-5g" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1787857212284823/" target="_blank" rel="noopener" data-ev="watch" data-id="tecno-spark-50-5g" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="tecno-spark-50-5g" data-name="TECNO SPARK 50 5G" aria-pressed="false">加入对比</button><button type="button" data-save data-id="tecno-spark-50-5g" data-name="TECNO SPARK 50 5G" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="vivo-v80-fe">
+            <a href="/phones/vivo-v80-fe/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/v80fe.webp" alt="vivo V80 FE 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/vivo-v80-fe/">vivo V80 FE</a></h3>
+              <p class="p-spec">6GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM2,399</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>续航</li><li>耐用</li></ul>
+              <p class="p-line"><strong>主打：</strong>三颗 50MP 蔡司镜头，配大电池</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/4fyfqx7g9V" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="vivo-v80-fe" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/vivo-v80-fe/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="vivo-v80-fe" data-name="vivo V80 FE" aria-pressed="false">加入对比</button><button type="button" data-save data-id="vivo-v80-fe" data-name="vivo V80 FE" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="vivo-v80-lite-5g">
+            <a href="/phones/vivo-v80-lite-5g/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/v80lite.webp" alt="vivo V80 Lite 5G 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/vivo-v80-lite-5g/">vivo V80 Lite 5G</a></h3>
+              <p class="p-spec">6GB + 128GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM1,499</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>均衡</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>一千多的价位，配 10,000mAh 电池</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/5qAQiSl6B0" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="vivo-v80-lite-5g" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1615390560378966/" target="_blank" rel="noopener" data-ev="watch" data-id="vivo-v80-lite-5g" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="vivo-v80-lite-5g" data-name="vivo V80 Lite 5G" aria-pressed="false">加入对比</button><button type="button" data-save data-id="vivo-v80-lite-5g" data-name="vivo V80 Lite 5G" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="vivo-x300-fe">
+            <a href="/phones/vivo-x300-fe/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/x300fe.webp" alt="vivo X300 FE 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/vivo-x300-fe/">vivo X300 FE</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM3,299</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>小屏</li></ul>
+              <p class="p-line"><strong>主打：</strong>小屏幕机身，可外接 200mm 增距镜</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/6q38nOOsOw" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="vivo-x300-fe" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1773034507743906/" target="_blank" rel="noopener" data-ev="watch" data-id="vivo-x300-fe" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="vivo-x300-fe" data-name="vivo X300 FE" aria-pressed="false">加入对比</button><button type="button" data-save data-id="vivo-x300-fe" data-name="vivo X300 FE" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="vivo-x500-pro-max">
+            <a href="/phones/vivo-x500-pro-max/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/x500promax.webp" alt="vivo X500 Pro Max 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/vivo-x500-pro-max/">vivo X500 Pro Max</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM6,399</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>主打长焦，可配专用增距镜套装</p>
+              <p class="p-from">杰哥拍过影片</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/8KqbgV1Deu" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="vivo-x500-pro-max" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="https://www.facebook.com/reel/1005177695964168/" target="_blank" rel="noopener" data-ev="watch" data-id="vivo-x500-pro-max" data-to="Facebook" class="btn line">看影片</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="vivo-x500-pro-max" data-name="vivo X500 Pro Max" aria-pressed="false">加入对比</button><button type="button" data-save data-id="vivo-x500-pro-max" data-name="vivo X500 Pro Max" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="vivo-y11d">
+            <a href="/phones/vivo-y11d/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/y11d.webp" alt="vivo Y11d 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/vivo-y11d/">vivo Y11d</a></h3>
+              <p class="p-spec">4GB + 128GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM799</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>耐用</li><li>长辈</li></ul>
+              <p class="p-line"><strong>主打：</strong>电池加快充，日常防水溅</p>
+              <p class="p-line"><strong>要注意：</strong>只支持 4G</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/6VQ3qNqgLt" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="vivo-y11d" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/vivo-y11d/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="vivo-y11d" data-name="vivo Y11d" aria-pressed="false">加入对比</button><button type="button" data-save data-id="vivo-y11d" data-name="vivo Y11d" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          <article class="p-card" id="xiaomi-18-pro-max">
+            <a href="/phones/xiaomi-18-pro-max/" class="p-pic" tabindex="-1" aria-hidden="true"><img src="/assets/phones/mi18promax.webp" alt="Xiaomi 18 Pro Max 外观" width="720" height="340" loading="lazy" decoding="async"></a>
+            <div class="p-head">
+              <h3><a href="/phones/xiaomi-18-pro-max/">Xiaomi 18 Pro Max</a></h3>
+              <p class="p-spec">12GB + 256GB</p>
+              <p class="p-price"><span>官方价</span> <b>RM5,999</b></p>
+            </div>
+            <div class="p-body">
+              <ul class="p-uses" aria-label="适合"><li>摄影</li><li>均衡</li><li>续航</li></ul>
+              <p class="p-line"><strong>主打：</strong>背面副屏，加硬件级防窥屏</p>
+              <p class="p-from">规格整理</p>
+              <div class="p-match" data-match hidden></div>
+              <div class="p-links"><a href="https://s.shopee.com.my/6VPxkXq2PC" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="xiaomi-18-pro-max" data-to="Shopee" class="btn main">去 Shopee 查价</a><a href="/phones/xiaomi-18-pro-max/" class="btn line">看详情</a></div>
+              <div class="p-tools"><button type="button" data-compare data-id="xiaomi-18-pro-max" data-name="Xiaomi 18 Pro Max" aria-pressed="false">加入对比</button><button type="button" data-save data-id="xiaomi-18-pro-max" data-name="Xiaomi 18 Pro Max" aria-pressed="false">收藏</button></div>
+            </div>
+          </article>
+          </div>
+          <p class="fine">官方价查于 2026年12月28日，只对应卡片上写的内存和容量版本。Shopee 价格每天会变，以结账页面为准。用途标签依照现有规格资料分类，不代表实测结果。</p>
+          <details class="fine"><summary>用途是怎样分的</summary><ul><li>摄影：有 200MP 主摄、长焦镜头，或品牌影像合作的资料</li><li>视频：有拍视频方面的明确资料</li><li>游戏：有高刷屏幕，再加旗舰级处理器、散热风扇或游戏肩键</li><li>续航：电池 7,000mAh 或以上</li><li>均衡：内存、容量、屏幕、电池没有明显缺一样</li><li>小屏：屏幕 6.4 寸以下</li><li>耐用：IP65 或以上，或主打抗摔</li><li>长辈：价格 RM1,000 以内，电池 6,500mAh 或以上，操作需求简单</li></ul></details>
+        </div>
+      </div>
+    <script type="application/json" id="phone-data">{"phones":[{"id":"honor-500-smart","name":"HONOR 500 Smart","brand":"HONOR","price":999,"ram":8,"storage":256,"uses":{"balanced":"8GB 内存，256GB 容量，50MP 主摄"},"film":"","buy":"https://s.shopee.com.my/8fUYQKweBB","note":"充电只有 15W","pitch":"千元内的 256GB 版本，照片和 App 有位置放","image":"/assets/phones/honor500smart.webp","gaps":["处理器","屏幕","电池","重量"],"rows":["","","","15W","50MP 主摄","","",""],"tests":["","","","","","","",""]},{"id":"honor-600-pro","name":"HONOR 600 Pro","brand":"HONOR","price":3099,"ram":12,"storage":256,"uses":{"camera":"200MP 主摄","balanced":"Snapdragon 8 Elite，7000mAh 电池，256GB 容量","battery":"7000mAh 电池，80W 快充"},"film":"https://www.facebook.com/reel/2233654860785661/","buy":"https://s.shopee.com.my/60U1nn8pog","note":"","pitch":"200MP 主摄，加 AI 相机功能","image":"/assets/phones/honor600pro.webp","gaps":["屏幕","重量"],"rows":["Snapdragon 8 Elite","","7,000mAh","80W","200MP 主摄","","",""],"tests":["","","","","","","",""]},{"id":"honor-magic9-pro-max","name":"HONOR Magic9 Pro Max","brand":"HONOR","price":5999,"ram":12,"storage":512,"uses":{"camera":"双 200MP 镜头","video":"和 ARRI 合作的电影级影像","battery":"8000mAh 电池"},"film":"https://www.facebook.com/reel/1860755971822974/","buy":"https://s.shopee.com.my/2BGcMN29mX","note":"","pitch":"和 ARRI 合作影像，主打视频和人像","image":"/assets/phones/magic9promax.webp","gaps":["处理器","屏幕","重量"],"rows":["","","8,000mAh","","双 200MP 镜头","","",""],"tests":["","","","","","","",""]},{"id":"honor-x9e-pro","name":"HONOR X9e Pro","brand":"HONOR","price":1899,"ram":8,"storage":256,"uses":{"balanced":"108MP 主摄，256GB 容量","battery":"11,000mAh 电池","durable":"主打抗摔，IP69K 防水"},"film":"https://www.facebook.com/reel/2387401918459377/","buy":"https://s.shopee.com.my/60SPam78b1","note":"","pitch":"主打抗摔和大电池","image":"/assets/phones/x9epro.webp","gaps":["处理器","屏幕","重量"],"rows":["","","11,000mAh","80W","108MP 主摄","IP69K","",""],"tests":["","","","","","","",""]},{"id":"infinix-note-edge","name":"Infinix NOTE Edge","brand":"Infinix","price":999,"ram":8,"storage":256,"uses":{"balanced":"256GB 容量，6500mAh 电池"},"film":"","buy":"https://s.shopee.com.my/6fjU2b5wg9","note":"","pitch":"7.2mm 机身，1.5K 曲面屏","image":"/assets/phones/noteedge.webp","gaps":["镜头","重量"],"rows":["Dimensity 7100","1.5K 曲面屏","6,500mAh","","","","",""],"tests":["","","","","","","",""]},{"id":"iqoo-15r","name":"iQOO 15R","brand":"iQOO","price":3199,"ram":12,"storage":256,"uses":{"gaming":"Snapdragon 8 Gen 5，144Hz 屏幕","battery":"7600mAh 电池，100W 快充"},"film":"","buy":"https://s.shopee.com.my/1CoeuIHLw","note":"","pitch":"144Hz 屏幕，大电池配 100W 快充","image":"/assets/phones/iqoo15r.webp","gaps":["镜头","重量"],"rows":["Snapdragon 8 Gen 5","144Hz","7,600mAh","100W","","","",""],"tests":["","","","","","","",""]},{"id":"iqoo-16","name":"iQOO 16","brand":"iQOO","price":5799,"ram":12,"storage":256,"uses":{"gaming":"Snapdragon 8 Elite Extreme Gen 6，2K 165Hz 屏幕","camera":"三颗 50MP 镜头，含潜望长焦","battery":"8,000mAh 以上的电池，100W 快充"},"film":"https://www.facebook.com/reel/1733235278378856/","buy":"https://s.shopee.com.my/7Kz9G9PKby","note":"","pitch":"2K 分辨率，165Hz 高刷屏幕","image":"/assets/phones/iqoo16.webp","gaps":["电池","重量"],"rows":["Snapdragon 8 Elite Extreme Gen 6","2K，165Hz AMOLED","","100W","三颗 50MP，含潜望长焦","","",""],"tests":["","","","","","","",""]},{"id":"iqoo-16s","name":"iQOO 16s","brand":"iQOO","price":3199,"ram":8,"storage":256,"uses":{"camera":"50MP 潜望长焦","gaming":"Snapdragon 8s Gen 4，144Hz 屏幕","balanced":"256GB 容量，7650mAh 电池，50MP 潜望长焦","battery":"7650mAh 电池，90W 快充","durable":"IP68 和 IP69 防水防尘"},"film":"https://www.facebook.com/reel/2140333756596511/","buy":"https://s.shopee.com.my/1BOVums0zi","note":"RM3,199 是 8GB + 256GB 版本的官方价，12GB 版本另计","pitch":"144Hz 屏幕，配潜望长焦和大电池","image":"/assets/phones/iqoo16s.webp","gaps":["重量"],"rows":["Snapdragon 8s Gen 4","6.59 寸，1.5K，144Hz AMOLED","7,650mAh","90W","50MP 潜望长焦","IP68 / IP69","",""],"tests":["","","","","","","",""]},{"id":"nubia-neo-5-gt-5g","name":"nubia Neo 5 GT 5G","brand":"nubia","price":1799,"ram":12,"storage":256,"uses":{"gaming":"内置散热风扇，550Hz 游戏肩键，144Hz 屏幕"},"film":"https://www.facebook.com/reel/1337222138302958/","buy":"https://s.shopee.com.my/8fPal1PSuQ","note":"","pitch":"内置散热风扇和游戏肩键","image":"/assets/phones/neo5gt.webp","gaps":["镜头","重量"],"rows":["Dimensity 7400","6.8 寸，1.5K，144Hz AMOLED","6,210mAh","80W","","IP64","","5G"],"tests":["","","","","","","",""]},{"id":"oppo-a6c","name":"OPPO A6c","brand":"OPPO","price":699,"ram":4,"storage":128,"uses":{"battery":"7000mAh 电池","senior":"大电池，价格 RM1,000 以内，适合打电话、看视频"},"film":"","buy":"https://s.shopee.com.my/8VB8E6UvrO","note":"只支持 4G，充电 15W","pitch":"给长辈用或当备用机的选择","image":"/assets/phones/a6c.webp","gaps":["处理器","镜头","重量"],"rows":["","120Hz","7,000mAh","15W","","","","4G"],"tests":["","","","","","","",""]},{"id":"oppo-a7-pro-max-5g","name":"OPPO A7 Pro Max 5G","brand":"OPPO","price":2499,"ram":8,"storage":256,"uses":{"battery":"10,000mAh 电池，80W 快充"},"film":"https://www.facebook.com/reel/1104596022611561/","buy":"https://s.shopee.com.my/9AQuDOiW09","note":"机身 224g，偏重","pitch":"大屏幕加大电池，适合追剧刷视频","image":"/assets/phones/a7promax.webp","gaps":["处理器","镜头"],"rows":["","6.78 寸，1.5K AMOLED","10,000mAh","80W","","","224g","5G"],"tests":["","","","","","","",""]},{"id":"oppo-find-x10","name":"OPPO Find X10","brand":"OPPO","price":4999,"ram":12,"storage":256,"uses":{"camera":"主摄和长焦都是 200MP，哈苏影像","balanced":"256GB 容量，8000mAh 电池","battery":"8000mAh 电池，80W 快充"},"film":"https://www.facebook.com/reel/1113042394961723/","buy":"https://s.shopee.com.my/5Au8tPCkKX","note":"","pitch":"主摄和长焦都是 200MP，哈苏影像","image":"/assets/phones/findx10.webp","gaps":["处理器","屏幕","重量"],"rows":["","","8,000mAh","80W","主摄和长焦都是 200MP","","",""],"tests":["","","","","","","",""]},{"id":"oppo-reno16-pro-5g","name":"OPPO Reno16 Pro 5G","brand":"OPPO","price":3699,"ram":12,"storage":256,"uses":{"camera":"200MP 镜头","compact":"6.32 寸屏幕"},"film":"https://www.facebook.com/reel/1403878621573181/","buy":"https://s.shopee.com.my/70IQXKMVq0","note":"","pitch":"小屏幕机身，配 200MP 镜头","image":"/assets/phones/reno16pro.webp","gaps":["处理器","重量"],"rows":["","6.32 寸，144Hz","6,700mAh","","200MP 镜头","","","5G"],"tests":["","","","","","","",""]},{"id":"poco-f9-ultra","name":"POCO F9 Ultra","brand":"POCO","price":3599,"ram":12,"storage":256,"uses":{"gaming":"Snapdragon 8 Elite Gen 5，185Hz 屏幕","battery":"8050mAh 电池，100W 快充"},"film":"https://www.facebook.com/reel/4061110207528373/","buy":"https://s.shopee.com.my/5LCUNmhBCI","note":"","pitch":"旗舰处理器，185Hz 高刷屏幕","image":"/assets/phones/f9ultra.webp","gaps":["镜头","重量"],"rows":["Snapdragon 8 Elite Gen 5","185Hz","8,050mAh","100W","","","",""],"tests":["","","","","","","",""]},{"id":"redmagic-12-pro","name":"REDMAGIC 12 Pro","brand":"REDMAGIC","price":4499,"ram":12,"storage":256,"uses":{"gaming":"185Hz 屏幕，散热风扇，游戏肩键","battery":"8400mAh 电池"},"film":"https://www.facebook.com/reel/2403800600432826/","buy":"https://s.shopee.com.my/7VIV5E6mdC","note":"","pitch":"主动散热风扇、双液冷和游戏肩键","image":"/assets/phones/redmagic12pro.webp","gaps":["处理器","镜头","重量"],"rows":["","185Hz","8,400mAh","","","","",""],"tests":["","","","","","","",""]},{"id":"redmi-17-5g","name":"Redmi 17 5G","brand":"Redmi","price":799,"ram":4,"storage":128,"uses":{"battery":"7500mAh 电池"},"film":"","buy":"https://s.shopee.com.my/20xeU3rZ0u","note":"屏幕是 720p，内存 4GB","pitch":"6.9 寸大屏幕，适合追剧刷视频","image":"/assets/phones/redmi17.webp","gaps":["处理器","镜头","重量"],"rows":["","6.9 寸，720p，120Hz","7,500mAh","45W","","","","5G"],"tests":["","","","","","","",""]},{"id":"redmi-note-17-pro-max-5g","name":"Redmi Note 17 Pro Max 5G","brand":"Redmi","price":1999,"ram":8,"storage":256,"uses":{"battery":"10,000mAh 电池，100W 快充"},"film":"https://www.facebook.com/reel/27476084895403772/","buy":"https://s.shopee.com.my/9fKZjsRGXW","note":"","pitch":"大电池配 100W 快充","image":"/assets/phones/note17promax.webp","gaps":["屏幕","镜头","重量"],"rows":["Snapdragon 6 Gen 5","","10,000mAh","100W","","","","5G"],"tests":["","","","","","","",""]},{"id":"tecno-spark-50-5g","name":"TECNO SPARK 50 5G","brand":"TECNO","price":null,"ram":4,"storage":128,"uses":{"balanced":"5G 网络，120Hz 屏幕，6500mAh 电池"},"film":"https://www.facebook.com/reel/1787857212284823/","buy":"https://s.shopee.com.my/AAJUaG1nsY","note":"屏幕是 720p。各店售价不一，还没有能核实的官方价","pitch":"预算有限也能用上 5G，日常刷视频、聊天","image":"/assets/phones/spark50.webp","gaps":["处理器","镜头","重量"],"rows":["","720p，120Hz","6,500mAh","45W","","","","5G"],"tests":["","","","","","","",""]},{"id":"vivo-v80-fe","name":"vivo V80 FE","brand":"vivo","price":2399,"ram":6,"storage":256,"uses":{"camera":"三颗 50MP 蔡司镜头","battery":"7000mAh 电池，90W 快充","durable":"IP68 和 IP69 防水防尘"},"film":"","buy":"https://s.shopee.com.my/4fyfqx7g9V","note":"","pitch":"三颗 50MP 蔡司镜头，配大电池","image":"/assets/phones/v80fe.webp","gaps":["重量"],"rows":["Dimensity 7400-Turbo","6.59 寸，1.5K，120Hz AMOLED","7,000mAh","90W","三颗 50MP 蔡司镜头","IP68 / IP69","",""],"tests":["","","","","","","",""]},{"id":"vivo-v80-lite-5g","name":"vivo V80 Lite 5G","brand":"vivo","price":1499,"ram":6,"storage":128,"uses":{"balanced":"1.5K 120Hz OLED 屏幕，10,000mAh 电池","battery":"10,000mAh 电池"},"film":"https://www.facebook.com/reel/1615390560378966/","buy":"https://s.shopee.com.my/5qAQiSl6B0","note":"","pitch":"一千多的价位，配 10,000mAh 电池","image":"/assets/phones/v80lite.webp","gaps":["处理器","镜头","重量"],"rows":["","1.5K，120Hz OLED","10,000mAh","44W","","","","5G"],"tests":["","","","","","","",""]},{"id":"vivo-x300-fe","name":"vivo X300 FE","brand":"vivo","price":3299,"ram":12,"storage":256,"uses":{"camera":"50MP 蔡司长焦，可外接 200mm 增距镜","compact":"6.31 寸屏幕"},"film":"https://www.facebook.com/reel/1773034507743906/","buy":"https://s.shopee.com.my/6q38nOOsOw","note":"","pitch":"小屏幕机身，可外接 200mm 增距镜","image":"/assets/phones/x300fe.webp","gaps":["处理器","重量"],"rows":["","6.31 寸","6,500mAh","90W","50MP 蔡司长焦","","",""],"tests":["","","","","","","",""]},{"id":"vivo-x500-pro-max","name":"vivo X500 Pro Max","brand":"vivo","price":6399,"ram":12,"storage":256,"uses":{"camera":"200MP 蔡司长焦","battery":"7800mAh 电池"},"film":"https://www.facebook.com/reel/1005177695964168/","buy":"https://s.shopee.com.my/8KqbgV1Deu","note":"","pitch":"主打长焦，可配专用增距镜套装","image":"/assets/phones/x500promax.webp","gaps":["处理器","屏幕","重量"],"rows":["","","7,800mAh","","200MP 蔡司长焦","","",""],"tests":["","","","","","","",""]},{"id":"vivo-y11d","name":"vivo Y11d","brand":"vivo","price":799,"ram":4,"storage":128,"uses":{"durable":"IP65 防尘防水","senior":"6500mAh 电池，44W 快充，价格 RM1,000 以内"},"film":"","buy":"https://s.shopee.com.my/6VQ3qNqgLt","note":"只支持 4G","pitch":"电池加快充，日常防水溅","image":"/assets/phones/y11d.webp","gaps":["处理器","屏幕","镜头","重量"],"rows":["","","6,500mAh","44W","","IP65","","4G"],"tests":["","","","","","","",""]},{"id":"xiaomi-18-pro-max","name":"Xiaomi 18 Pro Max","brand":"Xiaomi","price":5999,"ram":12,"storage":256,"uses":{"camera":"双 200MP 徕卡镜头","balanced":"Snapdragon 8 Elite Extreme Gen 6，256GB 容量，背面副屏","battery":"7050mAh 电池，100W 快充"},"film":"","buy":"https://s.shopee.com.my/6VPxkXq2PC","note":"","pitch":"背面副屏，加硬件级防窥屏","image":"/assets/phones/mi18promax.webp","gaps":["重量"],"rows":["Snapdragon 8 Elite Extreme Gen 6","6.9 寸，硬件级防窥","7,050mAh","100W","双 200MP 徕卡镜头","","",""],"tests":["","","","","","","",""]}],"uses":{"camera":"摄影","video":"视频","gaming":"游戏","battery":"续航","balanced":"均衡","compact":"小屏","durable":"耐用","senior":"长辈"},"rows":["处理器","屏幕","电池","快充","镜头","防护","重量","网络"],"tests":["30 分钟游戏温度","平均 FPS","0–100% 充电时间","真实续航","夜景样张","防抖","自拍","户外可读性"]}</script>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <ul>
+        <li><a href="/phones/">选手机</a></li>
+        <li><a href="/search/">影片与贴文</a></li>
+        <li><a href="/guides/">选购专题</a></li>
+        <li><a href="/business/">商务合作</a></li>
+      </ul>
+      <p>© 2026 BOJIO 杰哥</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -49,7 +49,13 @@ jobs:
       - name: 整理要公开的文件
         run: |
           mkdir _site
-          cp -r index.html more-videos.json css assets fonts _site/
+          # deals 没有优惠时不存在，所以逐个检查
+          for x in index.html 404.html sitemap.xml robots.txt search-index.json search-text.json css js fonts phones pick compare search guides deals business en; do
+            if [ -e "$x" ]; then cp -r "$x" _site/; fi
+          done
+          # 网页只用压缩过的小图，原图留在仓库就好
+          mkdir _site/assets
+          cp -r assets/small assets/phones assets/share assets/*.* _site/assets/
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

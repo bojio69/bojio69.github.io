@@ -353,6 +353,16 @@
     {"id": "vivo-y27s", "brand": "vivo", "name": "vivo Y27s", "release": "2023-11", "price": 799, "source": "https://bm.technave.com/vivo-y27s-dilancar-di-malaysia-sd-680-dan-skrin-lcd-6-64-berharga-rm799-90479", "added": "2026-12-30"},
     {"id": "vivo-y36-5g", "brand": "vivo", "name": "vivo Y36 5G", "release": "2023-06", "price": 1099, "source": "https://www.lowyat.net/2023/302027/vivo-y36-5g-malaysia/", "added": "2026-12-30"},
     {"id": "vivo-x90", "brand": "vivo", "name": "vivo X90", "release": "2023-02", "price": 3699, "source": "https://www.lowyat.net/2023/293528/vivo-x90-series-malaysia-price-specs/", "added": "2026-12-30"},
-    {"id": "vivo-x90-pro", "brand": "vivo", "name": "vivo X90 Pro", "release": "2023-02", "price": 4999, "source": "https://www.lowyat.net/2023/293528/vivo-x90-series-malaysia-price-specs/", "added": "2026-12-30"}
+    {"id": "vivo-x90-pro", "brand": "vivo", "name": "vivo X90 Pro", "release": "2023-02", "price": 4999, "source": "https://www.lowyat.net/2023/293528/vivo-x90-series-malaysia-price-specs/", "added": "2026-12-30"},
+    {"id": "realme-c55", "brand": "realme", "name": "realme C55", "release": "2023-03", "price": 699, "source": "https://www.lowyat.net/2023/297284/realme-c55-malaysia/", "added": "2026-12-30"},
+    {"id": "realme-c53", "brand": "realme", "name": "realme C53", "release": "2023-06", "price": 599, "source": "https://www.lowyat.net/2023/301658/realme-c53-malaysia/", "added": "2026-12-30"},
+    {"id": "realme-c51", "brand": "realme", "name": "realme C51", "release": "2023-09", "price": 549, "source": "https://soyacincau.com/2023/09/27/realme-c51-this-budget-android-smartphone-comes-with-dynamic-island-priced-at-rm549/", "added": "2026-12-30"},
+    {"id": "realme-11x-5g", "brand": "realme", "name": "realme 11x 5G", "release": "2023-11", "price": 999, "source": "https://technave.com/gadget/realme-11x-5G-Malaysia-release-now-available-in-realme-Brand-Stores-for-RM999-36659.html", "added": "2026-12-30"},
+    {"id": "infinix-note-30", "brand": "Infinix", "name": "Infinix NOTE 30", "release": "2023-05", "price": 699, "source": "https://www.lowyat.net/2023/300929/infinix-note-30-official-malaysia/", "added": "2026-12-30"},
+    {"id": "infinix-note-30-pro", "brand": "Infinix", "name": "Infinix NOTE 30 Pro", "release": "2023-05", "price": 899, "source": "https://www.lowyat.net/2023/300929/infinix-note-30-official-malaysia/", "added": "2026-12-30"},
+    {"id": "infinix-hot-30", "brand": "Infinix", "name": "Infinix HOT 30", "release": "2023-04", "price": 599, "source": "https://www.lowyat.net/2023/298372/infinix-30-series-unveiled/", "added": "2026-12-30"},
+    {"id": "infinix-hot-30i", "brand": "Infinix", "name": "Infinix HOT 30i", "release": "2023-04", "price": 399, "source": "https://www.lowyat.net/2023/298372/infinix-30-series-unveiled/", "added": "2026-12-30"},
+    {"id": "iphone-15", "brand": "Apple", "name": "iPhone 15", "release": "2023-09", "source": "https://www.apple.com/my/iphone/compare/?modelList=iphone-15-plus,iphone-15", "added": "2026-12-30"},
+    {"id": "iphone-15-plus", "brand": "Apple", "name": "iPhone 15 Plus", "release": "2023-09", "source": "https://www.apple.com/my/iphone/compare/?modelList=iphone-15-plus,iphone-15", "added": "2026-12-30"}
   ]
 }

@@ -281,6 +281,23 @@
     {"id": "samsung-galaxy-a15-5g", "brand": "Samsung", "name": "Samsung Galaxy A15 5G", "release": "2024-01", "price": 1199, "source": "https://www.lowyat.net/2024/314247/samsung-galaxy-a15-a25-malaysia-rm999/", "added": "2026-12-29"},
     {"id": "samsung-galaxy-a25-5g", "brand": "Samsung", "name": "Samsung Galaxy A25 5G", "release": "2024-01", "price": 1299, "source": "https://www.lowyat.net/2024/314247/samsung-galaxy-a15-a25-malaysia-rm999/", "added": "2026-12-29"},
     {"id": "infinix-hot-50-4g", "brand": "Infinix", "name": "Infinix HOT 50 4G", "release": "2024-12", "price": 499, "source": "https://www.lowyat.net/2024/338806/infinix-hot-50-4g-price/", "added": "2026-12-29"},
-    {"id": "honor-x6b", "brand": "HONOR", "name": "HONOR X6b", "release": "2024-07", "price": 599, "source": "https://bm.soyacincau.com/2024/07/29/honor-x6b-telefon-256gb-sangat-murah-pengecas-turbo/", "added": "2026-12-29"}
+    {"id": "honor-x6b", "brand": "HONOR", "name": "HONOR X6b", "release": "2024-07", "price": 599, "source": "https://bm.soyacincau.com/2024/07/29/honor-x6b-telefon-256gb-sangat-murah-pengecas-turbo/", "added": "2026-12-29"},
+    {"id": "oppo-find-x9s", "brand": "OPPO", "name": "OPPO Find X9s", "release": "2026-04", "price": 3899, "source": "https://soyacincau.com/2026/04/22/oppo-find-x9s-malaysia-price-specs-promo/", "added": "2026-12-30"},
+    {"id": "oppo-a6x-4g", "brand": "OPPO", "name": "OPPO A6x 4G", "release": "2025-12", "price": 399, "source": "https://bm.technave.com/oppo-a6x-dilancar-di-malaysia-snapdragon-685-bateri-6500mah-skrin-120hz-bermula-rm399-122320", "added": "2026-12-30"},
+    {"id": "oppo-a6x-5g", "brand": "OPPO", "name": "OPPO A6x 5G", "release": "2025-12", "price": 899, "source": "https://bm.technave.com/oppo-a6x-dilancar-di-malaysia-snapdragon-685-bateri-6500mah-skrin-120hz-bermula-rm399-122320", "added": "2026-12-30"},
+    {"id": "oppo-a6-5g", "brand": "OPPO", "name": "OPPO A6 5G", "release": "2026-01", "source": "https://www.oppo.com/my/smartphones/series-a/a6-5g/", "added": "2026-12-30"},
+    {"id": "honor-200-smart", "brand": "HONOR", "name": "HONOR 200 Smart", "release": "2024-10", "price": 1099, "source": "https://soyacincau.com/2024/10/22/honor-200-smart-malaysia/", "added": "2026-12-30"},
+    {"id": "honor-x5b-plus", "brand": "HONOR", "name": "HONOR X5b Plus", "release": "2024-12", "price": 429, "source": "https://www.lowyat.net/2024/338960/honor-x9c-smart-x5b-plus-malaysia/", "added": "2026-12-30"},
+    {"id": "honor-x5d-plus", "brand": "HONOR", "name": "HONOR X5d Plus", "release": "2026-04", "source": "https://technave.com/gadget/Top-7-budget-phones-under-RM500-in-Malaysia-Part-2-46432.html", "added": "2026-12-30"},
+    {"id": "honor-x5d", "brand": "HONOR", "name": "HONOR X5d", "release": "2026-04", "source": "https://technave.com/gadget/Top-7-budget-phones-under-RM500-in-Malaysia-Part-2-46432.html", "added": "2026-12-30"},
+    {"id": "honor-x6e", "brand": "HONOR", "name": "HONOR X6e", "release": "2026-07", "source": "https://www.honor.com/my/phones/honor-x6e/", "added": "2026-12-30"},
+    {"id": "honor-x7e", "brand": "HONOR", "name": "HONOR X7e", "release": "2026-06", "source": "https://kts.my/product/honor-x7e-malaysia/", "added": "2026-12-30"},
+    {"id": "honor-400-smart-5g", "brand": "HONOR", "name": "HONOR 400 Smart 5G", "release": "2025-08", "source": "https://www.honor.com/my/phones/honor-400-smart-5g/", "added": "2026-12-30"},
+    {"id": "redmi-13c-5g", "brand": "Redmi", "name": "Redmi 13C 5G", "release": "2024-05", "price": 699, "source": "https://www.lowyat.net/2024/321469/redmi-13c-5g/", "added": "2026-12-30"},
+    {"id": "redmi-15-4g", "brand": "Redmi", "name": "Redmi 15 4G", "release": "2025-08", "source": "https://www.mi.com/my/product/redmi-15/specs/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-a17-4g", "brand": "Samsung", "name": "Samsung Galaxy A17 4G", "release": "2025-09", "source": "https://bm.technave.com/samsung-galaxy-a17-dan-a07-rasmi-di-malaysia-ciri-ai-premium-bermula-rm899-118082", "added": "2026-12-30"},
+    {"id": "tecno-spark-30-5g", "brand": "TECNO", "name": "TECNO SPARK 30 5G", "release": "2024-11", "price": 549, "source": "https://www.lowyat.net/2024/338059/tecno-spark-go-1s-spark-30-5g/", "added": "2026-12-30"},
+    {"id": "tecno-spark-go-1s", "brand": "TECNO", "name": "TECNO SPARK Go 1S", "release": "2024-11", "price": 299, "source": "https://www.lowyat.net/2024/338059/tecno-spark-go-1s-spark-30-5g/", "added": "2026-12-30"},
+    {"id": "nubia-v80-max", "brand": "nubia", "name": "nubia V80 Max", "release": "2026-01", "price": 499, "source": "https://www.lowyat.net/2026/378973/nubia-v80-max-now-available-in-malaysia/", "added": "2026-12-30"}
   ]
 }

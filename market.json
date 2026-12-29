@@ -276,6 +276,11 @@
     {"id": "nubia-music", "brand": "nubia", "name": "nubia Music", "release": "2024-06", "price": 389, "source": "https://www.lowyat.net/2024/324211/nubia-music-malaysia/", "added": "2026-12-29"},
     {"id": "nubia-a56", "brand": "nubia", "name": "nubia A56", "release": "2025-08", "price": 299, "source": "https://www.lowyat.net/2025/362302/nubia-a56-official-malaysia-rm299/", "added": "2026-12-29"},
     {"id": "nubia-v60", "brand": "nubia", "name": "nubia V60", "release": "2024-05", "price": 588, "source": "https://www.lowyat.net/2024/322633/nubia-v60-malaysia/", "added": "2026-12-29"},
-    {"id": "nubia-v60-design", "brand": "nubia", "name": "nubia V60 Design", "release": "2024-07", "price": 499, "source": "https://bm.soyacincau.com/2024/07/18/nubia-v60-design-telefon-murah-nfc-serupa-iphone-bawah-rm500/", "added": "2026-12-29"}
+    {"id": "nubia-v60-design", "brand": "nubia", "name": "nubia V60 Design", "release": "2024-07", "price": 499, "source": "https://bm.soyacincau.com/2024/07/18/nubia-v60-design-telefon-murah-nfc-serupa-iphone-bawah-rm500/", "added": "2026-12-29"},
+    {"id": "samsung-galaxy-a15-4g", "brand": "Samsung", "name": "Samsung Galaxy A15 4G", "release": "2024-01", "price": 999, "source": "https://www.lowyat.net/2024/314247/samsung-galaxy-a15-a25-malaysia-rm999/", "added": "2026-12-29"},
+    {"id": "samsung-galaxy-a15-5g", "brand": "Samsung", "name": "Samsung Galaxy A15 5G", "release": "2024-01", "price": 1199, "source": "https://www.lowyat.net/2024/314247/samsung-galaxy-a15-a25-malaysia-rm999/", "added": "2026-12-29"},
+    {"id": "samsung-galaxy-a25-5g", "brand": "Samsung", "name": "Samsung Galaxy A25 5G", "release": "2024-01", "price": 1299, "source": "https://www.lowyat.net/2024/314247/samsung-galaxy-a15-a25-malaysia-rm999/", "added": "2026-12-29"},
+    {"id": "infinix-hot-50-4g", "brand": "Infinix", "name": "Infinix HOT 50 4G", "release": "2024-12", "price": 499, "source": "https://www.lowyat.net/2024/338806/infinix-hot-50-4g-price/", "added": "2026-12-29"},
+    {"id": "honor-x6b", "brand": "HONOR", "name": "HONOR X6b", "release": "2024-07", "price": 599, "source": "https://bm.soyacincau.com/2024/07/29/honor-x6b-telefon-256gb-sangat-murah-pengecas-turbo/", "added": "2026-12-29"}
   ]
 }

@@ -158,6 +158,22 @@
     {"id": "realme-p3-ultra", "brand": "realme", "name": "realme P3 Ultra", "release": "2025-06", "price": 1699, "source": "https://www.lowyat.net/2025/356028/realme-p3-ultra-malaysia-e-commerce-exclusive-rm1699/", "added": "2026-12-29"},
     {"id": "realme-13-pro", "brand": "realme", "name": "realme 13 Pro", "release": "2024-09", "price": 1999, "source": "https://www.lowyat.net/2024/332580/realme-13-pro-series-malaysia/", "added": "2026-12-29"},
     {"id": "realme-13", "brand": "realme", "name": "realme 13 5G", "release": "2024-11", "price": 1199, "source": "https://www.lowyat.net/2024/335344/realme-13-5g-series-malaysia/", "added": "2026-12-29"},
-    {"id": "realme-15", "brand": "realme", "name": "realme 15", "release": "2025-09", "price": 1499, "source": "https://www.lowyat.net/2025/366411/realme-15-series-official-malaysia-from-rm1499/", "added": "2026-12-29"}
+    {"id": "realme-15", "brand": "realme", "name": "realme 15", "release": "2025-09", "price": 1499, "source": "https://www.lowyat.net/2025/366411/realme-15-series-official-malaysia-from-rm1499/", "added": "2026-12-29"},
+    {"id": "realme-gt-6t", "brand": "realme", "name": "realme GT 6T", "release": "2024-06", "price": 2399, "source": "https://soyacincau.com/2024/06/21/realme-gt-6-series-malaysia-launch-price-specs-official/", "added": "2026-12-29"},
+    {"id": "realme-12", "brand": "realme", "name": "realme 12 5G", "release": "2024-03", "price": 1099, "source": "https://technave.com/gadget/realme-12-5G-Malaysia-release-up-to-8GB-512GB-starting-price-at-RM1099-37960.html", "added": "2026-12-29"},
+    {"id": "realme-12x", "brand": "realme", "name": "realme 12x 5G", "release": "2024-05", "price": 899, "source": "https://www.lowyat.net/2024/321534/realme-12x-5g-malaysia-launch/", "added": "2026-12-29"},
+    {"id": "realme-14x", "brand": "realme", "name": "realme 14x 5G", "release": "2025-01", "price": 899, "source": "https://www.lowyat.net/2025/341545/realme-14x-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-c67", "brand": "realme", "name": "realme C67", "release": "2024-01", "price": 799, "source": "https://www.lowyat.net/2024/313795/realme-c67-my/", "added": "2026-12-29"},
+    {"id": "realme-c65", "brand": "realme", "name": "realme C65", "release": "2024-07", "source": "https://technave.com/gadget/realme-C65-Malaysia-release-8GB-256GB-model-priced-at-RM699-39152.html", "added": "2026-12-29"},
+    {"id": "realme-c61", "brand": "realme", "name": "realme C61", "release": "2024-08", "price": 499, "source": "https://www.lowyat.net/2024/328133/realme-c61-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-c75", "brand": "realme", "name": "realme C75", "release": "2024-12", "price": 699, "source": "https://www.lowyat.net/2024/339489/realme-c75-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-c75x", "brand": "realme", "name": "realme C75x", "release": "2025-03", "price": 599, "source": "https://www.lowyat.net/2025/344787/realme-c75x-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-c71", "brand": "realme", "name": "realme C71", "release": "2025-06", "price": 499, "source": "https://www.lowyat.net/2025/355648/realme-c71-malaysia-rm499-13-june/", "added": "2026-12-29"},
+    {"id": "realme-c85", "brand": "realme", "name": "realme C85 5G", "release": "2025-12", "price": 1099, "source": "https://soyacincau.com/2025/12/22/realme-c85-series-malaysia-4g-5g-price-specs/", "added": "2026-12-29"},
+    {"id": "realme-c85-4g", "brand": "realme", "name": "realme C85 4G", "release": "2025-12", "price": 749, "source": "https://soyacincau.com/2025/12/22/realme-c85-series-malaysia-4g-5g-price-specs/", "added": "2026-12-29"},
+    {"id": "realme-note-60", "brand": "realme", "name": "realme Note 60", "release": "2024-11", "price": 399, "source": "https://www.lowyat.net/2024/338347/realme-note-60-malaysia-launch/", "added": "2026-12-29"},
+    {"id": "realme-note-60x", "brand": "realme", "name": "realme Note 60x", "release": "2025-01", "price": 369, "source": "https://www.lowyat.net/2025/340443/realme-note-60x-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-note-70", "brand": "realme", "name": "realme Note 70", "release": "2025-08", "price": 449, "source": "https://www.lowyat.net/2025/364364/realme-note-70-lands-in-malaysia-priced-at-rm449/", "added": "2026-12-29"},
+    {"id": "realme-note-80", "brand": "realme", "name": "realme Note 80", "release": "2026-03", "price": 399, "source": "https://www.lowyat.net/2026/385801/realme-note-80-quietly-launches-in-malaysia-for-rm399/", "added": "2026-12-29"}
   ]
 }

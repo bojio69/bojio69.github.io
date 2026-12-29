@@ -63,6 +63,8 @@ def check():
             bad.append(f"手机库规格 {i}：library.json 里没有这款")
         if not s.get("specs") or not s.get("sources"):
             bad.append(f"手机库规格 {i}：要有 specs 和 sources")
+        if s.get("area") not in ("my", "global", "cn"):
+            bad.append(f"手机库规格 {i}：area 要写 my（马来西亚版）、global（国际版）或 cn（中国版）")
         for u in s.get("sources", []):
             link(f"手机库规格 {i}", u)
         when(f"手机库规格 {i}", s.get("checked"))

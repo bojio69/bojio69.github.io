@@ -709,6 +709,9 @@ def years(x):
     return a if a == b else f"{a}–{b}"
 
 
+AREA = {"my": "以上是马来西亚版的规格。", "global": "以上是国际版的规格，马来西亚版可能有少许不同。", "cn": "以上是中国版的规格，和马来西亚版可能不同。"}
+
+
 def library_uses(p, sheet):
     """用途和依据。phones.json 有写的直接用，其余按 use_rules 从核实过的规格判断；规格没写的不猜。"""
     if p:
@@ -729,7 +732,7 @@ def library_uses(p, sheet):
         uses["小屏"] = f"{size[1]} 寸屏幕"
     if re.search(r"IP6[5-9]", s.get("protect", "")):
         uses["耐用"] = s["protect"] + " 防水防尘"
-    return uses
+    return {**uses, **sheet.get("uses", {})}
 
 
 def library_row(x):
@@ -808,7 +811,7 @@ def library_phone(x, same, small):
         rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u))}</td></tr>' for k, n, u in SPECS if spec(s, k, u))
         names = "、".join(dict.fromkeys(f'<a href="{e(a)}" {OUT}>{e(urllib.parse.urlparse(a).hostname.removeprefix("www."))}</a>' for a in s["sources"]))
         facts = (f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'
-                 f'<p class="fine">{e(s.get("note", ""))}资料来自 {names}，{day(s["checked"])}查。不同地区的版本可能不同，购买前以商店页面为准。</p>')
+                 f'<p class="fine">{AREA[s["area"]]}资料来自 {names}，{day(s["checked"])}查。购买前以商店页面为准。</p>')
     else:
         facts = ""  # 规格核实好才放
     posts = f'<h2 class="h-row">相关贴文</h2><div class="c-grid">{"".join(map(news_card, x["posts"]))}</div>' if x["posts"] else ""

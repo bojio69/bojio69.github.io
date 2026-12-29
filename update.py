@@ -394,7 +394,7 @@ def old_products(lines):
         elif not shop and "http" not in line and "#" not in line:
             text = re.split(r"[,，]\s*(?:promotion|promo|price)", line.replace("*", ""), flags=re.I)[0]
             text = re.sub(r"^\W+|[^\w)）+]+$", "", re.sub(r"^\W*\d\s*(?:[.、．]|(?=[\u4e00-\u9fff]))", "", text))
-            name = text if 3 < len(text) <= 48 and re.match(r"[A-Za-z0-9]", text) and not re.search(r"[!！?？。]|coming ?soon|链接$", text, re.I) else ""
+            name = text if 3 < len(text) <= 48 and re.match(r"[A-Za-z0-9]", text) and not re.search(r"[!！?？。]|coming ?soon|链接$|code|official store", text, re.I) else ""
     return found
 
 

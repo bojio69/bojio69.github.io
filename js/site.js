@@ -612,48 +612,64 @@
     rise.observe(el);
   }
 
-  // 杰哥亲测手机库：搜型号、选年份
+  // 杰哥亲测手机库：型号、用途、预算、品牌、年份一起筛选，条件写在网址里
   const lib = $("[data-library]");
   if (lib) {
-    const box = $("input", lib), pick = $("select", lib), clear = $("[data-reset]", lib), none = $("[data-none]", lib);
-    const flat = (t) => t.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
-    const rows = $$("[data-phone]", lib).map((el) => ({ el, text: flat(el.dataset.phone), years: el.dataset.years.split(" ") }));
+    const form = $("form", lib), clear = $("[data-reset]", lib), box = form.elements.q;
+    const picked = () => {
+      const q = new URLSearchParams();
+      for (const [k, v] of new FormData(form)) if (v.trim()) q.append(k, v.trim());
+      return q;
+    };
+    const rows = $$("[data-phone]", lib).map((el) => ({
+      el, text: el.dataset.phone.normalize("NFKC").toLowerCase().replace(/\s+/g, ""), brand: el.closest("[data-maker]").dataset.maker,
+      years: (el.dataset.years ?? "").split(" "), uses: (el.dataset.uses ?? "").split(" "), now: "now" in el.dataset, price: +el.dataset.price || 0,
+    }));
     const makers = $$("[data-maker]", lib).map((el) => ({ el, rows: rows.filter((r) => el.contains(r.el)) }));
-    let opened = null; // 开始找之前打开了哪些品牌，清空后照旧
+    let opened = null; // 开始筛选之前打开了哪些品牌，清空后照旧
     const show = (save = true) => {
-      const words = box.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean), year = pick.value, on = !!(words.length || year);
+      const q = picked(), on = q.size > 0, uses = q.getAll("use"), year = q.get("year"), brand = q.get("brand");
+      const words = (q.get("q") ?? "").normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+      const [low, high] = (q.get("budget") ?? "").split("-").map(Number);
+      const fits = (r) => words.every((w) => r.text.includes(w)) && uses.every((u) => r.uses.includes(u)) && (!year || r.years.includes(year))
+        && (!brand || r.brand === brand) && (!q.has("now") || r.now) && (!q.has("budget") || (r.price && r.price >= low && (!high || r.price < high)));
       if (on && !opened) opened = makers.map((m) => m.el.open);
       let total = 0;
+      for (const r of rows) {
+        const hit = fits(r);
+        r.el.hidden = !hit;
+        total += hit;
+        for (const w of $$("[data-why]", r.el)) w.hidden = !uses.includes(w.dataset.why);
+      }
       makers.forEach((m, n) => {
-        let count = 0;
-        for (const r of m.rows) {
-          const hit = words.every((w) => r.text.includes(w)) && (!year || r.years.includes(year));
-          r.el.hidden = !hit;
-          count += hit;
-        }
+        const count = m.rows.filter((r) => !r.el.hidden).length;
         m.el.hidden = !count;
         $("[data-many]", m.el).textContent = `${count} 款`;
-        if (on) m.el.open = count > 0 && (!!words.length || m.el.open); else if (opened) m.el.open = opened[n];
-        total += count;
+        // 结果不多就全部打开；很多时只列品牌，免得一拉到底
+        if (on) m.el.open = count > 0 && (total <= 40 || !!brand); else if (opened) m.el.open = opened[n];
       });
       if (!on) opened = null;
       $("[data-count-text]", lib).textContent = on ? `找到 ${total} 款` : `共 ${total} 款`;
       clear.hidden = !on;
-      none.hidden = total > 0;
-      $("[data-lib-search]", lib).href = "/search/?type=all&q=" + encodeURIComponent(box.value.trim());
-      const q = new URLSearchParams();
-      if (box.value.trim()) q.set("q", box.value.trim());
-      if (year) q.set("year", year);
-      if (save) go(location.pathname + (q.size ? "?" + q : ""));
+      $("[data-tip-use]", lib).hidden = !uses.length;
+      $("[data-tip-price]", lib).hidden = !q.has("budget");
+      $("[data-none]", lib).hidden = total > 0;
+      $("[data-lib-search]", lib).href = "/search/?type=all" + (words.length ? "&q=" + encodeURIComponent(q.get("q")) : "");
+      if (save) go(location.pathname + (on ? "?" + q : ""));
     };
-    const q = new URLSearchParams(location.search);
-    box.value = q.get("q") ?? "";
-    pick.value = q.get("year") ?? "";
-    if (pick.selectedIndex < 0) pick.value = "";
-    if (box.value || pick.value) show(false);
-    box.addEventListener("input", () => show());
-    pick.addEventListener("change", () => show());
-    $("form", lib).addEventListener("submit", (e) => { e.preventDefault(); box.blur(); });
-    clear.addEventListener("click", () => { box.value = pick.value = ""; show(); box.focus(); });
+    const start = new URLSearchParams(location.search);
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.type === "checkbox") el.checked = start.getAll(el.name).includes(el.value);
+      else { el.value = start.get(el.name) ?? ""; if (el.selectedIndex < 0) el.value = ""; }
+    }
+    show(false);
+    form.addEventListener("input", () => show());
+    form.addEventListener("submit", (e) => { e.preventDefault(); box.blur(); });
+    clear.addEventListener("click", () => {
+      for (const el of form.elements) if (el.type === "checkbox") el.checked = false; else el.value = "";
+      show();
+      box.focus({ preventScroll: true });
+    });
   }
 })();

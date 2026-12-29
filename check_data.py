@@ -58,6 +58,14 @@ def check():
             bad.append(f"手机库 {x.get('id')}：要有 id（小写英文、数字、连字符）、brand 和 name")
         if x.get("phone") and x["phone"] not in ids:
             bad.append(f"手机库 {x.get('id')}：phones.json 里没有 {x['phone']}")
+    for i, s in read("library-specs.json").items():
+        if i not in codes:
+            bad.append(f"手机库规格 {i}：library.json 里没有这款")
+        if not s.get("specs") or not s.get("sources"):
+            bad.append(f"手机库规格 {i}：要有 specs 和 sources")
+        for u in s.get("sources", []):
+            link(f"手机库规格 {i}", u)
+        when(f"手机库规格 {i}", s.get("checked"))
     names = [g.get("id") for g in read("guides.json").get("guides", [])]
     bad += [f"专题编号重复：{i}" for i in sorted({i for i in names if names.count(i) > 1})]
     for g in read("guides.json").get("guides", []):

@@ -347,7 +347,7 @@ def find_video(p, videos, fb):
     return ""
 
 
-SUFFIX = {"pro", "ultra", "plus", "+", "max", "lite", "fe", "mini", "neo", "air", "turbo"}
+SUFFIX = {"pro", "ultra", "plus", "+", "max", "lite", "fe", "mini", "air", "turbo"}
 # 型号后面跟着这些字，就是另一款手机
 OTHER_MODEL = (r"(?!\d|\s*(?:pro|ultra|plus|\+|max|lite|fe(?![a-z])|mini|turbo|air|flip|pm(?![a-z]))|[a-z](?![a-z])|s\s?(?:pro|ultra))")
 
@@ -356,10 +356,10 @@ def model_name(name):
     """library.json 的型号写法变成比对规则，空格有没有都可以。"""
     words = re.findall(r"[a-z]+|\d+|[^\sa-z\d]", name.lower())
     return re.compile(r"(?<![a-z0-9])" + r"\s*".join(map(re.escape, words))
-                      + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g))") + OTHER_MODEL)
+                      + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g(?![a-z])))") + OTHER_MODEL)
 
 
-def build_library(data, rows, phones, posts):
+def build_library(data, rows, phones, sheets):
     """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。"""
     films = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"]).lower())) for x in rows if x["k"] == "v"]
     near = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"] + " / " + x.get("s", "")).lower())) for x in rows if x["k"] == "p"]
@@ -377,7 +377,7 @@ def build_library(data, rows, phones, posts):
         if own:
             own.sort(key=lambda v: v["d"], reverse=True)
             cover = next((v["c"] for v in own if v.get("c") and "-v." not in v["c"]), own[0].get("c", ""))
-            done.append({**x, "ram": 0, "storage": 0, "info": p, "films": own, "cover": cover,
+            done.append({**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"]), "films": own, "cover": cover,
                          "posts": [v for v, t in near if any(r.search(t) for r in rules)][:6]})
     return sorted(done, key=pages.natural)
 
@@ -553,7 +553,7 @@ def update():
             films = [v for v in shown if name.search(near(v)) or v["link"] == p["film"]]
             return [by_id[v["id"]] for v in films[:6]], [by_id[x["id"]] for x in posts if name.search(near(x) + x["raw"])][:3]
 
-        library = build_library(load(ROOT / "library.json", {}), rows, phones, posts)
+        library = build_library(load(ROOT / "library.json", {}), rows, phones, load(ROOT / "library-specs.json", {}))
 
         page = PAGE.read_text(encoding="utf-8")
         # 首页同一条内容只出现一次：依编号和去掉参数的网址判断

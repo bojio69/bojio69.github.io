@@ -123,8 +123,8 @@ def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True,
   <footer class="foot">
     <div class="wrap">
       <ul>
-        <li><a href="/phones/">选手机</a></li>
         <li><a href="/library/">亲测手机库</a></li>
+        <li><a href="/phones/">现在买得到的手机</a></li>
         <li><a href="/compare/">手机对比</a></li>
         <li><a href="/search/?type=news">科技快讯</a></li>
         <li><a href="/search/">实测影片</a></li>
@@ -283,7 +283,7 @@ def phones_page(phones):
     body = f'''
     <section class="wrap page" data-phones>
       <h1 class="h-section">选手机</h1>
-      <p class="lead">选预算、选用途，看看有哪些机型符合。找旧款，可以到<a href="/library/">杰哥亲测手机库</a>。</p>
+      <p class="lead">选预算、选用途，看看有哪些机型符合。旧款也要一起找，到<a href="/library/">杰哥亲测手机库</a>。</p>
       <nav class="tiers" aria-label="按档位浏览">{tiers}</nav>
       <div class="two">
         <dialog id="filters" class="filters" aria-label="筛选条件">
@@ -673,7 +673,7 @@ def home_films(items, shorts, total):
 
 
 def home_guides(guides, phones, deals, owned):
-    uses = "".join(f'<li><a href="/phones/?use={USE_ID[u]}">{u}</a></li>' for u in USE_ID if any(u in p["uses"] for p in phones))
+    uses = "".join(f'<li><a href="/library/?use={USE_ID[u]}">{u}</a></li>' for u in USE_ID if any(u in p["uses"] for p in phones))
     offer = f'''
     <section id="deals" aria-labelledby="deals-title">
       <div class="wrap"><div class="row-top"><h2 id="deals-title" class="h-row">优惠</h2><a href="/deals/" class="link">看全部优惠</a></div>
@@ -682,10 +682,10 @@ def home_guides(guides, phones, deals, owned):
     return f'''
     <section id="guides" aria-labelledby="guides-title" class="alt">
       <div class="wrap">
-        <div class="row-top"><h2 id="guides-title" class="h-row">按用途选购</h2><a href="/phones/" class="link">看全部 {len(phones)} 款手机</a></div>
+        <div class="row-top"><h2 id="guides-title" class="h-row">杰哥亲测手机库</h2><a href="/library/" class="link">看全部 {owned} 款</a></div>
+        <form action="/library/" method="get" role="search" class="find"><label class="sr" for="home-q">搜索手机型号</label><input id="home-q" name="q" type="search" enterkeyhint="search" required placeholder="搜型号，例如 X9b"><button type="submit" class="btn main">搜索</button></form>
+        <div class="use-row"><h3>按用途选购</h3><ul>{uses}</ul></div>
         <ul class="topics">{guide_links(guides, phones)}</ul>
-        <div class="use-row"><h3>直接筛选</h3><ul>{uses}</ul></div>
-        <a href="/library/" class="to-lib"><b>杰哥亲测手机库</b><span>从旧款到新款，{owned} 款手机的影片都在这里</span></a>
       </div>
     </section>{offer}'''
 
@@ -709,35 +709,91 @@ def years(x):
     return a if a == b else f"{a}–{b}"
 
 
-def library_page(library):
-    groups = {}
-    for x in library:
+def library_uses(p, sheet):
+    """用途和依据。phones.json 有写的直接用，其余按 use_rules 从核实过的规格判断；规格没写的不猜。"""
+    if p:
+        return p["uses"]
+    if not sheet:
+        return {}
+    s, uses = sheet["specs"], {}
+    screen, chip, camera = s.get("screen", ""), s.get("chip", ""), s.get("camera", "")
+    if re.search(r"200MP|长焦|蔡司|哈苏|徕卡", camera):
+        uses["摄影"] = camera
+    rate = re.search(r"(\d+)Hz", screen)
+    if rate and int(rate[1]) >= 144 and re.search(r"Snapdragon 8|Dimensity 9", chip):
+        uses["游戏"] = f"{chip}，{rate[0]} 屏幕"
+    if s.get("battery", 0) >= 7000:
+        uses["续航"] = f"{s['battery']:,}mAh 电池" + (f"，{s['charge']}W 快充" if s.get("charge") else "")
+    size = re.match(r"([\d.]+) 寸", screen)
+    if size and float(size[1]) < 6.4:
+        uses["小屏"] = f"{size[1]} 寸屏幕"
+    if re.search(r"IP6[5-9]", s.get("protect", "")):
+        uses["耐用"] = s["protect"] + " 防水防尘"
+    return uses
+
+
+def library_row(x):
+    p, films = x["info"], x["films"]
+    if films:
+        pic = f'<img src="/assets/small/{e(x["cover"])}" alt=""{" class=tall" if "-v." in x["cover"] else ""} width="104" height="80" loading="lazy" decoding="async">'
+        word, link = f"{years(x)} 年，{len(films)} 条影片", f"/library/{x['id']}/"
+    else:
+        pic = f'<img src="/assets/phones/{e(p["image"])}.webp" alt="" class="fit" width="104" height="80" loading="lazy" decoding="async">'
+        word, link = "只有规格资料", f"/phones/{p['id']}/"
+    price = f'<small class="cost">官方价 {money(p["price"])}</small>' if p and p["price"] is not None else ""
+    why = "".join(f'<small class="why-use" data-why="{USE_ID[u]}" hidden><i>{u}</i>{e(t)}</small>' for u, t in x["uses"].items())
+    data = f'data-phone="{e((x["brand"] + " " + x["name"] + " " + " ".join(x.get("also", []))).lower())}"'
+    if films:
+        data += f' data-years="{" ".join(sorted({v["d"][:4] for v in films}))}"'
+    if x["uses"]:
+        data += f' data-uses="{" ".join(USE_ID[u] for u in x["uses"])}"'
+    if p:
+        data += f' data-now data-price="{p["price"] or ""}"'
+    return f'''
+            <li {data}><a href="{link}">{pic}<span><b>{e(x["name"])}</b><small>{word}</small>{price}{why}</span></a></li>'''
+
+
+def library_page(library, phones):
+    have = {x["info"]["id"] for x in library if x["info"]}
+    extra = [{"brand": p["brand"], "name": p["name"], "ram": 0, "storage": 0, "info": p, "uses": p["uses"], "films": []} for p in phones if p["id"] not in have]
+    rows, groups = sorted([*library, *extra], key=natural), {}
+    for x in rows:
         groups.setdefault(x["brand"], []).append(x)
     films = len({v["i"] for x in library for v in x["films"]})
     every = sorted({v["d"][:4] for x in library for v in x["films"]}, reverse=True)
-    wide = lambda x: " tall" if "-v." in x["cover"] else ""
+    sorted_out = sum(bool(x["uses"]) for x in rows)
+    uses = "".join(f'<label class="chip"><input type="checkbox" name="use" value="{USE_ID[u]}"><span>{u}</span></label>' for u in USE_ID if any(u in x["uses"] for x in rows))
+    caps = "".join(f'<option value="{a}-{b or ""}">{budget_name(a, b)}</option>' for a, b in BUDGETS)
     boxes = "".join(f'''
-        <details class="maker" data-maker{" open" if n == 0 else ""}>
+        <details class="maker" data-maker="{e(b)}">
           <summary><h2>{e(b)}</h2><span data-many>{len(xs)} 款</span></summary>
-          <ul class="lib">{"".join(f'''
-            <li data-phone="{e((x["brand"] + " " + x["name"] + " " + " ".join(x.get("also", []))).lower())}" data-years="{" ".join(sorted({v["d"][:4] for v in x["films"]}))}"><a href="/library/{x["id"]}/"><img src="/assets/small/{e(x["cover"])}" alt="" class="{wide(x).strip()}" width="104" height="80" loading="lazy" decoding="async"><span><b>{e(x["name"])}</b><small>{years(x)} 年，{len(x["films"])} 条影片</small></span></a></li>''' for x in xs)}
+          <ul class="lib">{"".join(map(library_row, xs))}
           </ul>
-        </details>''' for n, (b, xs) in enumerate(groups.items()))
+        </details>''' for b, xs in groups.items())
     body = f'''
     <section class="wrap page" data-library>
       <h1 class="h-section">杰哥亲测手机库</h1>
-      <p class="lead">{len(library)} 款手机，{films} 条影片。只收杰哥自己拍过影片的手机，点进去就能看当时怎么说。</p>
-      <form class="lib-find" role="search" data-lib-form>
-        <label class="sr" for="lib-q">搜索型号</label><input id="lib-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜型号，例如 X9b">
-        <select aria-label="拍摄年份"><option value="">全部年份</option>{"".join(f"<option>{y}</option>" for y in every)}</select>
+      <p class="lead">{len(library)} 款手机，{films} 条影片。搜型号，或者按用途、预算来选。</p>
+      <form class="lib-form" role="search" data-lib-form>
+        <div class="lib-find"><label class="sr" for="lib-q">搜索型号</label><input id="lib-q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜型号，例如 X9b"></div>
+        <fieldset><legend>用途（可多选）</legend><div class="chips">{uses}</div></fieldset>
+        <div class="lib-picks">
+          <select name="budget" aria-label="预算"><option value="">全部预算</option>{caps}</select>
+          <select name="brand" aria-label="品牌"><option value="">全部品牌</option>{"".join(f"<option>{e(b)}</option>" for b in groups)}</select>
+          <select name="year" aria-label="拍摄年份"><option value="">全部年份</option>{"".join(f"<option>{y}</option>" for y in every)}</select>
+          <label class="chip"><input type="checkbox" name="now" value="1"><span>现在买得到</span></label>
+        </div>
       </form>
-      <div class="bar"><p class="count" role="status" data-count-text>共 {len(library)} 款</p><button type="button" class="link" data-reset hidden>清空条件</button></div>
-      <p class="order">{ORDER}年份是杰哥拍影片的年份。</p>
-      <p class="none" data-none hidden>手机库里没有这个型号。<a href="/search/?type=all" data-lib-search>到全站搜搜看</a></p>
+      <div class="bar"><p class="count" role="status" data-count-text>共 {len(rows)} 款</p><button type="button" class="link" data-reset hidden>清空条件</button></div>
+      <p class="order" data-tip-use hidden>只列出已经分好用途的 {sorted_out} 款，其他手机的规格还在补。</p>
+      <p class="order" data-tip-price hidden>只列出现在买得到、而且有官方价的手机。</p>
+      <p class="order">{ORDER}</p>
+      <p class="none" data-none hidden>没有符合的手机。可以少选一个条件，或者<a href="/search/?type=all" data-lib-search>到全站搜搜看</a>。</p>
       <div class="makers">{boxes}
       </div>
+      <p class="fine">除了杰哥拍过的 {len(library)} 款，也列出 {len(extra)} 款现在买得到、只有规格资料的手机。年份是杰哥拍影片的年份。用途是按规格资料分的，不代表实测结果。要比较价格和规格，可以看<a href="/phones/">现在买得到的 {len(phones)} 款</a>。</p>
     </section>'''
-    return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {len(library)} 款手机，按品牌和型号找影片，从 {every[-1]} 年到 {every[0]} 年。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
+    return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {len(library)} 款手机，可以按用途、预算、品牌和年份找。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
 
 
 def library_phone(x, same, small):
@@ -747,6 +803,12 @@ def library_phone(x, same, small):
     if p:
         rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(p, k, u))}</td></tr>' for k, n, u in SPECS if spec(p, k, u))
         facts = f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table><p><a href="/phones/{p["id"]}/" class="btn line">看价格和选购资料</a></p>'
+    elif x["sheet"]:
+        s = x["sheet"]
+        rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u))}</td></tr>' for k, n, u in SPECS if spec(s, k, u))
+        names = "、".join(dict.fromkeys(f'<a href="{e(a)}" {OUT}>{e(urllib.parse.urlparse(a).hostname.removeprefix("www."))}</a>' for a in s["sources"]))
+        facts = (f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'
+                 f'<p class="fine">{e(s.get("note", ""))}资料来自 {names}，{day(s["checked"])}查。不同地区的版本可能不同，购买前以商店页面为准。</p>')
     else:
         facts = ""  # 规格核实好才放
     posts = f'<h2 class="h-row">相关贴文</h2><div class="c-grid">{"".join(map(news_card, x["posts"]))}</div>' if x["posts"] else ""
@@ -781,7 +843,7 @@ def build(library, phones, guides, deals, business, related, small, search):
       <p><a href="/">回首页</a></p></section>''', index=False)}
     for p in phones:
         pages[f"phones/{p['id']}/index.html"] = phone_page(p, related(p), small)
-    pages["library/index.html"] = library_page(library)
+    pages["library/index.html"] = library_page(library, phones)
     for n, x in enumerate(library):
         pages[f"library/{x['id']}/index.html"] = library_phone(x, [y for y in library if y["brand"] == x["brand"] and y is not x], small)
     for g in guides:

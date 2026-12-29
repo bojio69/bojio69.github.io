@@ -444,6 +444,8 @@ def update():
         shown = [v for v in videos if cover_file(v["id"])]  # 封面还没存好的先不放
         posts, posts_ok = update_posts(now)
         ok = ok and posts_ok
+        for x in [*videos, *posts]:  # 刚抓回来的原文还带着电话号码，写进网页和搜索资料之前先去掉
+            x["raw"] = PHONE.sub("", x.get("raw", ""))
         if len(shown) < load(ROOT / "count.json", 0) * 0.8:
             raise ValueError(f"影片突然只剩 {len(shown)} 个，可能是读取不完整，先不更新")
 

@@ -425,7 +425,7 @@ def crop(path, box, width=1280):
 
 def front(items, picks, today):
     """选主打：设定里第一条还有效而且有封面的；都不行就用最近有横图的内容。"""
-    known = {x["id"]: x for x in items}
+    known = {x["i"]: x for x in items}
     for p in picks:
         x = known.get(p.get("id"))
         if x and x["cover"] and not (p.get("until") and p["until"] < today) and (ROOT / x["cover"]).exists():
@@ -433,15 +433,15 @@ def front(items, picks, today):
                 pic, size = crop(x["cover"], p.get("crop") or [0, 0, 1, 1])
             except (OSError, ValueError, ImportError, TypeError, IndexError):
                 continue
-            return {**x, "title": p.get("title") or x["title"], "lead": p.get("lead") or x["lead"], "pic": pic, "size": size}
+            return {**x, "t": p.get("title") or x["t"], "lead": p.get("lead") or short(x.get("s", ""), 60), "pic": pic, "size": size}
     flat = [x for x in items if x["cover"] and "-v." not in x["cover"]]
-    x = next((x for x in flat[:10] if x["film"]), flat[0])  # 影片封面是横的，比方形的贴文图合适
+    x = next((x for x in flat[:10] if x["k"] == "v"), flat[0])  # 影片封面是横的，比方形的贴文图合适
     pic, size = crop(x["cover"], [0, 0, 1, 1])
-    return {**x, "pic": pic, "size": size}
+    return {**x, "lead": short(x.get("s", ""), 60), "pic": pic, "size": size}
 
 
-def search_index(videos, posts, content, titles, phones):
-    """search-index.json 是标题、产品、封面；search-text.json 是正文，搜索时才读。"""
+def index_rows(videos, posts, content, titles):
+    """每个影片和贴文整理成一条，首页卡片、详情页和搜索都用同一份。返回（清单, 正文）。"""
     seen = Counter(x for v in videos for x in {y.strip() for y in v.get("raw", "").splitlines()})
     rows, body = [], []
     for kind, items in (("v", videos), ("p", posts)):
@@ -455,19 +455,27 @@ def search_index(videos, posts, content, titles, phones):
             else:
                 title, pic, lines = info.get("title") or plain_post(x["raw"])[0], x["pic"], x["raw"].splitlines()
             goods = [[p["name"], p["store"], p["url"]] for p in info["products"]] if "products" in info else old_products(lines)
+            goods = [g for g in goods if g[2] in urls(x.get("raw", "").replace("http://", "https://"))]  # 只用原文里有的链接
+            about = info.get("summary", "") if "summary" in info or kind == "v" else plain_post(x["raw"])[1]
+            if normal(about) in normal(title):
+                about = ""
             text = " ".join(re.sub(r"https?://\S+", "", y) for y in lines)
             hay = " ".join([title, x.get("title", ""), " ".join(re.findall(r"[#＃](\S+)", text)), " ".join(g[0] for g in goods)])
             brands = [b for b, w in BRAND_WORDS.items() if re.search(w, hay, re.I)]
             cat = category(title, hay)
             row = {"k": kind, "i": x["id"], "t": title, "d": x["date"][:10], "l": x["link"].removeprefix("https://www.facebook.com/"),
-                   "c": small(pic, 420).removeprefix("assets/small/") if pic else "", "s": info.get("summary", ""), "g": goods, "b": brands, "a": cat}
+                   "c": small(pic, 420).removeprefix("assets/small/") if pic else "", "s": about, "g": goods, "b": brands, "a": cat}
             rows.append({k: v for k, v in row.items() if v})
             body.append(normal(text + x.get("title", ""))[:1500])
+    return rows, body
+
+
+def write_index(rows, body, phones):
+    """search-index.json 是标题、产品、封面；search-text.json 是正文，搜索时才读。"""
     small_phones = [[p["id"], p["name"], p["brand"], f'{p["ram"]}GB + {p["storage"]}GB', p["price"], p["image"], p["pitch"]] for p in phones]
     dump = functools.partial(json.dumps, ensure_ascii=False, separators=(",", ":"))
     pages.write("search-index.json", dump({"items": rows, "phones": small_phones}))
     pages.write("search-text.json", dump(body))
-    return rows
 
 
 def update():
@@ -500,53 +508,35 @@ def update():
         deals = pages.live_deals(load(ROOT / "deals.json", {})["deals"])
         business = load(ROOT / "business.json", {})
 
-        def goods(x, video):
-            info = content.get(x["id"], {})
-            found = info["products"] if "products" in info else auto_products(x, videos) if video and x in videos[:RECENT] else []
-            return [p for p in found if p["url"] in urls(x.get("raw", ""))]
-
-        def video_card(v, level=3, lazy=True):
-            return pages.news_card("video", v["id"], titles.get(v["id"], v["title"]), content.get(v["id"], {}).get("summary", ""),
-                                   v["date"], v["link"], cover_file(v["id"]), goods(v, True), small, level, lazy)
-
-        def post_card(p, level=3):
-            title, text = plain_post(p["raw"])
-            info = content.get(p["id"], {})
-            return pages.news_card("post", p["id"], info.get("title", title), info.get("summary", text), p["date"], p["link"],
-                                   p["pic"], goods(p, False), small, level)
+        rows, body = index_rows(shown, posts, content, titles)
+        by_id = {x["i"]: x for x in rows}
 
         def related(p):
             """标题、整理过的产品名字或贴文原文里有同一个型号。"""
             name = exact_name(p)
             near = lambda x: " / ".join([x.get("title", ""), *(g["name"] for g in content.get(x["id"], {}).get("products", []))])
             films = [v for v in shown if name.search(near(v)) or v["link"] == p["film"]]
-            return [video_card(v) for v in films[:6]], [post_card(x) for x in posts if name.search(near(x) + x["raw"])][:3]
+            return [by_id[v["id"]] for v in films[:6]], [by_id[x["id"]] for x in posts if name.search(near(x) + x["raw"])][:3]
 
         page = PAGE.read_text(encoding="utf-8")
-        def entry(x, film):
-            info, title = content.get(x["id"], {}), titles.get(x["id"], x["title"]) if film else plain_post(x["raw"])[0]
-            title, pic = title if film else info.get("title", title), cover_file(x["id"]) if film else x["pic"]
-            tags = " ".join(re.findall(r"[#＃](\S+)", x["raw"]))
-            return {"id": x["id"], "film": film, "title": title, "lead": short(info.get("summary", ""), 60), "date": x["date"], "link": x["link"],
-                    "cover": pic, "thumb": small(pic, 420) if pic else "", "cat": category(title, tags)}
-
         # 首页同一条内容只出现一次：依编号和去掉参数的网址判断
+        when = {x["id"]: x["date"] for x in [*shown, *posts]}
+        cover = {**{v["id"]: cover_file(v["id"]) for v in shown[:60]}, **{x["id"]: x["pic"] for x in posts}}
         flow, seen = [], set()
-        for x in sorted([entry(v, True) for v in shown[:60]] + [entry(p, False) for p in posts], key=lambda x: x["date"], reverse=True):
-            if x["id"] not in seen and bare_link(x["link"]) not in seen:
-                seen |= {x["id"], bare_link(x["link"])}
-                flow.append(x)
+        for x in sorted((x for x in rows if x["i"] in cover), key=lambda x: when[x["i"]], reverse=True):
+            if x["i"] not in seen and bare_link(x["l"]) not in seen:
+                seen |= {x["i"], bare_link(x["l"])}
+                flow.append({**x, "cover": cover[x["i"]]})
         lead = front(flow, load(ROOT / "featured.json", {}).get("list", []), datetime.now(MYT).date().isoformat())
-        rest = [x for x in flow if x["id"] != lead["id"] and bare_link(x["link"]) != bare_link(lead["link"])]
+        rest = [x for x in flow if x["i"] != lead["i"]]
         feed, rest = rest[:4], rest[4:]
-        wide = [x for x in rest if x["film"] and "-v." not in x["cover"]][:COUNT]
-        tall = [x for x in rest if x["film"] and "-v." in x["cover"]][:6]
-        by_id = {v["id"]: v for v in shown}
+        wide = [x for x in rest if x["k"] == "v" and "-v." not in x["cover"]][:COUNT]
+        tall = [x for x in rest if x["k"] == "v" and "-v." in x["cover"]][:6]
         parts = {
             "lead": pages.home_lead(lead), "feed": pages.home_feed(feed), "budget": pages.home_budget(),
-            "films": pages.home_films("".join(video_card(by_id[x["id"]]) for x in wide), tall, len(shown)),
+            "films": pages.home_films(wide, tall, len(shown)),
             "guides": pages.home_guides(guides, phones, deals),
-            "posts": pages.home_more([x for x in rest if not x["film"]][:6], len(posts)),
+            "posts": pages.home_more([x for x in rest if x["k"] == "p"][:6], len(posts)),
             "audience": pages.audience(business), "contact": pages.contact(business),
             "deals-nav": '<li><a href="/deals/">优惠</a></li>' if deals else "",
         }
@@ -563,9 +553,9 @@ def update():
         if had:
             save(PAGE, new.encode("utf-8"))  # 内页的顶部导航取自首页，所以先写首页
         try:
-            search_index(shown, posts, content, titles, phones)
+            write_index(rows, body, phones)
             pages.build(phones, guides, deals, business, related, small,
-                        pages.search_page("".join(video_card(v, 2, n > 5) for n, v in enumerate(shown[:24])), len(shown), len(posts)))
+                        pages.search_page("".join(pages.news_card(x, 2, n > 5) for n, x in enumerate(rows[:24])), len(shown), len(posts)))
         except Exception:
             save(PAGE, old.encode("utf-8"))
             raise

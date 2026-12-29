@@ -81,7 +81,7 @@ def between(text, name):
     return text.split(f"<!-- {name}:start -->")[1].split(f"<!-- {name}:end -->")[0]
 
 
-def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True, crumbs=(), lang="zh-Hans", other=""):
+def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True, crumbs=(), lang="zh-Hans", other="", look=""):
     """所有内页共用的外框。顶部导航直接取自首页，改首页就全部跟着变。"""
     header = between((ROOT / "index.html").read_text(encoding="utf-8"), "header")
     if now:
@@ -112,9 +112,10 @@ def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True,
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/mark.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{ver("css/style.css")}">
-  <script src="{ver("js/site.js")}" defer></script>{data}
+  <script src="{ver("js/site.js")}" defer></script>
+  <noscript><style>@layer base{{.drawer[hidden]{{display:block!important}}}}.c-more{{display:none}}</style></noscript>{data}
 </head>
-<body id="top">
+<body id="top"{f' class="{look}"' if look else ""}>
   <a href="#main" class="skip">{"Skip to content" if lang == "en" else "跳到主要内容"}</a>
   {header.strip()}
   <main id="main">{body}
@@ -139,49 +140,46 @@ def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True,
 
 # ---------- 影片和贴文 ----------
 
-def picture(pic, small, sizes="(width < 48rem) 8.5rem, 23rem", big=640, lazy=True):
-    """直式封面完整显示，两边留浅灰。"""
-    tall = pic.endswith("-v.jpg")
-    a, b = small(pic, 420), "" if tall else small(pic, big)
-    more = f' srcset="/{e(a)} 420w, /{e(b)} {big}w" sizes="{sizes}"' if b and b != a else ""
-    wait = ' loading="lazy"' if lazy else ""
-    return f'<img src="/{e(a)}"{more} alt=""{wait} decoding="async" class="{"fit" if tall else "fill"}">'
+GO = '<span aria-hidden="true"> ↗</span>'
 
 
-def shops(products, item):
-    """同一个产品有几家店时合成一行。超过两件的收起来。"""
+def goods_groups(goods):
+    """[[名字, 平台, 网址]] 依产品合并，数量以产品计。"""
     groups = {}
-    for p in products:
-        if p["url"].startswith("https://"):
-            groups.setdefault(p["name"], []).append(p)
-    rows = []
-    for name, links in groups.items():
-        buttons = "".join(f'<a href="{e(p["url"])}" {BUY} data-ev="shop" data-id="{e(item)}" data-to="{e(p["store"])}" '
-                          f'aria-label="{e(name)}，去 {e(p["store"])}">{e(p["store"])}</a>' for p in links)
-        rows.append(f'<li><span>{e(name)}</span><span class="shop-to">{buttons}</span></li>')
-    if not rows:
-        return ""
-    rest = (f'<details><summary>另有 {len(rows) - 2} 件产品</summary><ul>{"".join(rows[2:])}</ul></details>' if len(rows) > 2 else "")
-    return f'''
-              <div class="c-shop"><h4>相关产品</h4><ul>{"".join(rows[:2])}</ul>{rest}</div>'''
+    for name, store, url in goods:
+        if url.startswith("https://"):
+            groups.setdefault(name, []).append((store, url))
+    return groups
 
 
-def news_card(kind, item, title, text, date, link, pic, products, small, level=3, lazy=True):
-    film = kind == "video"
-    ev = f'data-ev="{"watch" if film else "post"}" data-id="{e(item)}" data-to="Facebook"'
-    mark = '<span class="where">Facebook</span>' if film else ""
-    img = picture(pic, small, big=640 if film else 720, lazy=lazy) if pic else ""
-    shape = " tall" if pic.endswith("-v.jpg") else "" if film else " square"
-    cover = f'''
-            <a href="{e(link)}" {OUT} {ev} class="c-pic{shape}" tabindex="-1" aria-hidden="true">{img}{mark}</a>''' if img else ""
-    body = f'\n              <div class="c-text"><p>{e(text)}</p></div>' if text else ""
+def news_card(x, level=3, lazy=True):
+    """影片和贴文共用的紧凑卡片。x 是 search-index.json 里的一条；js/site.js 的 card 要跟这里一样。"""
+    film, link = x["k"] == "v", "https://www.facebook.com/" + x["l"]
+    ev = f'data-ev="{"watch" if film else "post"}" data-id="{e(x["i"])}" data-to="Facebook"'
+    word = "观看影片" if film else "看完整贴文"
+    wait = ' loading="lazy"' if lazy else ""
+    pic = ""
+    if x.get("c"):
+        src = "/" + x["c"] if x["c"].startswith("assets/") else "/assets/small/" + x["c"]
+        pic = f'''
+            <a href="{e(link)}" {OUT} {ev} class="c-pic{" tall" if "-v." in x["c"] else ""}{" film" if film else ""}" tabindex="-1" aria-hidden="true"><img src="{e(src)}" alt="" width="104" height="80"{wait} decoding="async"></a>'''
+    groups = goods_groups(x.get("g", []))
+    more = drawer = ""
+    if groups:
+        box = "goods-" + re.sub(r"\W", "-", x["i"])
+        more = f'<button type="button" class="c-more" data-drawer aria-expanded="false" aria-controls="{box}"><span>相关产品（{len(groups)}）</span></button>'
+        rows = "".join(f'<li><a href="{e(url)}" {BUY} data-ev="shop" data-id="{e(x["i"])}" data-to="{e(store)}"><span><b>{e(name)}</b><i>{e(store)}{GO}</i></span></a></li>'
+                       for name, links in groups.items() for store, url in links)
+        drawer = f'\n            <div class="drawer" id="{box}" hidden><ul>{rows}</ul></div>'
+    text = f'\n              <p class="c-text">{e(x["s"])}</p>' if x.get("s") else ""
     return f'''
-          <article class="c-card{"" if img else " bare"}">{cover}
+          <article class="c-card">
+            <div class="c-main">{pic}
             <div class="c-body">
-              <p class="c-date"><time datetime="{date[:10]}">{day(date)}</time></p>
-              <h{level}><a href="{e(link)}" {OUT} {ev}>{e(title)}</a></h{level}>{body}
-              <a href="{e(link)}" {OUT} {ev} class="go">{"观看影片" if film else "查看原帖"}</a>{shops(products, item)}
-            </div>
+              {meta(x)}
+              <h{level}><a href="{e(link)}" {OUT} {ev}>{e(x["t"])}</a></h{level}>{text}
+            </div></div>
+            <div class="c-foot"><a href="{e(link)}" {OUT} {ev} aria-label="{word}：{e(x["t"])}">{word}{GO}</a>{more}</div>{drawer}
           </article>'''
 
 
@@ -379,9 +377,9 @@ def phone_page(p, related, small):
     facts = (f"还没核实到：{'、'.join(lost)}，所以写「暂无数据」，不代表没有这个功能。" if lost else "") + f"规格和价格核实日期：{day(max(p['price_checked'], p.get('specs_checked', '')))}。"
     more = ""
     if videos:
-        more += f'<h2>提到这款手机的影片</h2><div class="c-grid">{"".join(videos)}</div>'
+        more += f'<h2>提到这款手机的影片</h2><div class="c-grid">{"".join(map(news_card, videos))}</div>'
     if posts:
-        more += f'<h2>提到这款手机的贴文</h2><div class="c-grid">{"".join(posts)}</div>'
+        more += f'<h2>提到这款手机的贴文</h2><div class="c-grid">{"".join(map(news_card, posts))}</div>'
     body = f'''
     <article class="wrap page">
       <a href="/phones/" class="back" data-back-list>返回手机列表</a>
@@ -539,7 +537,7 @@ def search_page(cards, total, posts):
       <button type="button" class="btn line more" data-more hidden>再看更多</button>
       <noscript><p class="none">搜索需要打开浏览器的 JavaScript。你也可以到 <a href="https://www.facebook.com/Bojiochannel">杰哥的 Facebook</a> 看全部影片。</p></noscript>
     </section>'''
-    return shell("实测影片", f"搜索 BOJIO 杰哥的 {total:,} 个影片和 {posts} 篇贴文，找回看过的产品链接。", "/search/", body, now="/search/", crumbs=[("实测影片", "/search/")])
+    return shell("实测影片", f"搜索 BOJIO 杰哥的 {total:,} 个影片和 {posts} 篇贴文，找回看过的产品链接。", "/search/", body, now="/search/", look="mist", crumbs=[("实测影片", "/search/")])
 
 
 # ---------- 商务合作 ----------
@@ -615,40 +613,38 @@ def business_page(b, zh=True):
 
 # ---------- 首页 ----------
 
+def dated_price(title):
+    """标题里有促销价的，写明是发布当时的价钱。"""
+    return bool(re.search(r"券|跌到|早鸟|特价|优惠", title) and re.search(r"\d|千|百", title))
+
+
 def meta(x):
-    old = '<span>发布时价格</span>' if re.search(r"券|跌到|早鸟|特价|优惠", x["title"]) and re.search(r"\d|千|百", x["title"]) else ""
-    kind = "<span>Facebook 影片</span>" if x["film"] else "<span>贴文</span>"
-    return f'<p class="meta"><b>{"科技" if x["cat"] == "其他" else e(x["cat"])}</b>{kind}<time datetime="{x["date"][:10]}">{day(x["date"])}</time>{old}</p>'
+    old = "<span>发布时价格</span>" if dated_price(x["t"]) else ""
+    return (f'<p class="meta"><time datetime="{x["d"]}">{day(x["d"])}</time><b>{"科技" if x["a"] == "其他" else e(x["a"])}</b>'
+            f'{"<span>影片</span>" if x["k"] == "v" else ""}{old}</p>')
 
 
 def go_to(x):
-    return f'href="{e(x["link"])}" {OUT} data-ev="{"watch" if x["film"] else "post"}" data-id="{e(x["id"])}" data-to="Facebook"'
+    return f'href="https://www.facebook.com/{e(x["l"])}" {OUT} data-ev="{"watch" if x["k"] == "v" else "post"}" data-id="{e(x["i"])}" data-to="Facebook"'
 
 
 def home_lead(x):
     """首页左边的主打：图片和标题都打开原帖。"""
     intro = f'\n          <p class="intro">{e(x["lead"])}</p>' if x["lead"] else ""
-    play = '<span class="where">Facebook</span>' if x["film"] else ""
+    play = '<span class="where">Facebook</span>' if x["k"] == "v" else ""
     return f'''
         <article class="lead-box">
           <a {go_to(x)} class="lead-pic" tabindex="-1" aria-hidden="true"><img src="/{e(x["pic"])}" alt="" width="{x["size"][0]}" height="{x["size"][1]}" fetchpriority="high">{play}</a>
           {meta(x)}
-          <h2><a {go_to(x)}>{e(x["title"])}</a></h2>{intro}
+          <h2><a {go_to(x)}>{e(x["t"])}</a></h2>{intro}
         </article>'''
-
-
-def item(x, lazy=True):
-    tall, film = " tall" if "-v." in x["thumb"] else "", " film" if x["film"] else ""
-    wait = ' loading="lazy"' if lazy else ""
-    pic = f'<img src="/{e(x["thumb"])}" alt=""{wait} decoding="async">' if x["thumb"] else ""
-    return f'<li><article><a {go_to(x)} class="item"><div class="thumb{tall}{film}">{pic}</div><div><h3>{e(x["title"])}</h3>{meta(x)}</div></a></article></li>'
 
 
 def home_feed(items):
     return f'''
         <section id="news" aria-labelledby="news-title" class="feed">
-          <div class="row-top"><h2 id="news-title" class="h-row">最新快讯</h2><a href="/search/?type=news" class="link">看全部</a></div>
-          <ul>{"".join(item(x, lazy=n > 2) for n, x in enumerate(items))}</ul>
+          <div class="row-top"><h2 id="news-title" class="h-row">最近更新</h2><a href="/search/?type=news" class="link">看全部</a></div>
+          <div class="c-list">{"".join(news_card(x, lazy=n > 2) for n, x in enumerate(items))}</div>
         </section>'''
 
 
@@ -663,14 +659,14 @@ def home_budget():
         </section>'''
 
 
-def home_films(cards, shorts, total):
-    strip = "".join(f'<li><a {go_to(x)}><span class="thumb"><img src="/{e(x["thumb"])}" alt="" loading="lazy" decoding="async"><span class="where">Facebook</span></span><b>{e(x["title"])}</b></a></li>' for x in shorts)
+def home_films(items, shorts, total):
+    strip = "".join(f'<li><a {go_to(x)}><span class="thumb"><img src="/assets/small/{e(x["c"])}" alt="" loading="lazy" decoding="async"><span class="where">Facebook</span></span><b>{e(x["t"])}</b></a></li>' for x in shorts)
     short = f'<h3 class="sub-h">短片</h3><ul class="shorts">{strip}</ul>' if strip else ""
     return f'''
     <section id="films" aria-labelledby="films-title">
       <div class="wrap">
         <div class="row-top"><h2 id="films-title" class="h-row">最新实测</h2><a href="/search/" class="link">看全部影片（{total:,}）</a></div>
-        <div class="c-grid">{cards}</div>{short}
+        <div class="c-grid">{"".join(map(news_card, items))}</div>{short}
       </div>
     </section>'''
 
@@ -699,7 +695,7 @@ def home_more(items, total):
     <section id="posts" aria-labelledby="posts-title">
       <div class="wrap">
         <div class="row-top"><h2 id="posts-title" class="h-row">更多资讯</h2><a href="/search/?type=post" class="link">看全部贴文（{total}）</a></div>
-        <ul class="more-list">{"".join(map(item, items))}</ul>
+        <div class="c-grid">{"".join(map(news_card, items))}</div>
       </div>
     </section>'''
 

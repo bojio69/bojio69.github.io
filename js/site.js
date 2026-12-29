@@ -78,19 +78,23 @@
   document.addEventListener("error", (e) => { if (e.target.tagName === "IMG") fail(e.target); }, true);
   $$("img").forEach((i) => { if (i.complete && !i.naturalWidth && i.loading !== "lazy") fail(i); });
 
-  // 太长的介绍可以展开
-  const clamp = (root) => {
-    for (const box of $$(".c-text:not([data-ready])", root)) {
-      const p = $("p", box);
-      if (!p || !p.offsetParent) continue;
-      box.dataset.ready = "";
-      if (p.scrollHeight <= p.clientHeight + 2) continue;
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "link"; b.textContent = "展开全文"; b.setAttribute("aria-expanded", "false");
-      b.onclick = () => { const on = box.classList.toggle("open"); b.textContent = on ? "收起" : "展开全文"; b.setAttribute("aria-expanded", on); };
-      box.append(b);
-    }
-  };
+  // 相关产品：只开关按到的这张卡，不动别张、不滚动页面，焦点留在按钮上
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-drawer]");
+    if (!b) return;
+    const box = document.getElementById(b.getAttribute("aria-controls")), open = b.getAttribute("aria-expanded") !== "true";
+    const from = box.hidden ? 0 : box.getBoundingClientRect().height;
+    box.move?.cancel();
+    b.setAttribute("aria-expanded", open);
+    box.hidden = false;
+    box.inert = !open;
+    if (open) track("goods_open", { id: b.closest(".c-card").querySelector("[data-id]").dataset.id });
+    const end = () => { box.move = null; box.hidden = !open; };
+    if (still) return end();
+    const to = open ? box.scrollHeight : 0;
+    box.move = box.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 180, easing: "ease-out" });
+    box.move.onfinish = end;
+  });
 
   // ---------- 对比和收藏 ----------
   let bar;
@@ -428,23 +432,24 @@
       put(f.cat, ["手机", "平板", "电脑", "耳机与手表", "相机", "配件", "汽车", "其他"].filter((c) => cats[c]));
       put(f.year, [...new Set(raw.items.map((x) => x.d.slice(0, 4)))].sort().reverse(), " 年");
     };
-    const cover = (x) => {
-      const src = x.c.startsWith("assets/") ? "/" + x.c : "/assets/small/" + x.c, tall = x.c.includes("-v.");
-      return `<img src="${src}" alt="" loading="lazy" decoding="async" class="${tall ? "fit" : "fill"}">`;
-    };
     const date = (d) => { const [y, m, n] = d.split("-").map(Number); return `${y}年${m}月${n}日`; };
     const shop = (name, store, url, id) => `<a href="${esc(url)}" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="${id}" data-to="${esc(store)}" aria-label="${esc(name)}，去 ${esc(store)}">${esc(store)}</a>`;
+    // 要跟 pages.py 的 news_card 一样
     const card = (x) => {
-      const film = x.k === "v", url = "https://www.facebook.com/" + x.l, ev = `target="_blank" rel="noopener" data-ev="${film ? "watch" : "post"}" data-id="${x.i}" data-to="Facebook"`;
-      const by = new Map();
+      const film = x.k === "v", url = "https://www.facebook.com/" + x.l, word = film ? "观看影片" : "看完整贴文", go = '<span aria-hidden="true"> ↗</span>';
+      const ev = `href="${esc(url)}" target="_blank" rel="noopener" data-ev="${film ? "watch" : "post"}" data-id="${x.i}" data-to="Facebook"`;
       // 因为相关产品才搜到的，写明是哪一件，并把它排在最前面
       const w = words(s.q), about = (t) => w.some((g) => g.some((k) => plain(t).includes(k)));
       const via = w.length && !w.every((g) => g.some((k) => x.kt.includes(k))) ? x.g.find((g) => about(g[0])) : null;
-      for (const g of via ? [...x.g].sort((a, b) => about(b[0]) - about(a[0])) : x.g) by.set(g[0], [...(by.get(g[0]) ?? []), g]);
-      const rows = [...by].map(([n, l]) => `<li><span>${esc(n)}</span><span class="shop-to">${l.map((g) => shop(n, g[1], g[2], x.i)).join("")}</span></li>`);
-      return `<article class="c-card${x.c ? "" : " bare"}">${x.c ? `<a href="${esc(url)}" ${ev} class="c-pic${x.c.includes("-v.") ? " tall" : film ? "" : " square"}" tabindex="-1" aria-hidden="true">${cover(x)}${film ? '<span class="where">Facebook</span>' : ""}</a>` : ""}
-        <div class="c-body"><p class="c-date"><time datetime="${x.d}">${date(x.d)}</time></p><h2><a href="${esc(url)}" ${ev}>${esc(x.t)}</a></h2>${via ? `<p class="via">相关产品：${esc(via[0])}</p>` : ""}${x.s ? `<div class="c-text"><p>${esc(x.s)}</p></div>` : ""}
-        <a href="${esc(url)}" ${ev} class="go">${film ? "观看影片" : "查看原帖"}</a>${rows.length ? `<div class="c-shop"><h3>相关产品</h3><ul>${rows.slice(0, 2).join("")}</ul>${rows.length > 2 ? `<details><summary>另有 ${rows.length - 2} 件产品</summary><ul>${rows.slice(2).join("")}</ul></details>` : ""}</div>` : ""}</div></article>`;
+      const by = new Map();
+      for (const g of via ? [...x.g].sort((a, b) => about(b[0]) - about(a[0])) : x.g) if (g[2].startsWith("https://")) by.set(g[0], [...(by.get(g[0]) ?? []), g]);
+      const box = "goods-" + x.i.replace(/\W/g, "-"), old = /券|跌到|早鸟|特价|优惠/.test(x.t) && /\d|千|百/.test(x.t);
+      const rows = [...by.values()].flat().map(([name, store, link]) => `<li><a href="${esc(link)}" target="_blank" rel="noopener sponsored" data-ev="shop" data-id="${x.i}" data-to="${esc(store)}"><span><b>${esc(name)}</b><i>${esc(store)}${go}</i></span></a></li>`).join("");
+      return `<article class="c-card"><div class="c-main">${x.c ? `<a ${ev} class="c-pic${x.c.includes("-v.") ? " tall" : ""}${film ? " film" : ""}" tabindex="-1" aria-hidden="true"><img src="${x.c.startsWith("assets/") ? "/" + x.c : "/assets/small/" + x.c}" alt="" width="104" height="80" loading="lazy" decoding="async"></a>` : ""}
+        <div class="c-body"><p class="meta"><time datetime="${x.d}">${date(x.d)}</time><b>${x.a === "其他" ? "科技" : esc(x.a)}</b>${film ? "<span>影片</span>" : ""}${old ? "<span>发布时价格</span>" : ""}</p>
+        <h2><a ${ev}>${esc(x.t)}</a></h2>${x.s ? `<p class="c-text">${esc(x.s)}</p>` : ""}${via ? `<p class="via">相关产品：${esc(via[0])}</p>` : ""}</div></div>
+        <div class="c-foot"><a ${ev} aria-label="${word}：${esc(x.t)}">${word}${go}</a>${by.size ? `<button type="button" class="c-more" data-drawer aria-expanded="false" aria-controls="${box}"><span>相关产品（${by.size}）</span></button>` : ""}</div>
+        ${by.size ? `<div class="drawer" id="${box}" hidden><ul>${rows}</ul></div>` : ""}</article>`;
     };
     const phone = ([id, name, , ver, price, image]) => `<li><a href="/phones/${id}/"><img src="/assets/phones/${image}.webp" alt="" width="720" height="340" loading="lazy"><b>${esc(name)}</b><span>${ver}</span><span>${price === null ? "价格待更新" : "官方价 " + rm(price)}</span></a></li>`;
     const good = (g) => `<li><b>${esc(g.name)}</b><span class="shop-to">${[...g.links].map(([a, b]) => shop(g.name, a, b, g.from.i)).join("")}</span><small>链接来自 ${date(g.d)}的<a href="https://www.facebook.com/${esc(g.from.l)}" target="_blank" rel="noopener">${g.from.k === "v" ? "影片" : "贴文"}</a></small></li>`;
@@ -496,7 +501,6 @@
         const other = all ? [] : Object.keys(names).filter((t) => r[t].length);
         none.innerHTML = `<p>没有找到${tag ? esc(tag) + "的" : ""}${all ? "内容" : label[s.type]}。${other.length ? "其他类型有：" : "可以换个型号或品牌，或清空条件再试。"}</p><div class="chips">${other.map((t) => `<button type="button" class="btn line" data-tab="${t}">${names[t]}（${r[t].length}）</button>`).join("")}<button type="button" class="btn line" data-reset>清空条件</button></div>`;
       }
-      clamp(out);
       return mine;
     };
     const url = () => {
@@ -558,8 +562,7 @@
         const fresh = [...add.content.firstElementChild.children];
         box.append(...fresh);
         more.hidden = r.length <= s.n;
-        clamp(out);
-        if (!still) fresh.slice(0, 9).forEach((c, i) => c.animate([{ opacity: 0, translate: "0 1rem" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: i * 40, easing: "ease-out", fill: "backwards" }));
+          if (!still) fresh.slice(0, 9).forEach((c, i) => c.animate([{ opacity: 0, translate: "0 1rem" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: i * 40, easing: "ease-out", fill: "backwards" }));
         fresh[0]?.querySelector("a:not([tabindex])")?.focus({ preventScroll: true });
       }
     });
@@ -576,7 +579,6 @@
   };
   if ($("[data-deals]")) { expire(); setInterval(expire, 60000); }
 
-  clamp(document);
   marks();
   addEventListener("pageshow", (e) => { if (e.persisted) marks(); });
 
@@ -585,7 +587,7 @@
   const near = new IntersectionObserver((l) => {
     for (const x of l) if (x.isIntersecting) { near.unobserve(x.target); $$("img", x.target).forEach((i) => { i.loading = "eager"; }); }
   }, { rootMargin: "0px 0px 1400px" });
-  $$(".c-card, .p-card, .shorts, .more-list").forEach((x) => near.observe(x));
+  $$(".c-card, .p-card, .shorts").forEach((x) => near.observe(x));
   if (still) return;
   // 往下或往上滑进画面时浮出来
   const count = (el) => {
@@ -605,7 +607,7 @@
       } else if (box.height) { el.style.transitionDelay = ""; el.classList.toggle("above", box.top < 0); el.classList.add("pre"); }
     }
   }, { rootMargin: "0px 0px 4%" });
-  for (const [el, box] of $$("[data-list] .p-card, .home .c-card, [data-count], .topics li, .shorts li, .more-list li").map((el) => [el, el.getBoundingClientRect()])) {
+  for (const [el, box] of $$("[data-list] .p-card, .home .c-card, [data-count], .topics li, .shorts li").map((el) => [el, el.getBoundingClientRect()])) {
     if (box.top > innerHeight) el.classList.add("pre");
     rise.observe(el);
   }

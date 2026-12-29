@@ -1,21 +1,5 @@
 {
-  "_说明": "2022 年起马来西亚或中国有卖、杰哥还没拍过的主流手机。一款一行。added 是加进名单的日期，之后杰哥拍了影片会自动变成「杰哥拍过」。sold：my 马来西亚，cn 中国。price 是上市时最低价的整数，不确定就不写。",
+  "_说明": "2022 年起马来西亚正式有卖、杰哥还没拍过的主流手机，一款一行。added 是加进名单的日期，之后杰哥拍了影片会自动变成「杰哥拍过」。price 是马来西亚上市时最低价（RM，整数），不确定就不写。",
   "phones": [
-    {"id": "huawei-mate-90", "brand": "HUAWEI", "name": "HUAWEI Mate 90", "sold": ["cn"], "release": "2026-10", "price": {"cn": 5999}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "huawei-mate-90-pro", "brand": "HUAWEI", "name": "HUAWEI Mate 90 Pro", "sold": ["cn"], "release": "2026-10", "price": {"cn": 6999}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "huawei-mate-90-pro-max", "image": "new-huawei-mate-90-pro-max", "image_from": "https://consumer.huawei.com/cn/phones/mate90-pro-max/", "brand": "HUAWEI", "name": "HUAWEI Mate 90 Pro Max", "sold": ["cn"], "release": "2026-10", "price": {"cn": 9499}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "huawei-enjoy-100-pro-max", "brand": "HUAWEI", "name": "HUAWEI 畅享 100 Pro Max", "also": ["HUAWEI Enjoy 100 Pro Max"], "sold": ["cn"], "release": "2026-10", "price": {"cn": 1999}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "oneplus-16", "brand": "OnePlus", "name": "OnePlus 16", "also": ["一加 16"], "sold": ["cn"], "release": "2026-10", "price": {"cn": 5999}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "oneplus-ace-7", "brand": "OnePlus", "name": "OnePlus Ace 7", "also": ["一加 Ace 7"], "sold": ["cn"], "release": "2026-10", "price": {"cn": 4399}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "oneplus-ace-7-pro", "brand": "OnePlus", "name": "OnePlus Ace 7 Pro", "also": ["一加 Ace 7 Pro"], "sold": ["cn"], "release": "2026-10", "price": {"cn": 4799}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "honor-win2", "brand": "HONOR", "name": "HONOR WIN2", "sold": ["cn"], "release": "2026-10", "price": {"cn": 5499}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "honor-win-rt2", "brand": "HONOR", "name": "HONOR WIN RT2", "sold": ["cn"], "release": "2026-10", "price": {"cn": 4499}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "honor-win-turbo2", "brand": "HONOR", "name": "HONOR WIN Turbo2", "sold": ["cn"], "release": "2026-10", "price": {"cn": 3499}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "vivo-y600", "brand": "vivo", "name": "vivo Y600", "sold": ["cn"], "release": "2026-10", "price": {"cn": 1999}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "vivo-y600s-pro", "brand": "vivo", "name": "vivo Y600s Pro", "sold": ["cn"], "release": "2026-10", "price": {"cn": 2699}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "vivo-y600k-turbo", "brand": "vivo", "name": "vivo Y600k Turbo", "sold": ["cn"], "release": "2026-10", "price": {"cn": 2799}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "iqoo-neo12", "brand": "iQOO", "name": "iQOO Neo12", "sold": ["cn"], "release": "2026-10", "price": {"cn": 4399}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "redmi-k100", "brand": "Redmi", "name": "Redmi K100", "sold": ["cn"], "release": "2026-10", "price": {"cn": 3499}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"},
-    {"id": "redmagic-12-pro-plus", "brand": "REDMAGIC", "name": "REDMAGIC 12 Pro+", "sold": ["cn"], "release": "2026-10", "price": {"cn": 6999}, "source": "https://k-tai.watch.impress.co.jp/docs/column/china/2160079.html", "added": "2026-12-29"}
   ]
 }

@@ -709,14 +709,7 @@ def years(x):
     return a if a == b else f"{a}–{b}"
 
 
-SOLD = {"my": "马来西亚", "cn": "中国"}
-
-
-def sold(x):
-    return "、".join(SOLD[k] for k in ("my", "cn") if k in x.get("sold", []))
-
-
-AREA = {"my": "以上是马来西亚版的规格。", "global": "以上是国际版的规格，马来西亚版可能有少许不同。", "cn": "以上是中国版的规格，和马来西亚版可能不同。"}
+AREA = {"my": "以上是马来西亚版的规格。", "global": "以上是国际版的规格，马来西亚版可能有少许不同。"}
 
 
 def library_uses(p, sheet):
@@ -750,7 +743,7 @@ def library_row(x):
     elif not p:
         pic = (f'<img src="/assets/phones/{e(x["image"])}.webp" alt="" class="fit" width="104" height="80" loading="lazy" decoding="async">' if x.get("image")
                else f'<i class="blank" aria-hidden="true">{e(x["brand"])}</i>')
-        word, link = f"{x['release'][:4]} 年，{sold(x)}有卖", f"/library/{x['id']}/"
+        word, link = f"{x['release'][:4]} 年，马来西亚有卖", f"/library/{x['id']}/"
     else:
         pic = f'<img src="/assets/phones/{e(p["image"])}.webp" alt="" class="fit" width="104" height="80" loading="lazy" decoding="async">'
         word, link = "只有规格资料", f"/phones/{p['id']}/"
@@ -760,8 +753,6 @@ def library_row(x):
     if films:
         data += f' data-years="{" ".join(sorted({v["d"][:4] for v in films}))}"'
     data += f' data-film="{"yes" if films else "no"}"'
-    if x.get("sold"):
-        data += f' data-sold="{" ".join(x["sold"])}"'
     if x["uses"]:
         data += f' data-uses="{" ".join(USE_ID[u] for u in x["uses"])}"'
     if p:
@@ -780,10 +771,9 @@ def library_page(library, phones):
     owned = sum(bool(x["films"]) for x in library)
     market = len(library) - owned
     since = min((x["release"][:4] for x in library if not x["films"]), default="")
-    more = f"另外有 {market} 款是 {since} 年起马来西亚或中国有卖、杰哥还没拍过的手机，都有标明。" if market else ""
+    more = f"另外有 {market} 款是 {since} 年起马来西亚有卖、杰哥还没拍过的手机，都有标明。" if market else ""
     pick = '''
-          <select name="film" aria-label="杰哥拍过没有"><option value="">全部手机</option><option value="yes">杰哥拍过</option><option value="no">还没拍过</option></select>
-          <select name="sold" aria-label="新机在哪里有卖"><option value="">全部地区</option><option value="my">马来西亚有卖的新机</option><option value="cn">中国有卖的新机</option></select>''' if market else ""
+          <select name="film" aria-label="杰哥拍过没有"><option value="">全部手机</option><option value="yes">杰哥拍过</option><option value="no">还没拍过</option></select>''' if market else ""
     every = sorted({v["d"][:4] for x in library for v in x["films"]}, reverse=True)
     sorted_out = sum(bool(x["uses"]) for x in rows)
     uses = "".join(f'<label class="chip"><input type="checkbox" name="use" value="{USE_ID[u]}"><span>{u}</span></label>' for u in USE_ID if any(u in x["uses"] for x in rows))
@@ -824,12 +814,7 @@ def sheet_table(s):
     """核实过的规格表。没有核实的就不放。"""
     if not s:
         return ""
-    cn = s.get("cn")  # 同一个型号，中国版的规格另外写，不和马来西亚版混在一起
-    names = "、".join(dict.fromkeys(f'<a href="{e(a)}" {OUT}>{e(urllib.parse.urlparse(a).hostname.removeprefix("www."))}</a>' for a in [*s["sources"], *(cn["sources"] if cn else [])]))
-    if cn:
-        rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u)) or "没有资料"}</td><td>{e(spec(cn, k, u)) or "没有资料"}</td></tr>' for k, n, u in SPECS if spec(s, k, u) or spec(cn, k, u))
-        return (f'<h2 class="h-row">规格</h2><table class="specs two"><thead><tr><td></td><th scope="col">{"马来西亚版" if s["area"] == "my" else "国际版"}</th><th scope="col">中国版</th></tr></thead><tbody>{rows}</tbody></table>'
-                f'<p class="fine">两个版本的规格可能不同，买水货要看清楚是哪个版本。资料来自 {names}，{day(s["checked"])}查。购买前以商店页面为准。</p>')
+    names = "、".join(dict.fromkeys(f'<a href="{e(a)}" {OUT}>{e(urllib.parse.urlparse(a).hostname.removeprefix("www."))}</a>' for a in s["sources"]))
     rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u))}</td></tr>' for k, n, u in SPECS if spec(s, k, u))
     return (f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'
             f'<p class="fine">{AREA[s["area"]]}资料来自 {names}，{day(s["checked"])}查。购买前以商店页面为准。</p>')
@@ -843,20 +828,19 @@ def same_brand(x, same):
 def library_new(x, same):
     """market.json 里杰哥还没拍过的手机：只有规格资料，页面写明没拍过。"""
     year, month = x["release"].split("-")[:2]
-    price = x.get("price", {})
     photo = (f'<figure class="official"><img src="/assets/phones/{e(x["image"])}.webp" alt="{e(x["name"])}" width="720" height="340"><figcaption>图片：<a href="{e(x["image_from"])}" {OUT}>{e(x["brand"])} 官方</a></figcaption></figure>' if x.get("image") else "")
-    cost = "，".join(t for t in (f"马来西亚上市价 RM{price['my']:,} 起" if price.get("my") else "", f"中国上市价 {price['cn']:,} 元起" if price.get("cn") else "") if t)
+    cost = f"马来西亚上市价 RM{x['price']:,} 起，现在的价格可能不同。" if x.get("price") else ""
     body = f'''
     <article class="wrap page lib-page">
       <a href="/library/" class="back">返回手机库</a>
       <h1 class="h-section">{e(x["name"])}</h1>
       <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>
       {photo}
-      <p>{year} 年 {int(month)} 月推出，{sold(x)}有卖。{cost + "，现在的价格可能不同。" if cost else ""}</p>
+      <p>{year} 年 {int(month)} 月推出，马来西亚有卖。{cost}</p>
       {sheet_table(x["sheet"]) or '<p class="order">规格还在整理。</p>'}
       {same_brand(x, same)}
     </article>'''
-    return shell(f'{x["name"]} 规格', f'{x["name"]}：{year} 年 {int(month)} 月推出，{sold(x)}有卖。规格资料整理。', f"/library/{x['id']}/", body, look="mist",
+    return shell(f'{x["name"]} 规格', f'{x["name"]}：{year} 年 {int(month)} 月推出，马来西亚有卖。规格资料整理。', f"/library/{x['id']}/", body, look="mist",
                  crumbs=[("亲测手机库", "/library/"), (x["name"], f"/library/{x['id']}/")])
 
 

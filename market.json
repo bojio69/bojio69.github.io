@@ -298,6 +298,16 @@
     {"id": "samsung-galaxy-a17-4g", "brand": "Samsung", "name": "Samsung Galaxy A17 4G", "release": "2025-09", "source": "https://bm.technave.com/samsung-galaxy-a17-dan-a07-rasmi-di-malaysia-ciri-ai-premium-bermula-rm899-118082", "added": "2026-12-30"},
     {"id": "tecno-spark-30-5g", "brand": "TECNO", "name": "TECNO SPARK 30 5G", "release": "2024-11", "price": 549, "source": "https://www.lowyat.net/2024/338059/tecno-spark-go-1s-spark-30-5g/", "added": "2026-12-30"},
     {"id": "tecno-spark-go-1s", "brand": "TECNO", "name": "TECNO SPARK Go 1S", "release": "2024-11", "price": 299, "source": "https://www.lowyat.net/2024/338059/tecno-spark-go-1s-spark-30-5g/", "added": "2026-12-30"},
-    {"id": "nubia-v80-max", "brand": "nubia", "name": "nubia V80 Max", "release": "2026-01", "price": 499, "source": "https://www.lowyat.net/2026/378973/nubia-v80-max-now-available-in-malaysia/", "added": "2026-12-30"}
+    {"id": "nubia-v80-max", "brand": "nubia", "name": "nubia V80 Max", "release": "2026-01", "price": 499, "source": "https://www.lowyat.net/2026/378973/nubia-v80-max-now-available-in-malaysia/", "added": "2026-12-30"},
+    {"id": "xperia-10-viii", "brand": "Sony", "name": "Xperia 10 VIII", "release": "2026-11", "price": 2999, "source": "https://www.lowyat.net/2026/408934/sony-xperia-10-viii-malaysia/", "added": "2026-12-30"},
+    {"id": "oppo-a6t-5g", "brand": "OPPO", "name": "OPPO A6t 5G", "release": "2026-01", "source": "https://www.oppo.com/my/smartphones/series-a/a6t-5g/specs/", "added": "2026-12-30"},
+    {"id": "honor-play20-a", "brand": "HONOR", "name": "HONOR Play20A", "release": "2026-08", "source": "https://www.honor.com/my/phones/honor-play20-a/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-s23", "brand": "Samsung", "name": "Samsung Galaxy S23", "release": "2023-02", "price": 3899, "source": "https://www.lowyat.net/2023/293380/samsung-galaxy-s23plus-s23-malaysia-specs-price/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-s23-plus", "brand": "Samsung", "name": "Samsung Galaxy S23+", "release": "2023-02", "price": 4699, "source": "https://www.lowyat.net/2023/293380/samsung-galaxy-s23plus-s23-malaysia-specs-price/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-s23-fe", "brand": "Samsung", "name": "Samsung Galaxy S23 FE", "release": "2023-10", "price": 2999, "source": "https://www.lowyat.net/2023/308431/samsung-galaxy-s23-fe-finally-official/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-z-fold5", "brand": "Samsung", "name": "Samsung Galaxy Z Fold5", "release": "2023-08", "price": 6799, "source": "https://www.lowyat.net/2023/304186/samsung-galaxy-z-fold5-official/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-z-flip5", "brand": "Samsung", "name": "Samsung Galaxy Z Flip5", "release": "2023-08", "price": 4499, "source": "https://www.lowyat.net/2023/304262/samsung-galaxy-z-flip5-malaysia-rm4499/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-a54-5g", "brand": "Samsung", "name": "Samsung Galaxy A54 5G", "release": "2023-03", "price": 1899, "source": "https://soyacincau.com/2023/03/24/samsung-galaxy-a34-a54-5g-malaysia-launch-price-preorder/", "added": "2026-12-30"},
+    {"id": "samsung-galaxy-a34-5g", "brand": "Samsung", "name": "Samsung Galaxy A34 5G", "release": "2023-03", "price": 1599, "source": "https://soyacincau.com/2023/03/24/samsung-galaxy-a34-a54-5g-malaysia-launch-price-preorder/", "added": "2026-12-30"}
   ]
 }

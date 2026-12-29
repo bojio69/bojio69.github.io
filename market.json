@@ -106,6 +106,20 @@
     {"id": "oppo-reno16-f", "brand": "OPPO", "name": "OPPO Reno16 F", "also": ["oppo reno 16 f"], "release": "2026-07", "price": 1999, "source": "https://www.lowyat.net/2026/397819/oppo-reno16-series-official-launch/", "added": "2026-12-29"},
     {"id": "oppo-a6-pro", "brand": "OPPO", "name": "OPPO A6 Pro", "release": "2025-09", "price": 1199, "source": "https://www.lowyat.net/2025/367015/oppo-a6-pro-official-malaysia-rm1199/", "added": "2026-12-29"},
     {"id": "oppo-a3", "brand": "OPPO", "name": "OPPO A3", "release": "2024-09", "price": 699, "source": "https://www.lowyat.net/2024/332246/oppo-a3-malaysia-official/", "added": "2026-12-29"},
-    {"id": "oppo-a3x", "brand": "OPPO", "name": "OPPO A3x", "release": "2024-08", "price": 399, "source": "https://technave.com/gadget/OPPO-A3x-Malaysia-release-SD-6s-Gen-1-SoC-90Hz-LCD-45W-charging-from-RM399-39630.html", "added": "2026-12-29"}
+    {"id": "oppo-a3x", "brand": "OPPO", "name": "OPPO A3x", "release": "2024-08", "price": 399, "source": "https://technave.com/gadget/OPPO-A3x-Malaysia-release-SD-6s-Gen-1-SoC-90Hz-LCD-45W-charging-from-RM399-39630.html", "added": "2026-12-29"},
+    {"id": "oppo-find-x10-pro-max", "brand": "OPPO", "name": "OPPO Find X10 Pro Max", "release": "2026-10", "price": 6999, "source": "https://soyacincau.com/2026/10/22/oppo-find-x10-series-malaysia-launch-price-specs-preorder-promo/", "added": "2026-12-29"},
+    {"id": "oppo-a7-pro-5g", "brand": "OPPO", "name": "OPPO A7 Pro 5G", "release": "2026-09", "price": 1699, "source": "https://www.lowyat.net/2026/404699/oppo-a7-pro-series-launch-malaysia/", "added": "2026-12-29"},
+    {"id": "oppo-reno13", "brand": "OPPO", "name": "OPPO Reno13", "also": ["oppo reno 13"], "release": "2025-01", "price": 2299, "source": "https://soyacincau.com/2025/01/07/oppo-reno-13-series-malaysia-launch-price/", "added": "2026-12-29"},
+    {"id": "oppo-reno13-f", "brand": "OPPO", "name": "OPPO Reno13 F", "also": ["oppo reno 13 f"], "release": "2025-01", "price": 1399, "source": "https://soyacincau.com/2025/01/07/oppo-reno-13-series-malaysia-launch-price/", "added": "2026-12-29"},
+    {"id": "oppo-reno12", "brand": "OPPO", "name": "OPPO Reno12", "also": ["oppo reno 12"], "release": "2024-06", "price": 2199, "source": "https://soyacincau.com/2024/06/27/oppo-reno-12-reno-12-pro-malaysia-launch-price/", "added": "2026-12-29"},
+    {"id": "oppo-reno11-f", "brand": "OPPO", "name": "OPPO Reno11 F", "also": ["oppo reno 11 f"], "release": "2024-03", "price": 1399, "source": "https://www.lowyat.net/2024/318720/oppo-reno11-f-5g-malaysia/", "added": "2026-12-29"},
+    {"id": "oppo-a5i-pro", "brand": "OPPO", "name": "OPPO A5i Pro", "release": "2025-08", "price": 799, "source": "https://www.lowyat.net/2025/364161/oppo-a5i-pro-now-available-in-malaysia-for-rm799/", "added": "2026-12-29"},
+    {"id": "oppo-a5-5g", "brand": "OPPO", "name": "OPPO A5 5G", "release": "2025-05", "price": 1099, "source": "https://www.lowyat.net/2025/351933/oppo-a5-5g-price/", "added": "2026-12-29"},
+    {"id": "oppo-a5i", "brand": "OPPO", "name": "OPPO A5i", "release": "2025-06", "price": 399, "source": "https://www.lowyat.net/2025/356006/oppo-a5i-arrives-in-malaysia-priced-from-rm399/", "added": "2026-12-29"},
+    {"id": "oppo-find-x8", "brand": "OPPO", "name": "OPPO Find X8", "release": "2024-11", "price": 3699, "source": "https://soyacincau.com/2024/11/21/oppo-find-x8-series-malaysia-pre-order-price/", "added": "2026-12-29"},
+    {"id": "vivo-x300", "brand": "vivo", "name": "vivo X300", "release": "2025-11", "price": 3599, "source": "https://www.lowyat.net/2025/373210/vivo-x300-series-launches-in-malaysia/", "added": "2026-12-29"},
+    {"id": "vivo-x200", "brand": "vivo", "name": "vivo X200", "release": "2024-11", "price": 3599, "source": "https://www.lowyat.net/2024/337742/vivo-x200-series-official-in-malaysia/", "added": "2026-12-29"},
+    {"id": "vivo-v70", "brand": "vivo", "name": "vivo V70", "release": "2026-03", "price": 1999, "source": "https://www.lowyat.net/2026/385481/vivo-v70-official-malaysia-from-rm1999/", "added": "2026-12-29"},
+    {"id": "vivo-v50-lite", "brand": "vivo", "name": "vivo V50 Lite 5G", "release": "2025-04", "price": 1299, "source": "https://soyacincau.com/2025/04/29/vivo-v50-lite-malaysia-launch-price-specs-promo/", "added": "2026-12-29"}
   ]
 }

@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SITE = "https://bojio69.github.io"  # 换域名时只改这里，步骤看 维护说明.md
 NAME = "BOJIO 杰哥"
+CAPS = [1000, 1500, 2000]  # 首页预算条，都包含那个数字
 MYT = timezone(timedelta(hours=8))
 OUT = 'target="_blank" rel="noopener"'
 BUY = 'target="_blank" rel="noopener sponsored"'
@@ -19,8 +20,8 @@ TIERS = [("入门级", 0, 1000), ("中端", 1000, 2500), ("高端", 2500, 4000),
 USE_ID = {"摄影": "camera", "视频": "video", "游戏": "gaming", "续航": "battery", "均衡": "balanced",
           "小屏": "compact", "耐用": "durable", "长辈": "senior"}
 ORDER = "以下机型排名不分先后，按品牌及型号字母顺序展示，方便查找。"
-SPECS = [("chip", "处理器", ""), ("screen", "屏幕", ""), ("battery", "电池", "mAh"), ("charge", "快充", "W"),
-         ("camera", "镜头", ""), ("protect", "防护", ""), ("weight", "重量", "g"), ("net", "网络", "")]
+SPECS = [("net", "网络", ""), ("battery", "电池", "mAh"), ("charge", "快充", "W"), ("screen", "屏幕", ""),
+         ("chip", "处理器", ""), ("camera", "镜头", ""), ("protect", "防护", ""), ("weight", "重量", "g")]
 # 杰哥实测后填进 phones.json 的 tested，例如 {"fps": {"value": "59", "how": "某游戏，最高画质，30 分钟，室温 28 度"}}
 TESTS = [("heat", "30 分钟游戏温度"), ("fps", "平均 FPS"), ("fill", "0–100% 充电时间"), ("life", "真实续航"),
          ("night", "夜景样张"), ("steady", "防抖"), ("selfie", "自拍"), ("sun", "户外可读性")]
@@ -107,9 +108,9 @@ def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True,
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#131a32">{canon}{other}
+  <meta name="theme-color" content="#ffffff">{canon}{other}
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/mark.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{ver("css/style.css")}">
   <script src="{ver("js/site.js")}" defer></script>{data}
 </head>
@@ -122,8 +123,10 @@ def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True,
     <div class="wrap">
       <ul>
         <li><a href="/phones/">选手机</a></li>
-        <li><a href="/search/">影片与贴文</a></li>
-        <li><a href="/guides/">选购专题</a></li>
+        <li><a href="/compare/">手机对比</a></li>
+        <li><a href="/search/?type=news">科技快讯</a></li>
+        <li><a href="/search/">实测影片</a></li>
+        <li><a href="/guides/">选购指南</a></li>
         <li><a href="/business/">商务合作</a></li>
       </ul>
       <p>© 2026 {NAME}</p>
@@ -137,13 +140,12 @@ def shell(title, desc, path, body, share="assets/share.jpg", now="", index=True,
 # ---------- 影片和贴文 ----------
 
 def picture(pic, small, sizes="(width < 48rem) 8.5rem, 23rem", big=640, lazy=True):
-    """直式封面完整显示，两边用同一张图模糊后补满。"""
+    """直式封面完整显示，两边留浅灰。"""
     tall = pic.endswith("-v.jpg")
     a, b = small(pic, 420), "" if tall else small(pic, big)
     more = f' srcset="/{e(a)} 420w, /{e(b)} {big}w" sizes="{sizes}"' if b and b != a else ""
     wait = ' loading="lazy"' if lazy else ""
-    blur = f'<img src="/{e(a)}" alt=""{wait} decoding="async" class="blur">' if tall else ""
-    return f'{blur}<img src="/{e(a)}"{more} alt=""{wait} decoding="async" class="{"fit" if tall else "fill"}">'
+    return f'<img src="/{e(a)}"{more} alt=""{wait} decoding="async" class="{"fit" if tall else "fill"}">'
 
 
 def shops(products, item):
@@ -235,14 +237,13 @@ def phone_data(phones):
     return [{"id": p["id"], "name": p["name"], "brand": p["brand"], "price": p["price"], "ram": p["ram"], "storage": p["storage"],
              "uses": {USE_ID[u]: x for u, x in p["uses"].items()}, "film": p["film"], "buy": p["buy"], "note": p["note"],
              "pitch": p["pitch"], "image": f"/assets/phones/{p['image']}.webp",
-             "gaps": [n for k, n, _ in SPECS if k in ("chip", "screen", "battery", "camera", "weight") and k not in p["specs"]],
              "rows": [spec(p, k, unit) for k, _, unit in SPECS],
              "tests": [test(p, k) for k, _ in TESTS]} for p in phones]
 
 
 def spec(p, key, unit):
     v = p["specs"].get(key)
-    return "" if v is None else f"{v:,}{unit}" if isinstance(v, int) else v + unit
+    return "" if v is None else f"{v:,}{unit}" if isinstance(v, (int, float)) else v + unit
 
 
 def test(p, key):
@@ -318,7 +319,7 @@ def phones_page(phones):
         </div>
       </div>{island(phones)}
     </section>'''
-    return shell("选手机：按预算和用途找", "按预算、用途和品牌筛选大马买得到的手机，机型排名不分先后。", "/phones/", body, now="/phones/", crumbs=[("选手机", "/phones/")])
+    return shell("选手机：按预算和用途找", "按预算、用途和品牌筛选大马买得到的手机，机型排名不分先后。", "/phones/", body, crumbs=[("选手机", "/phones/")])
 
 
 def pick_page(phones):
@@ -338,11 +339,12 @@ def pick_page(phones):
           <div class="chips">{use_boxes(phones)}</div>
           {MODE}
           <p class="count" data-live role="status"></p>
-          <div class="p-links"><button type="submit" class="btn main" data-ev="pick">看符合的机型</button><button type="button" class="btn line" data-back>改预算</button></div>
+          <div class="p-links"><button type="submit" class="btn main" data-go>看符合的机型</button><button type="button" class="btn line" data-back>改预算</button></div>
+          <div data-ways hidden><p class="hint">也可以：</p><div class="chips"></div></div>
         </fieldset>
       </form>{island(phones)}
     </section>'''
-    return shell("帮我选手机", "选预算和用途，把符合条件的机型全部并列给你看，排名不分先后。", "/pick/", body, now="/phones/", crumbs=[("选手机", "/phones/"), ("帮我选手机", "/pick/")])
+    return shell("帮我选手机", "选预算和用途，把符合条件的机型全部并列给你看，排名不分先后。", "/pick/", body, crumbs=[("选手机", "/phones/"), ("帮我选手机", "/pick/")])
 
 
 def compare_page(phones):
@@ -354,12 +356,13 @@ def compare_page(phones):
       <div class="bar"><label class="sort">加入机型 <select data-add><option value="">请选择</option>{"".join(f'<option value="{p["id"]}">{e(p["name"])}</option>' for p in phones)}</select></label>
         <span class="count" role="status" data-chosen></span>
         <label class="only"><input type="checkbox" data-only> 只看差异</label>
-        <button type="button" class="link" data-copy-page>复制对比链接</button><button type="button" class="link" data-empty>清空</button></div>
+        <button type="button" class="link" data-copy-page>复制链接</button><button type="button" class="link" data-empty>清空</button></div>
       <div class="none" data-none><p>还没有选机型。从上面的选单加入，或到<a href="/phones/">选手机</a>按「加入对比」。</p></div>
       <div class="scroll" tabindex="0" role="region" aria-label="对比表，可以左右滑动" hidden data-table></div>
-      <p class="fine">没有的资料写「暂无数据」，不代表这台手机没有这个功能。实测条件不同的数字不能直接比较。</p>{island(phones)}
+      <button type="button" class="link" data-blank aria-expanded="false" hidden></button>
+      <p class="fine">「暂无数据」是还没核实，不代表这台手机没有这个功能。实测条件不同的数字不能直接比较。</p>{island(phones)}
     </section>'''
-    return shell("手机对比", "自选 2 到 4 款手机，并列看价格、容量、屏幕、电池和镜头。", "/compare/", body, now="/phones/", crumbs=[("选手机", "/phones/"), ("手机对比", "/compare/")])
+    return shell("手机对比", "自选 2 到 4 款手机，并列看价格、容量、屏幕、电池和镜头。", "/compare/", body, crumbs=[("选手机", "/phones/"), ("手机对比", "/compare/")])
 
 
 def phone_page(p, related, small):
@@ -372,6 +375,8 @@ def phone_page(p, related, small):
     buy = f'<a href="{e(p["buy"])}" {BUY} data-ev="shop" data-id="{p["id"]}" data-to="Shopee" class="btn main">去 Shopee 查价</a>' if p["buy"] else ""
     film = f'<a href="{e(p["film"])}" {OUT} data-ev="watch" data-id="{p["id"]}" data-to="Facebook" class="btn line">看杰哥的影片</a>' if p["film"] else ""
     note = f'<h2>选购注意</h2><p>{e(p["note"])}</p>' if p["note"] else ""
+    lost = [n for k, n, _ in SPECS if k not in p["specs"]]
+    facts = (f"还没核实到：{'、'.join(lost)}，所以写「暂无数据」，不代表没有这个功能。" if lost else "") + f"规格和价格核实日期：{day(max(p['price_checked'], p.get('specs_checked', '')))}。"
     more = ""
     if videos:
         more += f'<h2>提到这款手机的影片</h2><div class="c-grid">{"".join(videos)}</div>'
@@ -395,13 +400,13 @@ def phone_page(p, related, small):
       </div>
       <div class="two even">
         <div><h2>适合谁</h2><ul class="why">{uses}</ul>{note}</div>
-        <div><h2>规格</h2><table class="specs"><tbody>{table}</tbody></table><p class="fine">资料更新：{day(p["price_checked"])}</p></div>
+        <div><h2>规格</h2><table class="specs"><tbody>{table}</tbody></table><h3 class="sub-h">资料说明</h3><p class="fine">{facts}同一型号在不同地区的规格可能不同，购买前以商店页面为准。</p></div>
       </div>
       {more}
     </article>'''
     price = f"官方价 {money(p['price'])}，" if p["price"] is not None else ""
     return shell(f'{p["name"]} 价格、规格和影片', f'{p["name"]}（{p["ram"]}GB + {p["storage"]}GB）{price}{p["pitch"]}。', f"/phones/{p['id']}/", body,
-                 share=share_image(p), now="/phones/", crumbs=[("选手机", "/phones/"), (p["name"], f"/phones/{p['id']}/")])
+                 share=share_image(p), crumbs=[("选手机", "/phones/"), (p["name"], f"/phones/{p['id']}/")])
 
 
 def share_image(p):
@@ -410,15 +415,16 @@ def share_image(p):
     if not out.exists():
         try:
             from PIL import Image, ImageDraw, ImageFont
-            font = str(ROOT / "src" / "fonts" / "SmileySans-Oblique.woff2")
-            card = Image.new("RGB", (1200, 630), "#1f2950")
+            font = str(ROOT / "src" / "fonts" / "Barlow-ExtraBold.woff2")
+            card = Image.new("RGB", (1200, 630), "#eef2f9")
             pic = Image.open(ROOT / "assets" / "phones" / f"{p['image']}.webp").convert("RGBA")
             pic = pic.resize((900, round(900 * pic.height / pic.width)), Image.LANCZOS)
             card.paste(pic, (150, 50), pic)
             draw = ImageDraw.Draw(card)
-            draw.rectangle((0, 50 + pic.height, 1200, 630), fill="#131a32")
-            draw.text((60, 495), p["name"], font=ImageFont.truetype(font, 68), fill="#f8faff")
-            draw.text((60, 575), NAME, font=ImageFont.truetype(font, 32), fill="#d4ff43")
+            draw.rectangle((0, 50 + pic.height, 1200, 630), fill="#ffffff")
+            draw.text((60, 500), p["name"], font=ImageFont.truetype(font, 64), fill="#101828")
+            mark = Image.open(ROOT / "src" / "mark.png").convert("RGBA")
+            card.paste(mark, (1140 - mark.width, 590 - mark.height), mark)
             out.parent.mkdir(parents=True, exist_ok=True)
             card.save(out, "JPEG", quality=84)
         except (ImportError, OSError):
@@ -451,13 +457,13 @@ def guide_page(g, phones):
       <p class="fine">收录范围：本站整理的 {len(phones)} 款手机。筛选依据：{e(rule)}。资料更新：{day(checked)}。</p>'''
     body = f'''
     <article class="wrap page">
-      <a href="/guides/" class="back">返回选购专题</a>
+      <a href="/guides/" class="back">返回选购指南</a>
       <h1 class="h-section">{e(g["title"])}</h1>
       <p class="lead">{e(g["intro"])}</p>
       <h2>{"逐项检查" if g.get("checklist") else "买之前先看"}</h2>
       <ul class="tips">{tips}</ul>{lists}
     </article>'''
-    return shell(g["title"], g["intro"], f"/guides/{g['id']}/", body, crumbs=[("选购专题", "/guides/"), (g["title"], f"/guides/{g['id']}/")])
+    return shell(g["title"], g["intro"], f"/guides/{g['id']}/", body, now="/guides/", crumbs=[("选购指南", "/guides/"), (g["title"], f"/guides/{g['id']}/")])
 
 
 def guide_links(guides, phones):
@@ -467,11 +473,11 @@ def guide_links(guides, phones):
 def guides_page(guides, phones):
     body = f'''
     <section class="wrap page narrow">
-      <h1 class="h-section">选购专题</h1>
+      <h1 class="h-section">选购指南</h1>
       <p class="lead">按使用场景看机型，也说明买之前要留意什么。</p>
       <ul class="topics">{guide_links(guides, phones)}</ul>
     </section>'''
-    return shell("选购专题", "按预算、拍照、打机、续航和 Vlog 等场景整理的手机选购资料。", "/guides/", body, crumbs=[("选购专题", "/guides/")])
+    return shell("选购指南", "按预算、拍照、打机、续航和 Vlog 等场景整理的手机选购资料。", "/guides/", body, now="/guides/", crumbs=[("选购指南", "/guides/")])
 
 
 # ---------- 优惠 ----------
@@ -511,21 +517,21 @@ def deals_page(deals):
 
 def search_page(cards, total, posts):
     tabs = "".join(f'<label><input type="radio" name="type" value="{v}"{" checked" if v == "video" else ""}><span>{n}</span></label>'
-                   for v, n in [("all", "全部"), ("video", "影片"), ("post", "贴文"), ("phone", "手机"), ("product", "产品")])
+                   for v, n in [("all", "全部"), ("news", "快讯"), ("video", "影片"), ("post", "贴文"), ("phone", "手机"), ("product", "产品")])
     body = f'''
     <section class="wrap page" data-search>
-      <h1 class="h-section">影片与贴文</h1>
       <form role="search" action="/search/" method="get" data-search-form>
-        <div class="find"><label class="sr" for="q">搜索</label>
-          <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜手机型号、影片或产品，例如 HONOR、UGREEN"><button type="submit" class="btn main">搜索</button></div>
-        <div class="tabs" role="group" aria-label="内容类型">{tabs}</div>
-        <div class="bar picks"><label class="sort">品牌 <select name="brand"><option value="">全部</option></select></label>
-          <label class="sort">分类 <select name="cat"><option value="">全部</option></select></label>
-          <label class="sort">年份 <select name="year"><option value="">全部</option></select></label>
-          <label class="sort" data-by>排列 <select name="sort"><option value="">最新优先</option><option value="rel">关键词相关度</option></select></label>
-          <button type="button" class="link" data-reset hidden>清空条件</button></div>
+        <div class="s-top"><h1 class="h-section" data-title>实测影片</h1>
+          <div class="find"><label class="sr" for="q">搜索</label>
+          <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜手机型号、影片或产品，例如 HONOR、UGREEN"><button type="submit" class="btn main">搜索</button></div></div>
+        <div class="s-bar"><div class="tabs" role="group" aria-label="内容类型">{tabs}</div>
+          <button type="button" class="btn line s-open" aria-expanded="false" aria-controls="picks" data-picks>筛选<span data-active></span></button>
+          <div class="picks" id="picks"><select name="brand" aria-label="品牌"><option value="">全部品牌</option></select>
+            <select name="cat" aria-label="分类"><option value="">全部分类</option></select>
+            <select name="year" aria-label="年份"><option value="">全部年份</option></select>
+            <select name="sort" aria-label="排列"><option value="">最新优先</option><option value="rel">相关度</option></select></div></div>
       </form>
-      <p class="count" role="status" data-count-text>共 {total:,} 个影片</p>
+      <div class="bar"><p class="count" role="status" data-count-text>共 {total:,} 个影片</p><button type="button" class="link" data-reset hidden>清空条件</button></div>
       <p class="order" data-order hidden>{ORDER}</p>
       <div class="none" data-none hidden></div>
       <div data-results><div class="c-grid">{cards}
@@ -533,7 +539,7 @@ def search_page(cards, total, posts):
       <button type="button" class="btn line more" data-more hidden>再看更多</button>
       <noscript><p class="none">搜索需要打开浏览器的 JavaScript。你也可以到 <a href="https://www.facebook.com/Bojiochannel">杰哥的 Facebook</a> 看全部影片。</p></noscript>
     </section>'''
-    return shell("影片与贴文", f"搜索 BOJIO 杰哥的 {total:,} 个影片和 {posts} 篇贴文，找回看过的产品链接。", "/search/", body, now="/search/", crumbs=[("影片与贴文", "/search/")])
+    return shell("实测影片", f"搜索 BOJIO 杰哥的 {total:,} 个影片和 {posts} 篇贴文，找回看过的产品链接。", "/search/", body, now="/search/", crumbs=[("实测影片", "/search/")])
 
 
 # ---------- 商务合作 ----------
@@ -604,56 +610,98 @@ def business_page(b, zh=True):
         <div>{audience(b, zh)}</div>
       </div>{case}
     </section>'''
-    return shell(title, lead, path, body, now="/#contact", crumbs=[(title, path)], lang="zh-Hans" if zh else "en", other=alt)
+    return shell(title, lead, path, body, now="/business/", crumbs=[(title, path)], lang="zh-Hans" if zh else "en", other=alt)
 
 
 # ---------- 首页 ----------
 
-def home_gear(phones):
-    chips = "".join(f'<li><a href="/phones/?budget={a}-{b or ""}"><b>{budget_name(a, b)}</b><span>{sum(in_budget(p, a, b) for p in phones) or "暂无"}{" 款" if any(in_budget(p, a, b) for p in phones) else ""}</span></a></li>' for a, b in BUDGETS)
-    uses = "".join(f'<li><a href="/phones/?use={USE_ID[u]}">{u}</a></li>' for u in USE_ID if any(u in p["uses"] for p in phones))
-    strip = "".join(f'''<li><a href="/phones/{p["id"]}/">{phone_picture(p)}<b>{e(p["name"])}</b><span>{money(p["price"]) if p["price"] is not None else "价格待更新"}</span></a></li>''' for p in phones)
-    return f'''
-    <section id="gear" aria-labelledby="gear-title">
-      <div class="wrap">
-        <h2 id="gear-title" class="h-section">按预算选手机</h2>
-        <ul class="budgets">{chips}</ul>
-        <div class="use-row"><h3>或者看用途</h3><ul>{uses}</ul></div>
-        <p class="order">{ORDER}</p>
-        <ul class="strip" tabindex="0" aria-label="全部机型，可以左右滑动">{strip}</ul>
-        <div class="p-links home"><a href="/phones/" class="btn line">看全部 {len(phones)} 款</a><a href="/compare/" class="btn line">手机对比</a></div>
-      </div>
-    </section>'''
+def meta(x):
+    old = '<span>发布时价格</span>' if re.search(r"券|跌到|早鸟|特价|优惠", x["title"]) and re.search(r"\d|千|百", x["title"]) else ""
+    kind = "<span>Facebook 影片</span>" if x["film"] else "<span>贴文</span>"
+    return f'<p class="meta"><b>{"科技" if x["cat"] == "其他" else e(x["cat"])}</b>{kind}<time datetime="{x["date"][:10]}">{day(x["date"])}</time>{old}</p>'
 
 
-def home_posts(cards, total):
-    if not cards:
-        return ""
+def go_to(x):
+    return f'href="{e(x["link"])}" {OUT} data-ev="{"watch" if x["film"] else "post"}" data-id="{e(x["id"])}" data-to="Facebook"'
+
+
+def home_lead(x):
+    """首页左边的主打：图片和标题都打开原帖。"""
+    intro = f'\n          <p class="intro">{e(x["lead"])}</p>' if x["lead"] else ""
+    play = '<span class="where">Facebook</span>' if x["film"] else ""
     return f'''
-    <section id="posts" aria-labelledby="posts-title" class="alt">
+        <article class="lead-box">
+          <a {go_to(x)} class="lead-pic" tabindex="-1" aria-hidden="true"><img src="/{e(x["pic"])}" alt="" width="{x["size"][0]}" height="{x["size"][1]}" fetchpriority="high">{play}</a>
+          {meta(x)}
+          <h2><a {go_to(x)}>{e(x["title"])}</a></h2>{intro}
+        </article>'''
+
+
+def item(x, lazy=True):
+    tall, film = " tall" if "-v." in x["thumb"] else "", " film" if x["film"] else ""
+    wait = ' loading="lazy"' if lazy else ""
+    pic = f'<img src="/{e(x["thumb"])}" alt=""{wait} decoding="async">' if x["thumb"] else ""
+    return f'<li><article><a {go_to(x)} class="item"><div class="thumb{tall}{film}">{pic}</div><div><h3>{e(x["title"])}</h3>{meta(x)}</div></a></article></li>'
+
+
+def home_feed(items):
+    return f'''
+        <section id="news" aria-labelledby="news-title" class="feed">
+          <div class="row-top"><h2 id="news-title" class="h-row">最新快讯</h2><a href="/search/?type=news" class="link">看全部</a></div>
+          <ul>{"".join(item(x, lazy=n > 2) for n, x in enumerate(items))}</ul>
+        </section>'''
+
+
+def home_budget():
+    caps = "".join(f'<a href="/phones/?max={n}">RM{n:,} 以内</a>' for n in CAPS)
+    return f'''
+        <section id="gear" aria-labelledby="gear-title" class="budget">
+          <h2 id="gear-title">按预算选手机</h2>
+          {caps}
+          <form action="/phones/" method="get"><label for="own">自定<span> RM</span></label><input id="own" name="max" type="number" min="1" step="1" inputmode="numeric" required placeholder="RM"><button type="submit" aria-label="按自定预算找手机">找</button></form>
+          <a href="/pick/" class="btn main">帮我选手机</a>
+        </section>'''
+
+
+def home_films(cards, shorts, total):
+    strip = "".join(f'<li><a {go_to(x)}><span class="thumb"><img src="/{e(x["thumb"])}" alt="" loading="lazy" decoding="async"><span class="where">Facebook</span></span><b>{e(x["title"])}</b></a></li>' for x in shorts)
+    short = f'<h3 class="sub-h">短片</h3><ul class="shorts">{strip}</ul>' if strip else ""
+    return f'''
+    <section id="films" aria-labelledby="films-title">
       <div class="wrap">
-        <h2 id="posts-title" class="h-section">最新贴文</h2>
-        <p class="lead">杰哥在 Facebook 分享的消息。</p>
-        <div class="c-grid">{cards}
-        </div>
-        <a href="/search/?type=post" class="btn line more">看全部贴文（{total}）</a>
+        <div class="row-top"><h2 id="films-title" class="h-row">最新实测</h2><a href="/search/" class="link">看全部影片（{total:,}）</a></div>
+        <div class="c-grid">{cards}</div>{short}
       </div>
     </section>'''
 
 
 def home_guides(guides, phones, deals):
+    uses = "".join(f'<li><a href="/phones/?use={USE_ID[u]}">{u}</a></li>' for u in USE_ID if any(u in p["uses"] for p in phones))
     offer = f'''
-    <section id="deals" aria-labelledby="deals-title" class="alt">
-      <div class="wrap"><h2 id="deals-title" class="h-section">优惠</h2>
-        <div class="p-grid" data-deals>{"".join(map(deal_card, deals[:3]))}</div><a href="/deals/" class="btn line more">看全部优惠</a></div>
+    <section id="deals" aria-labelledby="deals-title">
+      <div class="wrap"><div class="row-top"><h2 id="deals-title" class="h-row">优惠</h2><a href="/deals/" class="link">看全部优惠</a></div>
+        <div class="p-grid" data-deals>{"".join(map(deal_card, deals[:3]))}</div></div>
     </section>''' if deals else ""
     return f'''
-    <section id="guides" aria-labelledby="guides-title">
+    <section id="guides" aria-labelledby="guides-title" class="alt">
       <div class="wrap">
-        <h2 id="guides-title" class="h-section">按用途选机</h2>
+        <div class="row-top"><h2 id="guides-title" class="h-row">按用途选购</h2><a href="/phones/" class="link">看全部 {len(phones)} 款手机</a></div>
         <ul class="topics">{guide_links(guides, phones)}</ul>
+        <div class="use-row"><h3>直接筛选</h3><ul>{uses}</ul></div>
       </div>
     </section>{offer}'''
+
+
+def home_more(items, total):
+    if not items:
+        return ""
+    return f'''
+    <section id="posts" aria-labelledby="posts-title">
+      <div class="wrap">
+        <div class="row-top"><h2 id="posts-title" class="h-row">更多资讯</h2><a href="/search/?type=post" class="link">看全部贴文（{total}）</a></div>
+        <ul class="more-list">{"".join(map(item, items))}</ul>
+      </div>
+    </section>'''
 
 
 # ---------- 全部写出来 ----------

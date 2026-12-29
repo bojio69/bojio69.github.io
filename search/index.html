@@ -3,55 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>影片与贴文｜BOJIO 杰哥</title>
+  <title>实测影片｜BOJIO 杰哥</title>
   <meta name="description" content="搜索 BOJIO 杰哥的 1,284 个影片和 31 篇贴文，找回看过的产品链接。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://bojio69.github.io/search/">
   <meta property="og:site_name" content="BOJIO 杰哥">
-  <meta property="og:title" content="影片与贴文">
+  <meta property="og:title" content="实测影片">
   <meta property="og:description" content="搜索 BOJIO 杰哥的 1,284 个影片和 31 篇贴文，找回看过的产品链接。">
   <meta property="og:image" content="https://bojio69.github.io/assets/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#131a32">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://bojio69.github.io/search/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/title.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=d5969c22">
-  <script src="/js/site.js?v=c4e24492" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://bojio69.github.io/"},{"@type":"ListItem","position":2,"name":"影片与贴文","item":"https://bojio69.github.io/search/"}]}</script>
+  <link rel="preload" href="/fonts/mark.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css?v=be73833b">
+  <script src="/js/site.js?v=c3b00406" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://bojio69.github.io/"},{"@type":"ListItem","position":2,"name":"实测影片","item":"https://bojio69.github.io/search/"}]}</script>
 </head>
 <body id="top">
   <a href="#main" class="skip">跳到主要内容</a>
   <header class="top">
     <nav aria-label="主导航" class="wrap">
-      <a href="/#top" class="logo">BOJIO 杰哥</a>
-      <a href="/pick/" class="quick">帮我选</a>
+      <a href="/" class="logo" aria-label="BOJIO 科技 · 杰哥，返回首页"><img src="/assets/avatar.webp" alt="" width="40" height="40"><span class="mark"><i>BOJIO</i>科技</span></a>
+      <a href="/phones/" class="btn main">选手机</a>
       <a href="/search/?type=all" class="icon" aria-label="搜索" data-search-link><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
+      <a href="/phones/?fav=1" class="icon fav" aria-label="我的收藏"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg></a>
       <button type="button" class="icon burger" aria-label="菜单" popovertarget="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
       <ul id="menu" popover>
-        <li><a href="/phones/">选手机</a></li>
-        <li><a href="/search/" aria-current="page">影片与贴文</a></li>
+        <li><a href="/search/?type=news">科技快讯</a></li>
+        <li><a href="/search/" aria-current="page">实测影片</a></li>
+        <li><a href="/guides/">选购指南</a></li>
         <!-- deals-nav:start --><!-- deals-nav:end -->
-        <li><a href="/#contact">商务合作</a></li>
+        <li><a href="/business/">商务合作</a></li>
+        <li class="small"><a href="/phones/?fav=1">我的收藏</a></li>
+        <li class="small"><a href="/compare/">手机对比</a></li>
       </ul>
     </nav>
   </header>
   <main id="main">
     <section class="wrap page" data-search>
-      <h1 class="h-section">影片与贴文</h1>
       <form role="search" action="/search/" method="get" data-search-form>
-        <div class="find"><label class="sr" for="q">搜索</label>
-          <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜手机型号、影片或产品，例如 HONOR、UGREEN"><button type="submit" class="btn main">搜索</button></div>
-        <div class="tabs" role="group" aria-label="内容类型"><label><input type="radio" name="type" value="all"><span>全部</span></label><label><input type="radio" name="type" value="video" checked><span>影片</span></label><label><input type="radio" name="type" value="post"><span>贴文</span></label><label><input type="radio" name="type" value="phone"><span>手机</span></label><label><input type="radio" name="type" value="product"><span>产品</span></label></div>
-        <div class="bar picks"><label class="sort">品牌 <select name="brand"><option value="">全部</option></select></label>
-          <label class="sort">分类 <select name="cat"><option value="">全部</option></select></label>
-          <label class="sort">年份 <select name="year"><option value="">全部</option></select></label>
-          <label class="sort" data-by>排列 <select name="sort"><option value="">最新优先</option><option value="rel">关键词相关度</option></select></label>
-          <button type="button" class="link" data-reset hidden>清空条件</button></div>
+        <div class="s-top"><h1 class="h-section" data-title>实测影片</h1>
+          <div class="find"><label class="sr" for="q">搜索</label>
+          <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜手机型号、影片或产品，例如 HONOR、UGREEN"><button type="submit" class="btn main">搜索</button></div></div>
+        <div class="s-bar"><div class="tabs" role="group" aria-label="内容类型"><label><input type="radio" name="type" value="all"><span>全部</span></label><label><input type="radio" name="type" value="news"><span>快讯</span></label><label><input type="radio" name="type" value="video" checked><span>影片</span></label><label><input type="radio" name="type" value="post"><span>贴文</span></label><label><input type="radio" name="type" value="phone"><span>手机</span></label><label><input type="radio" name="type" value="product"><span>产品</span></label></div>
+          <button type="button" class="btn line s-open" aria-expanded="false" aria-controls="picks" data-picks>筛选<span data-active></span></button>
+          <div class="picks" id="picks"><select name="brand" aria-label="品牌"><option value="">全部品牌</option></select>
+            <select name="cat" aria-label="分类"><option value="">全部分类</option></select>
+            <select name="year" aria-label="年份"><option value="">全部年份</option></select>
+            <select name="sort" aria-label="排列"><option value="">最新优先</option><option value="rel">相关度</option></select></div></div>
       </form>
-      <p class="count" role="status" data-count-text>共 1,284 个影片</p>
+      <div class="bar"><p class="count" role="status" data-count-text>共 1,284 个影片</p><button type="button" class="link" data-reset hidden>清空条件</button></div>
       <p class="order" data-order hidden>以下机型排名不分先后，按品牌及型号字母顺序展示，方便查找。</p>
       <div class="none" data-none hidden></div>
       <div data-results><div class="c-grid">
@@ -213,7 +217,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/1140649792096857/" target="_blank" rel="noopener" data-ev="watch" data-id="1140649792096857" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1140649792096857-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/1140649792096857-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/1140649792096857/" target="_blank" rel="noopener" data-ev="watch" data-id="1140649792096857" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1140649792096857-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-12-06">2026年12月6日</time></p>
               <h2><a href="https://www.facebook.com/reel/1140649792096857/" target="_blank" rel="noopener" data-ev="watch" data-id="1140649792096857" data-to="Facebook">如果不能接受这5点就别买中国版！</a></h2>
@@ -223,7 +227,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/2403800600432826/" target="_blank" rel="noopener" data-ev="watch" data-id="2403800600432826" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/2403800600432826-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/2403800600432826-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/2403800600432826/" target="_blank" rel="noopener" data-ev="watch" data-id="2403800600432826" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/2403800600432826-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-12-05">2026年12月5日</time></p>
               <h2><a href="https://www.facebook.com/reel/2403800600432826/" target="_blank" rel="noopener" data-ev="watch" data-id="2403800600432826" data-to="Facebook">REDMAGIC 12 Pro终于进1TB啦！真的好炫啊！</a></h2>
@@ -233,7 +237,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/1121581287351791/" target="_blank" rel="noopener" data-ev="watch" data-id="1121581287351791" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1121581287351791-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/1121581287351791-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/1121581287351791/" target="_blank" rel="noopener" data-ev="watch" data-id="1121581287351791" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1121581287351791-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-12-05">2026年12月5日</time></p>
               <h2><a href="https://www.facebook.com/reel/1121581287351791/" target="_blank" rel="noopener" data-ev="watch" data-id="1121581287351791" data-to="Facebook">Sunway Pyramid 竟然排长龙！</a></h2>
@@ -243,7 +247,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/1170612658747104/" target="_blank" rel="noopener" data-ev="watch" data-id="1170612658747104" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1170612658747104-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/1170612658747104-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/1170612658747104/" target="_blank" rel="noopener" data-ev="watch" data-id="1170612658747104" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1170612658747104-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-12-03">2026年12月3日</time></p>
               <h2><a href="https://www.facebook.com/reel/1170612658747104/" target="_blank" rel="noopener" data-ev="watch" data-id="1170612658747104" data-to="Facebook">用过最稳的车载支架和最快的超闪充！就是有点XXXX</a></h2>
@@ -253,7 +257,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/1850690332686257/" target="_blank" rel="noopener" data-ev="watch" data-id="1850690332686257" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1850690332686257-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/1850690332686257-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/1850690332686257/" target="_blank" rel="noopener" data-ev="watch" data-id="1850690332686257" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1850690332686257-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-12-01">2026年12月1日</time></p>
               <h2><a href="https://www.facebook.com/reel/1850690332686257/" target="_blank" rel="noopener" data-ev="watch" data-id="1850690332686257" data-to="Facebook">13寸IMAX大屏幕还有10100mAh价格挺亲民！</a></h2>
@@ -263,7 +267,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/3290140304513662/" target="_blank" rel="noopener" data-ev="watch" data-id="3290140304513662" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/3290140304513662-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/3290140304513662-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/3290140304513662/" target="_blank" rel="noopener" data-ev="watch" data-id="3290140304513662" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/3290140304513662-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-11-29">2026年11月29日</time></p>
               <h2><a href="https://www.facebook.com/reel/3290140304513662/" target="_blank" rel="noopener" data-ev="watch" data-id="3290140304513662" data-to="Facebook">贵是真贵，但真有料，软硬在线。Samsung Galaxy S12+</a></h2>
@@ -273,7 +277,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/2397367694426932/" target="_blank" rel="noopener" data-ev="watch" data-id="2397367694426932" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/2397367694426932-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/2397367694426932-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/2397367694426932/" target="_blank" rel="noopener" data-ev="watch" data-id="2397367694426932" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/2397367694426932-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-11-27">2026年11月27日</time></p>
               <h2><a href="https://www.facebook.com/reel/2397367694426932/" target="_blank" rel="noopener" data-ev="watch" data-id="2397367694426932" data-to="Facebook">2026第一梯队“HONOR Magic9 Pro Max” 配置拉满！</a></h2>
@@ -283,7 +287,7 @@
             </div>
           </article>
           <article class="c-card">
-            <a href="https://www.facebook.com/reel/1712136730474110/" target="_blank" rel="noopener" data-ev="watch" data-id="1712136730474110" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1712136730474110-v.webp" alt="" loading="lazy" decoding="async" class="blur"><img src="/assets/small/1712136730474110-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
+            <a href="https://www.facebook.com/reel/1712136730474110/" target="_blank" rel="noopener" data-ev="watch" data-id="1712136730474110" data-to="Facebook" class="c-pic tall" tabindex="-1" aria-hidden="true"><img src="/assets/small/1712136730474110-v.webp" alt="" loading="lazy" decoding="async" class="fit"><span class="where">Facebook</span></a>
             <div class="c-body">
               <p class="c-date"><time datetime="2026-11-25">2026年11月25日</time></p>
               <h2><a href="https://www.facebook.com/reel/1712136730474110/" target="_blank" rel="noopener" data-ev="watch" data-id="1712136730474110" data-to="Facebook">车载充电器就该是150W双C！</a></h2>
@@ -301,8 +305,10 @@
     <div class="wrap">
       <ul>
         <li><a href="/phones/">选手机</a></li>
-        <li><a href="/search/">影片与贴文</a></li>
-        <li><a href="/guides/">选购专题</a></li>
+        <li><a href="/compare/">手机对比</a></li>
+        <li><a href="/search/?type=news">科技快讯</a></li>
+        <li><a href="/search/">实测影片</a></li>
+        <li><a href="/guides/">选购指南</a></li>
         <li><a href="/business/">商务合作</a></li>
       </ul>
       <p>© 2026 BOJIO 杰哥</p>

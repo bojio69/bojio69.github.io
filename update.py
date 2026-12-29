@@ -398,6 +398,48 @@ def old_products(lines):
     return found
 
 
+def category(title, hay=""):
+    return next((n for n, w in CATS if re.search(w, title, re.I)), "") or next((n for n, w in CATS if re.search(w, hay, re.I)), "其他")
+
+
+def bare_link(link):
+    """去重用：去掉 www、查询参数和结尾斜线。"""
+    return re.sub(r"^https?://(www\.|m\.)?|[?#].*$|/+$", "", link).lower()
+
+
+def crop(path, box, width=1280):
+    """主打图：照设定裁一块，存成小图。"""
+    from PIL import Image
+    name = hashlib.sha256(f"{path}{box}{width}".encode()).hexdigest()[:10]
+    target = SMALL / f"lead-{name}.webp"
+    if not target.exists():
+        image = Image.open(ROOT / path).convert("RGB")
+        w, h = image.size
+        image = image.crop((round(box[0] * w), round(box[1] * h), round(box[2] * w), round(box[3] * h)))
+        image.thumbnail((width, width))
+        SMALL.mkdir(parents=True, exist_ok=True)
+        image.save(target, "WEBP", quality=82, method=6)
+    with Image.open(target) as image:
+        return target.relative_to(ROOT).as_posix(), image.size
+
+
+def front(items, picks, today):
+    """选主打：设定里第一条还有效而且有封面的；都不行就用最近有横图的内容。"""
+    known = {x["id"]: x for x in items}
+    for p in picks:
+        x = known.get(p.get("id"))
+        if x and x["cover"] and not (p.get("until") and p["until"] < today) and (ROOT / x["cover"]).exists():
+            try:
+                pic, size = crop(x["cover"], p.get("crop") or [0, 0, 1, 1])
+            except (OSError, ValueError, ImportError, TypeError, IndexError):
+                continue
+            return {**x, "title": p.get("title") or x["title"], "lead": p.get("lead") or x["lead"], "pic": pic, "size": size}
+    flat = [x for x in items if x["cover"] and "-v." not in x["cover"]]
+    x = next((x for x in flat[:10] if x["film"]), flat[0])  # 影片封面是横的，比方形的贴文图合适
+    pic, size = crop(x["cover"], [0, 0, 1, 1])
+    return {**x, "pic": pic, "size": size}
+
+
 def search_index(videos, posts, content, titles, phones):
     """search-index.json 是标题、产品、封面；search-text.json 是正文，搜索时才读。"""
     seen = Counter(x for v in videos for x in {y.strip() for y in v.get("raw", "").splitlines()})
@@ -416,7 +458,7 @@ def search_index(videos, posts, content, titles, phones):
             text = " ".join(re.sub(r"https?://\S+", "", y) for y in lines)
             hay = " ".join([title, x.get("title", ""), " ".join(re.findall(r"[#＃](\S+)", text)), " ".join(g[0] for g in goods)])
             brands = [b for b, w in BRAND_WORDS.items() if re.search(w, hay, re.I)]
-            cat = next((n for n, w in CATS if re.search(w, title, re.I)), "") or next((n for n, w in CATS if re.search(w, hay, re.I)), "其他")
+            cat = category(title, hay)
             row = {"k": kind, "i": x["id"], "t": title, "d": x["date"][:10], "l": x["link"].removeprefix("https://www.facebook.com/"),
                    "c": small(pic, 420).removeprefix("assets/small/") if pic else "", "s": info.get("summary", ""), "g": goods, "b": brands, "a": cat}
             rows.append({k: v for k, v in row.items() if v})
@@ -481,11 +523,30 @@ def update():
             return [video_card(v) for v in films[:6]], [post_card(x) for x in posts if name.search(near(x) + x["raw"])][:3]
 
         page = PAGE.read_text(encoding="utf-8")
+        def entry(x, film):
+            info, title = content.get(x["id"], {}), titles.get(x["id"], x["title"]) if film else plain_post(x["raw"])[0]
+            title, pic = title if film else info.get("title", title), cover_file(x["id"]) if film else x["pic"]
+            tags = " ".join(re.findall(r"[#＃](\S+)", x["raw"]))
+            return {"id": x["id"], "film": film, "title": title, "lead": short(info.get("summary", ""), 60), "date": x["date"], "link": x["link"],
+                    "cover": pic, "thumb": small(pic, 420) if pic else "", "cat": category(title, tags)}
+
+        # 首页同一条内容只出现一次：依编号和去掉参数的网址判断
+        flow, seen = [], set()
+        for x in sorted([entry(v, True) for v in shown[:60]] + [entry(p, False) for p in posts], key=lambda x: x["date"], reverse=True):
+            if x["id"] not in seen and bare_link(x["link"]) not in seen:
+                seen |= {x["id"], bare_link(x["link"])}
+                flow.append(x)
+        lead = front(flow, load(ROOT / "featured.json", {}).get("list", []), datetime.now(MYT).date().isoformat())
+        rest = [x for x in flow if x["id"] != lead["id"] and bare_link(x["link"]) != bare_link(lead["link"])]
+        feed, rest = rest[:4], rest[4:]
+        wide = [x for x in rest if x["film"] and "-v." not in x["cover"]][:COUNT]
+        tall = [x for x in rest if x["film"] and "-v." in x["cover"]][:6]
+        by_id = {v["id"]: v for v in shown}
         parts = {
-            "videos": "".join(video_card(v) for v in shown[:COUNT]),
-            "videos-more": f'<a href="/search/" class="btn line more">看全部影片（{len(shown):,}）</a>',
-            "posts": pages.home_posts("".join(post_card(p) for p in posts[:COUNT]), len(posts)),
-            "gear": pages.home_gear(phones), "guides": pages.home_guides(guides, phones, deals),
+            "lead": pages.home_lead(lead), "feed": pages.home_feed(feed), "budget": pages.home_budget(),
+            "films": pages.home_films("".join(video_card(by_id[x["id"]]) for x in wide), tall, len(shown)),
+            "guides": pages.home_guides(guides, phones, deals),
+            "posts": pages.home_more([x for x in rest if not x["film"]][:6], len(posts)),
             "audience": pages.audience(business), "contact": pages.contact(business),
             "deals-nav": '<li><a href="/deals/">优惠</a></li>' if deals else "",
         }

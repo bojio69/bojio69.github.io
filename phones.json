@@ -27,14 +27,22 @@
    "pitch": "预算有限也能用上 5G，日常刷视频、聊天",
    "note": "屏幕是 720p。各店售价不一，还没有能核实的官方价",
    "specs": {
-    "screen": "720p，120Hz",
+    "screen": "6.78 寸，720p，120Hz",
     "battery": 6500,
     "charge": 45,
-    "net": "5G"
+    "net": "5G",
+    "chip": "Dimensity 6400",
+    "camera": "50MP 主摄",
+    "weight": 210
    },
    "tested": {},
    "link": "https://s.shopee.com.my/AAJUaG1nsY",
-   "video": "https://www.facebook.com/reel/1787857212284823/"
+   "video": "https://www.facebook.com/reel/1787857212284823/",
+   "spec_sources": [
+    "https://pocketsmarts.com.my/product/tecno-spark-50-5g/",
+    "https://www.lazada.com.my/products/pdp-i14975455730.html"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "honor-500-smart",
@@ -50,13 +58,24 @@
     "均衡": "8GB 内存，256GB 容量，50MP 主摄"
    },
    "pitch": "千元内的 256GB 版本，照片和 App 有位置放",
-   "note": "充电只有 15W",
+   "note": "屏幕是 720p，充电只有 15W",
    "specs": {
     "camera": "50MP 主摄",
-    "charge": 15
+    "charge": 15,
+    "chip": "Dimensity 6300",
+    "screen": "6.75 寸，720p，90Hz",
+    "battery": 5260,
+    "protect": "IP54",
+    "weight": 186,
+    "net": "5G"
    },
    "tested": {},
-   "link": "https://s.shopee.com.my/8fUYQKweBB"
+   "link": "https://s.shopee.com.my/8fUYQKweBB",
+   "spec_sources": [
+    "https://technave.com/gadget/Honor-500-Smart-Price-in-Malaysia-Spec-46704.html",
+    "https://m.gsmarena.com/honor_500_smart_5g-14689.php"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "infinix-note-edge",
@@ -69,18 +88,27 @@
    "currency": "MYR",
    "price_checked": "2026-12-28",
    "uses": {
-    "均衡": "256GB 容量，6500mAh 电池"
+    "均衡": "256GB 容量，6500mAh 电池",
+    "耐用": "IP65 防尘防水"
    },
    "pitch": "7.2mm 机身，1.5K 曲面屏",
    "note": "",
    "specs": {
     "chip": "Dimensity 7100",
-    "screen": "1.5K 曲面屏",
+    "screen": "6.78 寸，1.5K，120Hz 曲面 AMOLED",
     "battery": 6500,
-    "thick": "7.2mm"
+    "thick": "7.2mm",
+    "net": "5G",
+    "charge": 45,
+    "camera": "50MP 主摄",
+    "protect": "IP65"
    },
    "tested": {},
-   "link": "https://s.shopee.com.my/6fjU2b5wg9"
+   "link": "https://s.shopee.com.my/6fjU2b5wg9",
+   "specs_checked": "2026-12-29",
+   "spec_sources": [
+    "杰哥贴文 1682661073516501"
+   ]
   },
   {
    "id": "redmi-17-5g",
@@ -101,10 +129,19 @@
     "screen": "6.9 寸，720p，120Hz",
     "battery": 7500,
     "charge": 45,
-    "net": "5G"
+    "net": "5G",
+    "chip": "Snapdragon 4 Gen 5",
+    "camera": "50MP 主摄",
+    "protect": "IP64",
+    "weight": 232
    },
    "tested": {},
-   "link": "https://s.shopee.com.my/20xeU3rZ0u"
+   "link": "https://s.shopee.com.my/20xeU3rZ0u",
+   "spec_sources": [
+    "https://www.mi.com/global/redmi-17-5g/specs/",
+    "https://unbox.ph/gadget/redmi-17-series-malaysia/amp/"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "oppo-a6c",
@@ -123,13 +160,22 @@
    "pitch": "给长辈用或当备用机的选择",
    "note": "只支持 4G，充电 15W",
    "specs": {
-    "screen": "120Hz",
+    "screen": "6.75 寸，720p，120Hz",
     "battery": 7000,
     "charge": 15,
-    "net": "4G"
+    "net": "4G",
+    "chip": "Unisoc T7250",
+    "camera": "13MP 主摄",
+    "protect": "IP64",
+    "weight": 215
    },
    "tested": {},
-   "link": "https://s.shopee.com.my/8VB8E6UvrO"
+   "link": "https://s.shopee.com.my/8VB8E6UvrO",
+   "spec_sources": [
+    "https://www.oppo.com/sg/smartphones/series-a/a6c/specs/",
+    "https://www.lowyat.net/2026/388844/oppo-a6c-sirim-features-7000mah-battery/"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "vivo-y11d",
@@ -151,10 +197,19 @@
     "battery": 6500,
     "charge": 44,
     "protect": "IP65",
-    "net": "4G"
+    "net": "4G",
+    "chip": "Unisoc T7225",
+    "screen": "6.74 寸，720p，120Hz",
+    "camera": "50MP 主摄",
+    "weight": 209
    },
    "tested": {},
-   "link": "https://s.shopee.com.my/6VQ3qNqgLt"
+   "link": "https://s.shopee.com.my/6VQ3qNqgLt",
+   "spec_sources": [
+    "https://shop.vivo.com/my/product/2598",
+    "https://my.priceshop.com/product/vivo-y11d-6-plus-128gb"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "nubia-neo-5-gt-5g",
@@ -232,11 +287,19 @@
     "battery": 11000,
     "charge": 80,
     "camera": "108MP 主摄",
-    "protect": "IP69K"
+    "protect": "IP69K",
+    "chip": "Snapdragon 6 Gen 5",
+    "screen": "6.8 寸，1.5K，120Hz AMOLED",
+    "net": "5G"
    },
    "tested": {},
    "link": "https://s.shopee.com.my/60SPam78b1",
-   "video": "https://www.facebook.com/reel/2387401918459377/"
+   "video": "https://www.facebook.com/reel/2387401918459377/",
+   "spec_sources": [
+    "https://soyacincau.com/2026/09/24/honor-x9e-pro-5g-malaysia-launch-price-specs/",
+    "https://www.gizmochina.com/?p=755955"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "vivo-v80-lite-5g",
@@ -250,19 +313,29 @@
    "price_checked": "2026-12-28",
    "uses": {
     "均衡": "1.5K 120Hz OLED 屏幕，10,000mAh 电池",
-    "续航": "10,000mAh 电池"
+    "续航": "10,000mAh 电池",
+    "耐用": "IP68 和 IP69 防水防尘"
    },
    "pitch": "一千多的价位，配 10,000mAh 电池",
    "note": "",
    "specs": {
-    "screen": "1.5K，120Hz OLED",
+    "screen": "6.83 寸，1.5K，120Hz AMOLED",
     "battery": 10000,
     "charge": 44,
-    "net": "5G"
+    "net": "5G",
+    "chip": "Dimensity 7300e",
+    "camera": "50MP 主摄",
+    "protect": "IP68 / IP69",
+    "weight": 224
    },
    "tested": {},
    "link": "https://s.shopee.com.my/5qAQiSl6B0",
-   "video": "https://www.facebook.com/reel/1615390560378966/"
+   "video": "https://www.facebook.com/reel/1615390560378966/",
+   "spec_sources": [
+    "https://shop.vivo.com/my/product/2730?skuId=9667",
+    "https://nanoreview.net/en/phone/vivo-v80-lite-5g"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "redmi-note-17-pro-max-5g",
@@ -275,7 +348,8 @@
    "currency": "MYR",
    "price_checked": "2026-12-28",
    "uses": {
-    "续航": "10,000mAh 电池，100W 快充"
+    "续航": "10,000mAh 电池，100W 快充",
+    "耐用": "IP68 和 IP69K 防水防尘"
    },
    "pitch": "大电池配 100W 快充",
    "note": "",
@@ -283,11 +357,20 @@
     "chip": "Snapdragon 6 Gen 5",
     "battery": 10000,
     "charge": 100,
-    "net": "5G"
+    "net": "5G",
+    "screen": "6.83 寸，1.5K，120Hz AMOLED",
+    "camera": "50MP 主摄，8MP 超广角",
+    "protect": "IP66 / IP68 / IP69 / IP69K",
+    "weight": 229.5
    },
    "tested": {},
    "link": "https://s.shopee.com.my/9fKZjsRGXW",
-   "video": "https://www.facebook.com/reel/27476084895403772/"
+   "video": "https://www.facebook.com/reel/27476084895403772/",
+   "spec_sources": [
+    "https://www.mi.com/my/product/redmi-note-17-pro-max-5g/specs/",
+    "https://www.mi.com/global/redmi-note-17-pro-max-5g/specs/"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "oppo-a7-pro-max-5g",
@@ -305,15 +388,22 @@
    "pitch": "大屏幕加大电池，适合追剧刷视频",
    "note": "机身 224g，偏重",
    "specs": {
-    "screen": "6.78 寸，1.5K AMOLED",
+    "screen": "6.78 寸，1.5K，120Hz AMOLED",
     "battery": 10000,
     "charge": 80,
     "weight": 224,
-    "net": "5G"
+    "net": "5G",
+    "chip": "Snapdragon 4 Gen 5",
+    "camera": "50MP 主摄"
    },
    "tested": {},
    "link": "https://s.shopee.com.my/9AQuDOiW09",
-   "video": "https://www.facebook.com/reel/1104596022611561/"
+   "video": "https://www.facebook.com/reel/1104596022611561/",
+   "spec_sources": [
+    "https://unbox.ph/gadget/oppo-a7-pro-series-official-global/",
+    "https://soyacincau.com/2026/09/14/oppo-a7-pro-a7-pro-max-5g-malaysia-launch-specs-promo/"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "poco-f9-ultra",
@@ -327,19 +417,28 @@
    "price_checked": "2026-12-28",
    "uses": {
     "游戏": "Snapdragon 8 Elite Gen 5，185Hz 屏幕",
-    "续航": "8050mAh 电池，100W 快充"
+    "续航": "8050mAh 电池，100W 快充",
+    "摄影": "200MP 主摄，50MP 长焦",
+    "耐用": "IP68 防水防尘"
    },
    "pitch": "旗舰处理器，185Hz 高刷屏幕",
    "note": "",
    "specs": {
     "chip": "Snapdragon 8 Elite Gen 5",
-    "screen": "185Hz",
+    "screen": "6.9 寸，185Hz AMOLED",
     "battery": 8050,
-    "charge": 100
+    "charge": 100,
+    "camera": "200MP 主摄，50MP 长焦，50MP 超广角",
+    "protect": "IP68",
+    "weight": 215
    },
    "tested": {},
    "link": "https://s.shopee.com.my/5LCUNmhBCI",
-   "video": "https://www.facebook.com/reel/4061110207528373/"
+   "video": "https://www.facebook.com/reel/4061110207528373/",
+   "specs_checked": "2026-12-29",
+   "spec_sources": [
+    "杰哥贴文 1684075316708410"
+   ]
   },
   {
    "id": "iqoo-16s",
@@ -384,18 +483,26 @@
    "price_checked": "2026-12-28",
    "uses": {
     "游戏": "Snapdragon 8 Gen 5，144Hz 屏幕",
-    "续航": "7600mAh 电池，100W 快充"
+    "续航": "7600mAh 电池，100W 快充",
+    "耐用": "IP68 和 IP69 防水防尘"
    },
    "pitch": "144Hz 屏幕，大电池配 100W 快充",
    "note": "",
    "specs": {
     "chip": "Snapdragon 8 Gen 5",
-    "screen": "144Hz",
+    "screen": "6.59 寸，1.5K，144Hz AMOLED",
     "battery": 7600,
-    "charge": 100
+    "charge": 100,
+    "camera": "50MP 主摄，8MP 超广角",
+    "protect": "IP68 / IP69",
+    "weight": 198
    },
    "tested": {},
-   "link": "https://s.shopee.com.my/1CoeuIHLw"
+   "link": "https://s.shopee.com.my/1CoeuIHLw",
+   "specs_checked": "2026-12-29",
+   "spec_sources": [
+    "杰哥贴文 1693027585813183"
+   ]
   },
   {
    "id": "honor-600-pro",
@@ -410,7 +517,8 @@
    "uses": {
     "摄影": "200MP 主摄",
     "均衡": "Snapdragon 8 Elite，7000mAh 电池，256GB 容量",
-    "续航": "7000mAh 电池，80W 快充"
+    "续航": "7000mAh 电池，80W 快充",
+    "耐用": "IP68 和 IP69K 防水防尘"
    },
    "pitch": "200MP 主摄，加 AI 相机功能",
    "note": "",
@@ -418,11 +526,19 @@
     "chip": "Snapdragon 8 Elite",
     "battery": 7000,
     "charge": 80,
-    "camera": "200MP 主摄"
+    "camera": "200MP 主摄，50MP 潜望长焦，12MP 超广角",
+    "screen": "6.57 寸，1.5K，120Hz AMOLED",
+    "protect": "IP68 / IP69 / IP69K",
+    "weight": 195
    },
    "tested": {},
    "link": "https://s.shopee.com.my/60U1nn8pog",
-   "video": "https://www.facebook.com/reel/2233654860785661/"
+   "video": "https://www.facebook.com/reel/2233654860785661/",
+   "spec_sources": [
+    "https://unbox.ph/gadget/honor-600-series-malaysia/",
+    "https://deviceguides.vodafone.co.uk/honor/600-pro-android-16/specifications"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "vivo-x300-fe",
@@ -436,19 +552,26 @@
    "price_checked": "2026-12-28",
    "uses": {
     "摄影": "50MP 蔡司长焦，可外接 200mm 增距镜",
-    "小屏": "6.31 寸屏幕"
+    "小屏": "6.31 寸屏幕",
+    "耐用": "IP68 和 IP69 防水防尘"
    },
    "pitch": "小屏幕机身，可外接 200mm 增距镜",
    "note": "",
    "specs": {
-    "screen": "6.31 寸",
+    "screen": "6.31 寸，120Hz AMOLED",
     "battery": 6500,
     "charge": 90,
-    "camera": "50MP 蔡司长焦"
+    "camera": "50MP 蔡司主摄，50MP 蔡司潜望长焦，8MP 超广角",
+    "chip": "Snapdragon 8 Gen 5",
+    "protect": "IP68 / IP69"
    },
    "tested": {},
    "link": "https://s.shopee.com.my/6q38nOOsOw",
-   "video": "https://www.facebook.com/reel/1773034507743906/"
+   "video": "https://www.facebook.com/reel/1773034507743906/",
+   "specs_checked": "2026-12-29",
+   "spec_sources": [
+    "杰哥贴文 1693027585813183"
+   ]
   },
   {
    "id": "oppo-reno16-pro-5g",
@@ -462,19 +585,28 @@
    "price_checked": "2026-12-28",
    "uses": {
     "摄影": "200MP 镜头",
-    "小屏": "6.32 寸屏幕"
+    "小屏": "6.32 寸屏幕",
+    "耐用": "IP65 防尘防水"
    },
    "pitch": "小屏幕机身，配 200MP 镜头",
    "note": "",
    "specs": {
-    "screen": "6.32 寸，144Hz",
+    "screen": "6.32 寸，144Hz OLED",
     "battery": 6700,
-    "camera": "200MP 镜头",
-    "net": "5G"
+    "camera": "200MP 主摄，50MP 长焦，50MP 超广角",
+    "net": "5G",
+    "chip": "Dimensity 8550 SUPER",
+    "charge": 80,
+    "protect": "IP65",
+    "weight": 182
    },
    "tested": {},
    "link": "https://s.shopee.com.my/70IQXKMVq0",
-   "video": "https://www.facebook.com/reel/1403878621573181/"
+   "video": "https://www.facebook.com/reel/1403878621573181/",
+   "specs_checked": "2026-12-29",
+   "spec_sources": [
+    "杰哥贴文 1684075316708410"
+   ]
   },
   {
    "id": "iqoo-16",
@@ -489,19 +621,25 @@
    "uses": {
     "游戏": "Snapdragon 8 Elite Extreme Gen 6，2K 165Hz 屏幕",
     "摄影": "三颗 50MP 镜头，含潜望长焦",
-    "续航": "8,000mAh 以上的电池，100W 快充"
+    "续航": "8,300mAh 电池，100W 快充"
    },
    "pitch": "2K 分辨率，165Hz 高刷屏幕",
    "note": "",
    "specs": {
     "chip": "Snapdragon 8 Elite Extreme Gen 6",
-    "screen": "2K，165Hz AMOLED",
+    "screen": "6.89 寸，2K，165Hz AMOLED",
     "charge": 100,
-    "camera": "三颗 50MP，含潜望长焦"
+    "camera": "三颗 50MP，含潜望长焦",
+    "net": "5G",
+    "battery": 8300
    },
    "tested": {},
    "link": "https://s.shopee.com.my/7Kz9G9PKby",
-   "video": "https://www.facebook.com/reel/1733235278378856/"
+   "video": "https://www.facebook.com/reel/1733235278378856/",
+   "specs_checked": "2026-12-29",
+   "spec_sources": [
+    "杰哥贴文 1682803023502306"
+   ]
   },
   {
    "id": "redmagic-12-pro",
@@ -520,12 +658,22 @@
    "pitch": "主动散热风扇、双液冷和游戏肩键",
    "note": "",
    "specs": {
-    "screen": "185Hz",
-    "battery": 8400
+    "screen": "6.85 寸，1.5K，185Hz AMOLED",
+    "battery": 8400,
+    "chip": "Snapdragon 8 Elite Extreme Gen 6",
+    "charge": 80,
+    "camera": "50MP 主摄，50MP 超广角",
+    "weight": 223,
+    "net": "5G"
    },
    "tested": {},
    "link": "https://s.shopee.com.my/7VIV5E6mdC",
-   "video": "https://www.facebook.com/reel/2403800600432826/"
+   "video": "https://www.facebook.com/reel/2403800600432826/",
+   "spec_sources": [
+    "https://redmagic.tech/pages/redmagic-12-pro-specs",
+    "https://technave.com/gadget/nubia-RedMagic-12-Pro-Price-in-Malaysia-Specs-47661.html"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "honor-magic9-pro-max",
@@ -546,11 +694,19 @@
    "note": "",
    "specs": {
     "battery": 8000,
-    "camera": "双 200MP 镜头"
+    "camera": "双 200MP 镜头",
+    "chip": "Snapdragon 8 Elite Extreme Gen 6",
+    "screen": "6.8 寸，120Hz OLED",
+    "charge": 100
    },
    "tested": {},
    "link": "https://s.shopee.com.my/2BGcMN29mX",
-   "video": "https://www.facebook.com/reel/1860755971822974/"
+   "video": "https://www.facebook.com/reel/1860755971822974/",
+   "spec_sources": [
+    "https://www.notebookcheck.net/1457939.html",
+    "https://lowyat.net/2026/410280/honor-magic9-pro-max-launch-malaysia"
+   ],
+   "specs_checked": "2026-12-29"
   },
   {
    "id": "vivo-x500-pro-max",

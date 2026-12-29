@@ -6,7 +6,7 @@ https://bojio69.github.io
 
 - `index.html`：首页。标记之间的内容由 `update.py` 自动写入，不要手动改。
 - `pages.py`：其他页面的模板。`js/site.js`：搜索、筛选、对比等互动。`src/input.css`：样式。
-- `phones.json`、`guides.json`、`deals.json`、`business.json`、`titles.json`：可以手动改的资料。
+- `phones.json`、`guides.json`、`deals.json`、`business.json`、`titles.json`、`featured.json`：可以手动改的资料。
 - `content.json`：每个影片和贴文的标题、介绍和产品链接。
 - `search-index.json`、`search-text.json` 和 `phones/`、`search/` 等文件夹：程序生成，不要手动改。
 - 权杖只放在 GitHub 的 Secrets 里，不要写进任何文件。

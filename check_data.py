@@ -73,6 +73,14 @@ def check():
         if d.get("phone") and d["phone"] not in ids:
             bad.append(f"{where}：找不到手机 {d['phone']}")
         link(where, d["url"])
+    for x in read("featured.json").get("list", []):
+        if not x.get("id"):
+            bad.append("featured.json：每条都要有 id")
+        if x.get("until"):
+            when(f"主打 {x.get('id')}", x["until"])
+        box = x.get("crop")
+        if box and not (len(box) == 4 and all(isinstance(n, (int, float)) and 0 <= n <= 1 for n in box) and box[0] < box[2] and box[1] < box[3]):
+            bad.append(f"主打 {x.get('id')}：crop 要写成 [左, 上, 右, 下]，数字在 0 到 1 之间")
     b = read("business.json")
     if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", b.get("as_of", "")):
         bad.append("business.json：as_of 要写成 2026-03 这样")

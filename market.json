@@ -152,6 +152,12 @@
     {"id": "realme-15t", "brand": "realme", "name": "realme 15T", "release": "2025-10", "price": 1199, "source": "https://www.lowyat.net/2025/371588/realme-15t-officially-launches-in-malaysia/", "added": "2026-12-29"},
     {"id": "realme-gt-7t", "brand": "realme", "name": "realme GT 7T", "release": "2025-05", "price": 1999, "source": "https://www.lowyat.net/2025/353996/realme-gt-7-series-lands-in-malaysia-retails-from-rm1999/", "added": "2026-12-29"},
     {"id": "realme-gt-7-pro", "brand": "realme", "name": "realme GT 7 Pro", "release": "2024-11", "price": 3699, "source": "https://www.lowyat.net/2024/337625/realme-gt-7-pro-launch-malaysia/", "added": "2026-12-29"},
-    {"id": "iqoo-13", "brand": "iQOO", "name": "iQOO 13", "release": "2024-12", "price": 3499, "source": "https://www.lowyat.net/2024/338692/iqoo-13-malaysia/", "added": "2026-12-29"}
+    {"id": "iqoo-13", "brand": "iQOO", "name": "iQOO 13", "release": "2024-12", "price": 3499, "source": "https://www.lowyat.net/2024/338692/iqoo-13-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-14", "brand": "realme", "name": "realme 14 5G", "release": "2025-04", "price": 1199, "source": "https://soyacincau.com/2025/04/18/realme-14-5g-14-pro-5g-launch-malaysia-price-specs-features/", "added": "2026-12-29"},
+    {"id": "realme-14t", "brand": "realme", "name": "realme 14T 5G", "release": "2025-05", "price": 999, "source": "https://www.lowyat.net/2025/351889/realme-14t-price/", "added": "2026-12-29"},
+    {"id": "realme-p3-ultra", "brand": "realme", "name": "realme P3 Ultra", "release": "2025-06", "price": 1699, "source": "https://www.lowyat.net/2025/356028/realme-p3-ultra-malaysia-e-commerce-exclusive-rm1699/", "added": "2026-12-29"},
+    {"id": "realme-13-pro", "brand": "realme", "name": "realme 13 Pro", "release": "2024-09", "price": 1999, "source": "https://www.lowyat.net/2024/332580/realme-13-pro-series-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-13", "brand": "realme", "name": "realme 13 5G", "release": "2024-11", "price": 1199, "source": "https://www.lowyat.net/2024/335344/realme-13-5g-series-malaysia/", "added": "2026-12-29"},
+    {"id": "realme-15", "brand": "realme", "name": "realme 15", "release": "2025-09", "price": 1499, "source": "https://www.lowyat.net/2025/366411/realme-15-series-official-malaysia-from-rm1499/", "added": "2026-12-29"}
   ]
 }

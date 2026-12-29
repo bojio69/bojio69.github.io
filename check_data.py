@@ -58,14 +58,42 @@ def check():
             bad.append(f"手机库 {x.get('id')}：要有 id（小写英文、数字、连字符）、brand 和 name")
         if x.get("phone") and x["phone"] not in ids:
             bad.append(f"手机库 {x.get('id')}：phones.json 里没有 {x['phone']}")
+    for x in read("market.json").get("phones", []):
+        where = f"新机名单 {x.get('id')}"
+        if not (re.fullmatch(r"[a-z0-9-]+", x.get("id") or "") and x.get("brand") and x.get("name")):
+            bad.append(f"{where}：要有 id（小写英文、数字、连字符）、brand 和 name")
+        if x.get("id") in codes or x.get("id") in ids:
+            bad.append(f"{where}：编号重复，或者杰哥已经拍过")
+        if not x.get("sold") or set(x["sold"]) - {"my", "cn"}:
+            bad.append(f"{where}：sold 要写 my（马来西亚有卖）、cn（中国有卖）")
+        if not re.fullmatch(r"20(2[2-9]|[3-9]\d)-(0[1-9]|1[0-2])", x.get("release") or ""):
+            bad.append(f"{where}：release 要写推出的年月，例如 2025-09，从 2022 年起")
+        if not all(isinstance(v, int) and v > 0 for v in x.get("price", {}).values()) or set(x.get("price", {})) - {"my", "cn"}:
+            bad.append(f"{where}：price 只写 my（RM）和 cn（人民币）的整数")
+        if not x.get("source"):
+            bad.append(f"{where}：要有 source，证明有在卖")
+        else:
+            link(where, x["source"])
+        when(where, x.get("added"))
+        codes.append(x.get("id"))
+    named = [re.sub(r"\s+|5g$", "", x["name"].lower()) for x in [*shelf, *read("market.json").get("phones", [])] if x.get("name")]
+    bad += [f"手机库同一款写了两次：{n}" for n in sorted({n for n in named if named.count(n) > 1})]
+    sold = {x.get("id"): x.get("sold", []) for x in read("market.json").get("phones", [])}
     for i, s in read("library-specs.json").items():
+        if sold.get(i) and s.get("area") == "my" and "my" not in sold[i]:
+            bad.append(f"手机库规格 {i}：马来西亚没有卖，area 不能写 my")
+        if sold.get(i) and s.get("area") == "cn" and "my" in sold[i]:
+            bad.append(f"手机库规格 {i}：马来西亚有卖，主要规格要写马来西亚版，中国版写在 cn 里")
         if i not in codes:
-            bad.append(f"手机库规格 {i}：library.json 里没有这款")
+            bad.append(f"手机库规格 {i}：library.json 和 market.json 里都没有这款")
         if not s.get("specs") or not s.get("sources"):
             bad.append(f"手机库规格 {i}：要有 specs 和 sources")
         if s.get("area") not in ("my", "global", "cn"):
             bad.append(f"手机库规格 {i}：area 要写 my（马来西亚版）、global（国际版）或 cn（中国版）")
-        for u in s.get("sources", []):
+        cn = s.get("cn")
+        if cn and (s.get("area") == "cn" or not cn.get("specs") or not cn.get("sources")):
+            bad.append(f"手机库规格 {i}：cn 是另外写的中国版，要有 specs 和 sources，而且主要的规格不能也是中国版")
+        for u in [*s.get("sources", []), *(cn or {}).get("sources", [])]:
             link(f"手机库规格 {i}", u)
         when(f"手机库规格 {i}", s.get("checked"))
     names = [g.get("id") for g in read("guides.json").get("guides", [])]

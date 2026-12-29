@@ -709,6 +709,13 @@ def years(x):
     return a if a == b else f"{a}–{b}"
 
 
+SOLD = {"my": "马来西亚", "cn": "中国"}
+
+
+def sold(x):
+    return "、".join(SOLD[k] for k in ("my", "cn") if k in x.get("sold", []))
+
+
 AREA = {"my": "以上是马来西亚版的规格。", "global": "以上是国际版的规格，马来西亚版可能有少许不同。", "cn": "以上是中国版的规格，和马来西亚版可能不同。"}
 
 
@@ -740,6 +747,9 @@ def library_row(x):
     if films:
         pic = f'<img src="/assets/small/{e(x["cover"])}" alt=""{" class=tall" if "-v." in x["cover"] else ""} width="104" height="80" loading="lazy" decoding="async">'
         word, link = f"{years(x)} 年，{len(films)} 条影片", f"/library/{x['id']}/"
+    elif not p:
+        pic = f'<i class="blank" aria-hidden="true">{e(x["brand"])}</i>'
+        word, link = f"{x['release'][:4]} 年，{sold(x)}有卖", f"/library/{x['id']}/"
     else:
         pic = f'<img src="/assets/phones/{e(p["image"])}.webp" alt="" class="fit" width="104" height="80" loading="lazy" decoding="async">'
         word, link = "只有规格资料", f"/phones/{p['id']}/"
@@ -748,6 +758,9 @@ def library_row(x):
     data = f'data-phone="{e((x["brand"] + " " + x["name"] + " " + " ".join(x.get("also", []))).lower())}"'
     if films:
         data += f' data-years="{" ".join(sorted({v["d"][:4] for v in films}))}"'
+    data += f' data-film="{"yes" if films else "no"}"'
+    if x.get("sold"):
+        data += f' data-sold="{" ".join(x["sold"])}"'
     if x["uses"]:
         data += f' data-uses="{" ".join(USE_ID[u] for u in x["uses"])}"'
     if p:
@@ -763,6 +776,13 @@ def library_page(library, phones):
     for x in rows:
         groups.setdefault(x["brand"], []).append(x)
     films = len({v["i"] for x in library for v in x["films"]})
+    owned = sum(bool(x["films"]) for x in library)
+    market = len(library) - owned
+    since = min((x["release"][:4] for x in library if not x["films"]), default="")
+    more = f"另外有 {market} 款是 {since} 年起马来西亚或中国有卖、杰哥还没拍过的手机，都有标明。" if market else ""
+    pick = '''
+          <select name="film" aria-label="杰哥拍过没有"><option value="">全部手机</option><option value="yes">杰哥拍过</option><option value="no">还没拍过</option></select>
+          <select name="sold" aria-label="新机在哪里有卖"><option value="">全部地区</option><option value="my">马来西亚有卖的新机</option><option value="cn">中国有卖的新机</option></select>''' if market else ""
     every = sorted({v["d"][:4] for x in library for v in x["films"]}, reverse=True)
     sorted_out = sum(bool(x["uses"]) for x in rows)
     uses = "".join(f'<label class="chip"><input type="checkbox" name="use" value="{USE_ID[u]}"><span>{u}</span></label>' for u in USE_ID if any(u in x["uses"] for x in rows))
@@ -776,11 +796,11 @@ def library_page(library, phones):
     body = f'''
     <section class="wrap page" data-library>
       <h1 class="h-section">杰哥亲测手机库</h1>
-      <p class="lead">{len(library)} 款手机，{films} 条影片。搜型号，或者按用途、预算来选。</p>
+      <p class="lead">杰哥拍过 {owned} 款手机，共 {films} 条影片。{more}搜型号，或者按用途、预算来选。</p>
       <form class="lib-form" role="search" data-lib-form>
         <div class="lib-find"><label class="sr" for="lib-q">搜索型号</label><input id="lib-q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜型号，例如 X9b"></div>
         <fieldset><legend>用途（可多选）</legend><div class="chips">{uses}</div></fieldset>
-        <div class="lib-picks">
+        <div class="lib-picks">{pick}
           <select name="budget" aria-label="预算"><option value="">全部预算</option>{caps}</select>
           <select name="brand" aria-label="品牌"><option value="">全部品牌</option>{"".join(f"<option>{e(b)}</option>" for b in groups)}</select>
           <select name="year" aria-label="拍摄年份"><option value="">全部年份</option>{"".join(f"<option>{y}</option>" for y in every)}</select>
@@ -794,28 +814,61 @@ def library_page(library, phones):
       <p class="none" data-none hidden>没有符合的手机。可以少选一个条件，或者<a href="/search/?type=all" data-lib-search>到全站搜搜看</a>。</p>
       <div class="makers">{boxes}
       </div>
-      <p class="fine">除了杰哥拍过的 {len(library)} 款，也列出 {len(extra)} 款现在买得到、只有规格资料的手机。年份是杰哥拍影片的年份。用途是按规格资料分的，不代表实测结果。要比较价格和规格，可以看<a href="/phones/">现在买得到的 {len(phones)} 款</a>。</p>
+      <p class="fine">除了杰哥拍过的 {owned} 款，也列出 {len(extra)} 款现在买得到、只有规格资料的手机。年份是杰哥拍影片的年份。用途是按规格资料分的，不代表实测结果。要比较价格和规格，可以看<a href="/phones/">现在买得到的 {len(phones)} 款</a>。</p>
     </section>'''
-    return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {len(library)} 款手机，可以按用途、预算、品牌和年份找。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
+    return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {owned} 款手机，可以按用途、预算、品牌和年份找。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
+
+
+def sheet_table(s):
+    """核实过的规格表。没有核实的就不放。"""
+    if not s:
+        return ""
+    cn = s.get("cn")  # 同一个型号，中国版的规格另外写，不和马来西亚版混在一起
+    names = "、".join(dict.fromkeys(f'<a href="{e(a)}" {OUT}>{e(urllib.parse.urlparse(a).hostname.removeprefix("www."))}</a>' for a in [*s["sources"], *(cn["sources"] if cn else [])]))
+    if cn:
+        rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u)) or "没有资料"}</td><td>{e(spec(cn, k, u)) or "没有资料"}</td></tr>' for k, n, u in SPECS if spec(s, k, u) or spec(cn, k, u))
+        return (f'<h2 class="h-row">规格</h2><table class="specs two"><thead><tr><td></td><th scope="col">{"马来西亚版" if s["area"] == "my" else "国际版"}</th><th scope="col">中国版</th></tr></thead><tbody>{rows}</tbody></table>'
+                f'<p class="fine">两个版本的规格可能不同，买水货要看清楚是哪个版本。资料来自 {names}，{day(s["checked"])}查。购买前以商店页面为准。</p>')
+    rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u))}</td></tr>' for k, n, u in SPECS if spec(s, k, u))
+    return (f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'
+            f'<p class="fine">{AREA[s["area"]]}资料来自 {names}，{day(s["checked"])}查。购买前以商店页面为准。</p>')
+
+
+def same_brand(x, same):
+    near = [y for y in same if y["films"]] or same
+    return f'<h2 class="h-row">其他 {e(x["brand"])} 手机</h2><ul class="lib-more">{"".join(f'<li><a href="/library/{y["id"]}/">{e(y["name"])}</a></li>' for y in near)}</ul>' if near else ""
+
+
+def library_new(x, same):
+    """market.json 里杰哥还没拍过的手机：只有规格资料，页面写明没拍过。"""
+    year, month = x["release"].split("-")[:2]
+    price = x.get("price", {})
+    cost = "，".join(t for t in (f"马来西亚上市价 RM{price['my']:,} 起" if price.get("my") else "", f"中国上市价 {price['cn']:,} 元起" if price.get("cn") else "") if t)
+    body = f'''
+    <article class="wrap page lib-page">
+      <a href="/library/" class="back">返回手机库</a>
+      <h1 class="h-section">{e(x["name"])}</h1>
+      <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>
+      <p>{year} 年 {int(month)} 月推出，{sold(x)}有卖。{cost + "，现在的价格可能不同。" if cost else ""}</p>
+      {sheet_table(x["sheet"]) or '<p class="order">规格还在整理。</p>'}
+      {same_brand(x, same)}
+    </article>'''
+    return shell(f'{x["name"]} 规格', f'{x["name"]}：{year} 年 {int(month)} 月推出，{sold(x)}有卖。规格资料整理。', f"/library/{x['id']}/", body, look="mist",
+                 crumbs=[("亲测手机库", "/library/"), (x["name"], f"/library/{x['id']}/")])
 
 
 def library_phone(x, same, small):
     p, films = x["info"], x["films"]
+    if not films:
+        return library_new(x, same)
     old = datetime.now(MYT).date().toordinal() - datetime.fromisoformat(films[0]["d"]).toordinal() > 365
     note = '<p class="order">这是旧款。影片里的价格和优惠是当时的，现在可能已经不同。</p>' if old else ""
+    facts = sheet_table(x["sheet"])
     if p:
         rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(p, k, u))}</td></tr>' for k, n, u in SPECS if spec(p, k, u))
         facts = f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table><p><a href="/phones/{p["id"]}/" class="btn line">看价格和选购资料</a></p>'
-    elif x["sheet"]:
-        s = x["sheet"]
-        rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u))}</td></tr>' for k, n, u in SPECS if spec(s, k, u))
-        names = "、".join(dict.fromkeys(f'<a href="{e(a)}" {OUT}>{e(urllib.parse.urlparse(a).hostname.removeprefix("www."))}</a>' for a in s["sources"]))
-        facts = (f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'
-                 f'<p class="fine">{AREA[s["area"]]}资料来自 {names}，{day(s["checked"])}查。购买前以商店页面为准。</p>')
-    else:
-        facts = ""  # 规格核实好才放
     posts = f'<h2 class="h-row">相关贴文</h2><div class="c-grid">{"".join(map(news_card, x["posts"]))}</div>' if x["posts"] else ""
-    others = f'<h2 class="h-row">其他 {e(x["brand"])} 手机</h2><ul class="lib-more">{"".join(f'<li><a href="/library/{y["id"]}/">{e(y["name"])}</a></li>' for y in same)}</ul>' if same else ""
+    others = same_brand(x, same)
     body = f'''
     <article class="wrap page lib-page">
       <a href="/library/" class="back">返回手机库</a>

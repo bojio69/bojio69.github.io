@@ -236,6 +236,7 @@ input::placeholder { color: #66748b; opacity: 1; }
 .lib a { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; padding-block: 0.4375rem; border-top: 1px solid #c4d3e4; }
 .lib img { flex: none; width: 4.25rem; height: 3.1875rem; border-radius: 0.375rem; object-fit: cover; }
 .lib img.tall { object-position: 50% 30%; }
+.lib .blank { display: grid; flex: none; place-items: center; width: 4.25rem; height: 3.1875rem; padding: 0.25rem; border-radius: 0.375rem; background: #dfe9f5; color: #334155; font-size: 0.6875rem; font-style: normal; font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 .lib span { min-width: 0; }
 .lib b { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.25rem; overflow-wrap: anywhere; }
 .lib small { display: block; color: #475569; font-size: 0.8125rem; line-height: 1.125rem; }
@@ -247,6 +248,8 @@ input::placeholder { color: #66748b; opacity: 1; }
 @media (width < 48rem) { .lib-form .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .lib-form .chips .chip span { width: 100%; justify-content: center; padding-inline: 0; font-size: 0.875rem; } .lib-form .chips input:checked + span::before { content: none; } .lib-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .lib-picks select, .lib-picks .chip span { width: 100%; justify-content: center; } }
 .lib-page .h-row { margin-top: 1.75rem; }
 .lib-page .specs { max-width: 40rem; margin-block: 0.75rem 1rem; }
+.specs.two th, .specs.two td { width: 38%; vertical-align: top; }
+.specs.two :is(tr > :first-child) { width: 24%; }
 .lib-more { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .lib-more a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.875rem; border: 1px solid #c4d3e4; border-radius: 0.625rem; background: #f1f6fc; font-size: 0.875rem; }
 @media (hover: hover) { .lib a:hover b, .lib-more a:hover, .maker summary:hover h2 { color: #1850c9; } }

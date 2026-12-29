@@ -359,14 +359,17 @@ def model_name(name):
                       + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g(?![a-z])))") + OTHER_MODEL)
 
 
-def build_library(data, rows, phones, sheets):
-    """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。"""
+def build_library(data, rows, phones, sheets, market=()):
+    """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。
+    market 是 market.json 里还没拍过的手机，加进名单之后才拍的影片才算数，拍了就自动变成「杰哥拍过」。"""
     films = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"]).lower())) for x in rows if x["k"] == "v"]
     near = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"] + " / " + x.get("s", "")).lower())) for x in rows if x["k"] == "p"]
     by_phone = {p["id"]: p for p in phones}
     items = [dict(x) for x in data.get("phones", [])]
     known = {x.get("phone") for x in items} | set(data.get("not", []))
     items += [{"id": p["id"], "brand": p["brand"], "name": p["name"], "phone": p["id"]} for p in phones if p["film"] and p["id"] not in known]
+    mine = {x["id"] for x in items}
+    items += [dict(x) for x in market if x["id"] not in mine and x["id"] not in by_phone]
     done = []
     for x in items:
         p = by_phone.get(x.get("phone"))
@@ -374,10 +377,15 @@ def build_library(data, rows, phones, sheets):
         add, skip = set(x.get("add", [])), set(x.get("skip", []))
         own = [v for v, t in films if v["i"] not in skip and (v["i"] in add or any(r.search(t) for r in rules)
                                                              or (p and p["film"] == "https://www.facebook.com/" + v["l"]))]
-        if own:
+        if x.get("added"):
+            own = [v for v in own if v["d"][:10] >= x["added"]]
+        base = {**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"])}
+        if not own and x.get("added"):
+            done.append({**base, "films": [], "cover": "", "posts": []})
+        elif own:
             own.sort(key=lambda v: v["d"], reverse=True)
             cover = next((v["c"] for v in own if v.get("c") and "-v." not in v["c"]), own[0].get("c", ""))
-            done.append({**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"]), "films": own, "cover": cover,
+            done.append({**base, "films": own, "cover": cover,
                          "posts": [v for v, t in near if any(r.search(t) for r in rules)][:6]})
     return sorted(done, key=pages.natural)
 
@@ -553,7 +561,7 @@ def update():
             films = [v for v in shown if name.search(near(v)) or v["link"] == p["film"]]
             return [by_id[v["id"]] for v in films[:6]], [by_id[x["id"]] for x in posts if name.search(near(x) + x["raw"])][:3]
 
-        library = build_library(load(ROOT / "library.json", {}), rows, phones, load(ROOT / "library-specs.json", {}))
+        library = build_library(load(ROOT / "library.json", {}), rows, phones, load(ROOT / "library-specs.json", {}), load(ROOT / "market.json", {}).get("phones", []))
 
         page = PAGE.read_text(encoding="utf-8")
         # 首页同一条内容只出现一次：依编号和去掉参数的网址判断
@@ -572,7 +580,7 @@ def update():
         parts = {
             "lead": pages.home_lead(lead), "feed": pages.home_feed(feed), "budget": pages.home_budget(),
             "films": pages.home_films(wide, tall, len(shown)),
-            "guides": pages.home_guides(guides, phones, deals, len(library)),
+            "guides": pages.home_guides(guides, phones, deals, sum(bool(x["films"]) for x in library)),
             "posts": pages.home_more([x for x in rest if x["k"] == "p"][:6], len(posts)),
             "audience": pages.audience(business), "contact": pages.contact(business),
             "deals-nav": '<li><a href="/deals/">优惠</a></li>' if deals else "",

@@ -623,7 +623,7 @@
     };
     const rows = $$("[data-phone]", lib).map((el) => ({
       el, text: el.dataset.phone.normalize("NFKC").toLowerCase().replace(/\s+/g, ""), brand: el.closest("[data-maker]").dataset.maker,
-      years: (el.dataset.years ?? "").split(" "), uses: (el.dataset.uses ?? "").split(" "), now: "now" in el.dataset, price: +el.dataset.price || 0,
+      film: el.dataset.film, sold: (el.dataset.sold ?? "").split(" "), years: (el.dataset.years ?? "").split(" "), uses: (el.dataset.uses ?? "").split(" "), now: "now" in el.dataset, price: +el.dataset.price || 0,
     }));
     const makers = $$("[data-maker]", lib).map((el) => ({ el, rows: rows.filter((r) => el.contains(r.el)) }));
     let opened = null; // 开始筛选之前打开了哪些品牌，清空后照旧
@@ -632,7 +632,7 @@
       const words = (q.get("q") ?? "").normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
       const [low, high] = (q.get("budget") ?? "").split("-").map(Number);
       const fits = (r) => words.every((w) => r.text.includes(w)) && uses.every((u) => r.uses.includes(u)) && (!year || r.years.includes(year))
-        && (!brand || r.brand === brand) && (!q.has("now") || r.now) && (!q.has("budget") || (r.price && r.price >= low && (!high || r.price < high)));
+        && (!brand || r.brand === brand) && (!q.has("film") || r.film === q.get("film")) && (!q.has("sold") || r.sold.includes(q.get("sold"))) && (!q.has("now") || r.now) && (!q.has("budget") || (r.price && r.price >= low && (!high || r.price < high)));
       if (on && !opened) opened = makers.map((m) => m.el.open);
       let total = 0;
       for (const r of rows) {

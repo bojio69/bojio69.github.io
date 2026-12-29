@@ -363,6 +363,19 @@
     {"id": "infinix-hot-30", "brand": "Infinix", "name": "Infinix HOT 30", "release": "2023-04", "price": 599, "source": "https://www.lowyat.net/2023/298372/infinix-30-series-unveiled/", "added": "2026-12-30"},
     {"id": "infinix-hot-30i", "brand": "Infinix", "name": "Infinix HOT 30i", "release": "2023-04", "price": 399, "source": "https://www.lowyat.net/2023/298372/infinix-30-series-unveiled/", "added": "2026-12-30"},
     {"id": "iphone-15", "brand": "Apple", "name": "iPhone 15", "release": "2023-09", "source": "https://www.apple.com/my/iphone/compare/?modelList=iphone-15-plus,iphone-15", "added": "2026-12-30"},
-    {"id": "iphone-15-plus", "brand": "Apple", "name": "iPhone 15 Plus", "release": "2023-09", "source": "https://www.apple.com/my/iphone/compare/?modelList=iphone-15-plus,iphone-15", "added": "2026-12-30"}
+    {"id": "iphone-15-plus", "brand": "Apple", "name": "iPhone 15 Plus", "release": "2023-09", "source": "https://www.apple.com/my/iphone/compare/?modelList=iphone-15-plus,iphone-15", "added": "2026-12-30"},
+    {"id": "tecno-pova-5-pro-5g", "brand": "TECNO", "name": "TECNO POVA 5 Pro 5G", "release": "2023-12", "price": 799, "source": "https://www.lowyat.net/2023/313328/tecno-pova-5-pro-5g-malaysia-rm799/", "added": "2026-12-30"},
+    {"id": "tecno-pova-5", "brand": "TECNO", "name": "TECNO POVA 5", "release": "2023-07", "source": "https://bm.technave.com/perbandingan-/banding-tecno-pova-5-pro-vs-tecno-pova-5-spesifikasi-harga-malaysia-c-37006-36921/", "added": "2026-12-30"},
+    {"id": "tecno-phantom-v-fold", "brand": "TECNO", "name": "TECNO PHANTOM V Fold", "release": "2023-05", "price": 5399, "source": "https://www.lowyat.net/2023/299742/tecno-phantom-v-fold-official-malaysia/", "added": "2026-12-30"},
+    {"id": "tecno-phantom-v-flip", "brand": "TECNO", "name": "TECNO PHANTOM V Flip", "release": "2023-10", "price": 2999, "source": "https://www.lowyat.net/2023/308518/tecno-phantom-v-flip-my/", "added": "2026-12-30"},
+    {"id": "tecno-spark-10-pro", "brand": "TECNO", "name": "TECNO SPARK 10 Pro", "release": "2023-03", "price": 699, "source": "https://technave.com/gadget/TECNO-SPARK-10-Pro-Price-in-Malaysia-Specs-36930.html", "added": "2026-12-30"},
+    {"id": "tecno-spark-10c", "brand": "TECNO", "name": "TECNO SPARK 10C", "release": "2023-03", "source": "https://technave.com/gadget/TECNO-SPARK-10C-Price-in-Malaysia-Specs-36923.html", "added": "2026-12-30"},
+    {"id": "tecno-spark-20", "brand": "TECNO", "name": "TECNO SPARK 20", "release": "2023-12", "price": 499, "source": "https://technave.com/gadget/TECNO-Spark-20-Price-in-Malaysia-Specs-36918.html", "added": "2026-12-30"},
+    {"id": "huawei-nova-11", "brand": "HUAWEI", "name": "HUAWEI nova 11", "release": "2023-07", "price": 2199, "source": "https://www.lowyat.net/2023/303228/huawei-nova-11-series-malaysia-launch/", "added": "2026-12-30"},
+    {"id": "huawei-nova-11-pro", "brand": "HUAWEI", "name": "HUAWEI nova 11 Pro", "release": "2023-07", "price": 2599, "source": "https://www.lowyat.net/2023/303228/huawei-nova-11-series-malaysia-launch/", "added": "2026-12-30"},
+    {"id": "huawei-nova-11i", "brand": "HUAWEI", "name": "HUAWEI nova 11i", "release": "2023-07", "price": 1299, "source": "https://www.lowyat.net/2023/303228/huawei-nova-11-series-malaysia-launch/", "added": "2026-12-30"},
+    {"id": "huawei-mate-x3", "brand": "HUAWEI", "name": "HUAWEI Mate X3", "release": "2023-05", "price": 8888, "source": "https://www.lowyat.net/2023/300044/huawei-mate-x3-malaysia/", "added": "2026-12-30"},
+    {"id": "iqoo-z7x", "brand": "iQOO", "name": "iQOO Z7x", "release": "2023-04", "price": 999, "source": "https://www.lowyat.net/2023/298298/iqoo-z7-series-official-malaysia-rm999/", "added": "2026-12-30"},
+    {"id": "xiaomi-13-ultra", "brand": "Xiaomi", "name": "Xiaomi 13 Ultra", "release": "2023-06", "price": 5199, "source": "https://www.lowyat.net/2023/302442/xiaomi-13-ultra-malaysia-launch/", "added": "2026-12-30"}
   ]
 }

@@ -75,6 +75,10 @@ def check():
         else:
             link(where, x["source"])
         when(where, x.get("added"))
+        if x.get("image"):
+            if x["image"] != "new-" + str(x.get("id")) or not (ROOT / "assets" / "phones" / f"{x['image']}.webp").exists():
+                bad.append(f"{where}：image 要写 new-加编号，图片放在 assets/phones/")
+            link(f"{where} 的官方图来源", x.get("image_from"))
         codes.append(x.get("id"))
     named = [re.sub(r"\s+|5g$", "", x["name"].lower()) for x in [*shelf, *read("market.json").get("phones", [])] if x.get("name")]
     bad += [f"手机库同一款写了两次：{n}" for n in sorted({n for n in named if named.count(n) > 1})]

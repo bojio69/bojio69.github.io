@@ -748,7 +748,8 @@ def library_row(x):
         pic = f'<img src="/assets/small/{e(x["cover"])}" alt=""{" class=tall" if "-v." in x["cover"] else ""} width="104" height="80" loading="lazy" decoding="async">'
         word, link = f"{years(x)} 年，{len(films)} 条影片", f"/library/{x['id']}/"
     elif not p:
-        pic = f'<i class="blank" aria-hidden="true">{e(x["brand"])}</i>'
+        pic = (f'<img src="/assets/phones/{e(x["image"])}.webp" alt="" class="fit" width="104" height="80" loading="lazy" decoding="async">' if x.get("image")
+               else f'<i class="blank" aria-hidden="true">{e(x["brand"])}</i>')
         word, link = f"{x['release'][:4]} 年，{sold(x)}有卖", f"/library/{x['id']}/"
     else:
         pic = f'<img src="/assets/phones/{e(p["image"])}.webp" alt="" class="fit" width="104" height="80" loading="lazy" decoding="async">'
@@ -843,12 +844,14 @@ def library_new(x, same):
     """market.json 里杰哥还没拍过的手机：只有规格资料，页面写明没拍过。"""
     year, month = x["release"].split("-")[:2]
     price = x.get("price", {})
+    photo = (f'<figure class="official"><img src="/assets/phones/{e(x["image"])}.webp" alt="{e(x["name"])}" width="720" height="340"><figcaption>图片：<a href="{e(x["image_from"])}" {OUT}>{e(x["brand"])} 官方</a></figcaption></figure>' if x.get("image") else "")
     cost = "，".join(t for t in (f"马来西亚上市价 RM{price['my']:,} 起" if price.get("my") else "", f"中国上市价 {price['cn']:,} 元起" if price.get("cn") else "") if t)
     body = f'''
     <article class="wrap page lib-page">
       <a href="/library/" class="back">返回手机库</a>
       <h1 class="h-section">{e(x["name"])}</h1>
       <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>
+      {photo}
       <p>{year} 年 {int(month)} 月推出，{sold(x)}有卖。{cost + "，现在的价格可能不同。" if cost else ""}</p>
       {sheet_table(x["sheet"]) or '<p class="order">规格还在整理。</p>'}
       {same_brand(x, same)}

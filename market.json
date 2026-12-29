@@ -334,6 +334,25 @@
     {"id": "honor-x8a", "brand": "HONOR", "name": "HONOR X8a", "release": "2023-02", "price": 999, "source": "https://soyacincau.com/2023/02/08/honor-x8a-malaysia-a-rm1000-phone-with-a-100mp-camera-but-no-5g/", "added": "2026-12-30"},
     {"id": "honor-x7a", "brand": "HONOR", "name": "HONOR X7a", "release": "2023-01", "price": 799, "source": "https://www.lowyat.net/2023/291809/honor-x7a-malaysia-specs-price/", "added": "2026-12-30"},
     {"id": "honor-x7b-4g", "brand": "HONOR", "name": "HONOR X7b 4G", "release": "2023-12", "price": 799, "source": "https://technave.com/gadget/HONOR-X7b-and-X8b-Malaysia-release-Starting-from-RM799-36952.html", "added": "2026-12-30"},
-    {"id": "honor-x8b", "brand": "HONOR", "name": "HONOR X8b", "release": "2023-12", "price": 999, "source": "https://technave.com/gadget/HONOR-X7b-and-X8b-Malaysia-release-Starting-from-RM799-36952.html", "added": "2026-12-30"}
+    {"id": "honor-x8b", "brand": "HONOR", "name": "HONOR X8b", "release": "2023-12", "price": 999, "source": "https://technave.com/gadget/HONOR-X7b-and-X8b-Malaysia-release-Starting-from-RM799-36952.html", "added": "2026-12-30"},
+    {"id": "honor-x6a", "brand": "HONOR", "name": "HONOR X6a", "release": "2023-09", "price": 599, "source": "https://technave.com/gadget/HONOR-X6a-HONOR-X5-Plus-Malaysia-release-priced-at-RM599-RM449-respectively-35801.html", "added": "2026-12-30"},
+    {"id": "honor-x5-plus", "brand": "HONOR", "name": "HONOR X5 Plus", "release": "2023-09", "price": 449, "source": "https://technave.com/gadget/HONOR-X6a-HONOR-X5-Plus-Malaysia-release-priced-at-RM599-RM449-respectively-35801.html", "added": "2026-12-30"},
+    {"id": "oppo-a98-5g", "brand": "OPPO", "name": "OPPO A98 5G", "release": "2023-05", "price": 1399, "source": "https://technave.com/gadget/OPPO-A98-5G-Malaysia-pre-order-SD-660-8GB-Extended-RAM-more-priced-at-RM1399-34420.html", "added": "2026-12-30"},
+    {"id": "oppo-a78-5g", "brand": "OPPO", "name": "OPPO A78 5G", "release": "2023-01", "price": 1099, "source": "https://technave.com/gadget/OPPO-A78-5G-Malaysia-release-8GB-of-RAM-8GB-extended-RAM-priced-at-RM1099-33132.html", "added": "2026-12-30"},
+    {"id": "oppo-a78-4g", "brand": "OPPO", "name": "OPPO A78 4G", "release": "2023-07", "price": 999, "source": "https://www.lowyat.net/2023/303325/oppo-a78-malaysia-rm999/", "added": "2026-12-30"},
+    {"id": "oppo-a79-5g", "brand": "OPPO", "name": "OPPO A79 5G", "release": "2023-11", "price": 1199, "source": "https://www.lowyat.net/2023/310906/oppo-a79-msia-launch/", "added": "2026-12-30"},
+    {"id": "oppo-a58-4g", "brand": "OPPO", "name": "OPPO A58 4G", "release": "2023-08", "price": 699, "source": "https://www.lowyat.net/2023/304942/oppo-a58-4g-malaysia-price/", "added": "2026-12-30"},
+    {"id": "oppo-a38", "brand": "OPPO", "name": "OPPO A38", "release": "2023-09", "price": 599, "source": "https://www.lowyat.net/2023/306648/oppo-a38-my/", "added": "2026-12-30"},
+    {"id": "oppo-a18", "brand": "OPPO", "name": "OPPO A18", "release": "2023-10", "price": 499, "source": "https://technave.com/gadget/OPPO-A18-Malaysia-release-Helio-G85-chipset-4GB-128GB-priced-at-RM499-36383.html", "added": "2026-12-30"},
+    {"id": "oppo-reno10-5g", "brand": "OPPO", "name": "OPPO Reno10 5G", "release": "2023-07", "price": 1799, "source": "https://www.lowyat.net/2023/303207/oppo-reno10-series-malaysia/", "added": "2026-12-30"},
+    {"id": "oppo-find-n2-flip", "brand": "OPPO", "name": "OPPO Find N2 Flip", "release": "2023-03", "price": 3999, "source": "https://soyacincau.com/2023/03/03/oppo-find-n2-flip-malaysia-price-and-spec-roundup/amp/", "added": "2026-12-30"},
+    {"id": "vivo-y17s", "brand": "vivo", "name": "vivo Y17s", "release": "2023-10", "price": 599, "source": "https://www.lowyat.net/2023/308306/vivo-y17s-now-available-in-malaysia/", "added": "2026-12-30"},
+    {"id": "vivo-y78-5g", "brand": "vivo", "name": "vivo Y78 5G", "release": "2023-08", "price": 1399, "source": "https://www.lowyat.net/2023/304584/vivo-y78-5g-malaysia/", "added": "2026-12-30"},
+    {"id": "vivo-y27-5g", "brand": "vivo", "name": "vivo Y27 5G", "release": "2023-08", "price": 899, "source": "https://www.lowyat.net/2023/305682/vivo-y27-5g-malaysia/", "added": "2026-12-30"},
+    {"id": "vivo-y27-4g", "brand": "vivo", "name": "vivo Y27 4G", "release": "2023-07", "price": 699, "source": "https://technave.com/gadget/vivo-Y27-4G-Malaysia-release-Helio-G85-SoC-and-50MP-main-camera-at-RM699-35131.html", "added": "2026-12-30"},
+    {"id": "vivo-y27s", "brand": "vivo", "name": "vivo Y27s", "release": "2023-11", "price": 799, "source": "https://bm.technave.com/vivo-y27s-dilancar-di-malaysia-sd-680-dan-skrin-lcd-6-64-berharga-rm799-90479", "added": "2026-12-30"},
+    {"id": "vivo-y36-5g", "brand": "vivo", "name": "vivo Y36 5G", "release": "2023-06", "price": 1099, "source": "https://www.lowyat.net/2023/302027/vivo-y36-5g-malaysia/", "added": "2026-12-30"},
+    {"id": "vivo-x90", "brand": "vivo", "name": "vivo X90", "release": "2023-02", "price": 3699, "source": "https://www.lowyat.net/2023/293528/vivo-x90-series-malaysia-price-specs/", "added": "2026-12-30"},
+    {"id": "vivo-x90-pro", "brand": "vivo", "name": "vivo X90 Pro", "release": "2023-02", "price": 4999, "source": "https://www.lowyat.net/2023/293528/vivo-x90-series-malaysia-price-specs/", "added": "2026-12-30"}
   ]
 }

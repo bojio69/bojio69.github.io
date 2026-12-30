@@ -752,6 +752,8 @@ def library_row(x):
     data = f'data-phone="{e((x["brand"] + " " + x["name"] + " " + " ".join(x.get("also", []))).lower())}"'
     if films:
         data += f' data-years="{" ".join(sorted({v["d"][:4] for v in films}))}"'
+    elif x.get("release"):
+        data += f' data-years="{x["release"][:4]}"'
     data += f' data-film="{"yes" if films else "no"}"'
     if x["uses"]:
         data += f' data-uses="{" ".join(USE_ID[u] for u in x["uses"])}"'
@@ -794,7 +796,7 @@ def library_page(library, phones):
         <div class="lib-picks">{pick}
           <select name="budget" aria-label="预算"><option value="">全部预算</option>{caps}</select>
           <select name="brand" aria-label="品牌"><option value="">全部品牌</option>{"".join(f"<option>{e(b)}</option>" for b in groups)}</select>
-          <select name="year" aria-label="拍摄年份"><option value="">全部年份</option>{"".join(f"<option>{y}</option>" for y in every)}</select>
+          <select name="year" aria-label="年份"><option value="">全部年份</option>{"".join(f"<option>{y}</option>" for y in every)}</select>
           <label class="chip"><input type="checkbox" name="now" value="1"><span>现在买得到</span></label>
         </div>
       </form>
@@ -805,7 +807,7 @@ def library_page(library, phones):
       <p class="none" data-none hidden>没有符合的手机。可以少选一个条件，或者<a href="/search/?type=all" data-lib-search>到全站搜搜看</a>。</p>
       <div class="makers">{boxes}
       </div>
-      <p class="fine">除了杰哥拍过的 {owned} 款，也列出 {len(extra)} 款现在买得到、只有规格资料的手机。年份是杰哥拍影片的年份。用途是按规格资料分的，不代表实测结果。要比较价格和规格，可以看<a href="/phones/">现在买得到的 {len(phones)} 款</a>。</p>
+      <p class="fine">除了杰哥拍过的 {owned} 款，也列出 {len(extra)} 款现在买得到、只有规格资料的手机。年份是杰哥拍影片的年份，还没拍过的手机就是推出的年份。用途是按规格资料分的，不代表实测结果。要比较价格和规格，可以看<a href="/phones/">现在买得到的 {len(phones)} 款</a>。</p>
     </section>'''
     return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {owned} 款手机，可以按用途、预算、品牌和年份找。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
 

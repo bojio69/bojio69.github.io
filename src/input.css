@@ -71,6 +71,7 @@
   border-radius: 0.75rem; background: var(--ink); color: var(--bg); font-weight: 700; text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
 }
 #notice.on { opacity: 1; visibility: visible; }
+#notice a { display: inline-block; margin: -0.75rem 0; padding: 0.75rem 0.25rem; color: #fff; text-decoration: underline; text-underline-offset: 0.2em; pointer-events: auto; }
 .foot { padding-block: 2rem; background: var(--zone); }
 .foot ul { display: flex; flex-wrap: wrap; column-gap: 1.75rem; font-weight: 700; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }

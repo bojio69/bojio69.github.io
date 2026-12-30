@@ -26,13 +26,18 @@
 
   // 提示
   let timer;
-  const say = (text) => {
+  const say = (text, link) => { // link：文字后面可以按的部分 [文字, 网址, 后面的字]
     let box = $("#notice");
     if (!box) { box = document.createElement("p"); box.id = "notice"; box.setAttribute("role", "status"); document.body.append(box); }
     box.textContent = text;
+    if (link) {
+      const a = document.createElement("a");
+      a.href = link[1]; a.textContent = link[0];
+      box.append(a, link[2]);
+    }
     box.classList.add("on");
     clearTimeout(timer);
-    timer = setTimeout(() => box.classList.remove("on"), 2800);
+    timer = setTimeout(() => box.classList.remove("on"), link ? 4000 : 2800);
   };
   const copy = async (text, done) => {
     try { await navigator.clipboard.writeText(text); } catch {
@@ -136,7 +141,7 @@
       const list = read(SAVED), on = list.includes(s.dataset.id);
       keep(SAVED, on ? list.filter((x) => x !== s.dataset.id) : [...list, s.dataset.id]);
       marks();
-      say(on ? "已取消收藏" : "收藏好了，只存在这个浏览器");
+      if (on) say("已取消收藏"); else say("已成功收藏，可到", ["我的收藏", "/library/?fav=1", "查看"]);
       dispatchEvent(new Event("bojio:saved"));
     }
   });

@@ -833,7 +833,7 @@ def library_page(library, phones):
       <p class="order" data-tip-use hidden>只列出已经分好用途的 {sorted_out} 款，其他手机的规格还在补。</p>
       <p class="order" data-tip-price hidden>只列出现在买得到、而且有官方价的手机。</p>
       <p class="order">{ORDER}</p>
-      <p class="none" data-none-fav hidden>你还没有收藏手机。按手机旁边的爱心就会放到这里，收藏只存在这个浏览器。</p>
+      <p class="none" data-none-fav hidden>你还没有收藏手机。按手机旁边的爱心就会放到这里。</p>
       <p class="none" data-none hidden>没有符合的手机。可以少选一个条件，或者<a href="/search/?type=all" data-lib-search>到全站搜搜看</a>。</p>
       <div class="makers">{boxes}
       </div>

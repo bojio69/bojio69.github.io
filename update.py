@@ -89,7 +89,8 @@ def auto_products(video, videos):
             continue
         shop = re.match(r"\W*(Shopee|Lazada)\W*?(https://\S+)$", line, re.I)
         if shop and name and not re.search(r"rock ?space", name, re.I):
-            found.append({"name": name, "url": shop[2], "store": shop[1].title()})
+            if shop[1].lower() != "lazada":
+                found.append({"name": name, "url": shop[2], "store": shop[1].title()})
         elif not shop and "http" not in line and re.match(r"[^\w#＃@•（(\s]", line) and line[0] not in "🛒🛍🔥📌✨":
             name = re.sub(r"^\W+|[^\w)）+]+$", "", line.replace("*", ""))[:60]
     return found
@@ -425,7 +426,8 @@ def old_products(lines):
     for line in lines:
         shop = re.match(r"\W*(Shopee|Lazada)\s*(?:link)?\s*[:：]\W*(https?://\S+)$", line, re.I)
         if shop and name and not re.search(r"rock ?space|旗舰店|店铺", name, re.I):
-            found.append([name, shop[1].title(), urls(shop[2])[0].replace("http://", "https://")])
+            if shop[1].lower() != "lazada":
+                found.append([name, shop[1].title(), urls(shop[2])[0].replace("http://", "https://")])
         elif not shop and "http" not in line and "#" not in line:
             text = re.split(r"[,，]\s*(?:promotion|promo|price)", line.replace("*", ""), flags=re.I)[0]
             text = re.sub(r"^\W+|[^\w)）+]+$", "", re.sub(r"^\W*\d\s*(?:[.、．]|(?=[\u4e00-\u9fff]))", "", text))
@@ -518,6 +520,8 @@ def update():
     now = datetime.now().strftime("%H:%M")
     try:
         content, titles = load(CONTENT, {}), load(ROOT / "titles.json", {})
+        for x in content.values():  # 杰哥说网站不放 Lazada 链接。content.json 里保留，要恢复就删掉这两行
+            x["products"] = [p for p in x.get("products", []) if p["store"] != "Lazada"]
         problems = check_data.check()
         if problems:
             raise ValueError("资料有错，先改好再更新：" + "；".join(problems))

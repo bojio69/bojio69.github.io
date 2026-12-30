@@ -1,5 +1,5 @@
-Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
-mark-cn.woff2：取自 Noto Sans CJK SC Black，只保留「科技」两个字。
+Copyright (c) 2022--2024, atelierAnchor <https://atelier-anchor.com>, with Reserved Font Name <Smiley> and <得意黑>.
+mark-cn.woff2：取自得意黑 Smiley Sans，只保留「科技」两个字。
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

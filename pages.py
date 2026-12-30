@@ -812,6 +812,39 @@ def library_page(library, phones):
     return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {owned} 款手机，可以按用途、预算、品牌和年份找。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
 
 
+# 详细规格的分类和项目，顺序就是网页的顺序。library-details.json 只能用这些项目
+DETAIL = {
+    "屏幕": ["尺寸", "材质", "分辨率", "刷新率", "触控采样率", "亮度", "色深", "色域", "屏占比", "屏幕玻璃", "HDR", "调光", "外屏"],
+    "后置镜头": ["主摄", "长焦", "第二长焦", "超广角", "微距", "其他镜头", "光学变焦", "电子变焦", "录像"],
+    "前置镜头": ["自拍", "第二自拍", "录像"],
+    "性能": ["处理器", "CPU", "GPU", "内存和容量", "内存规格", "储存卡", "散热", "系统"],
+    "电池和充电": ["电池", "有线快充", "无线快充", "反向充电", "充电器"],
+    "机身": ["尺寸", "重量", "边框", "背面", "颜色", "防水防尘", "耐用认证"],
+    "声音": ["扬声器", "音效", "耳机孔", "麦克风"],
+    "连接": ["网络", "SIM", "Wi-Fi", "蓝牙", "NFC", "USB", "红外遥控", "指纹"],
+}
+
+
+def detail_table(x, s):
+    """详细规格。官网规格页没写的项目，用已经核实的简单规格补；都没有就不列。"""
+    d = {g: dict(v) for g, v in x["detail"].items()}
+    old = s["specs"] if s else {}
+    if s and s["area"] != x["area"]:
+        old = {}
+    for key, group, name in (("chip", "性能", "处理器"), ("protect", "机身", "防水防尘"), ("weight", "机身", "重量"), ("net", "连接", "网络")):
+        if key in old and name not in d.get(group, {}):
+            d.setdefault(group, {})[name] = spec(s, key, "g" if key == "weight" else "")
+    boxes = ""
+    for group, names in DETAIL.items():
+        rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(d[group][n])}</td></tr>' for n in names if n in d.get(group, {}))
+        if rows:
+            boxes += f'<tbody><tr class="part"><th colspan="2" scope="rowgroup">{group}</th></tr>{rows}</tbody>'
+    links = [*x["sources"], *(s["sources"] if s and old else [])]
+    names = "、".join(f'<a href="{e(a)}" {OUT}>{h}</a>' for h, a in {urllib.parse.urlparse(a).hostname.removeprefix("www."): a for a in reversed(links)}.items())
+    return (f'<h2 class="h-row">规格</h2><table class="specs full">{boxes}</table>'
+            f'<p class="fine">{AREA[x["area"]]}没有列出的项目，是还没有查到可靠资料。资料来自 {names}，{day(x["checked"])}查。购买前以商店页面为准。</p>')
+
+
 def sheet_table(s):
     """核实过的规格表。没有核实的就不放。"""
     if not s:
@@ -839,7 +872,7 @@ def library_new(x, same):
       <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>
       {photo}
       <p>{year} 年 {int(month)} 月推出，马来西亚有卖。{cost}</p>
-      {sheet_table(x["sheet"]) or '<p class="order">规格还在整理。</p>'}
+      {(detail_table(x["detail"], x["sheet"]) if x.get("detail") else sheet_table(x["sheet"])) or '<p class="order">规格还在整理。</p>'}
       {same_brand(x, same)}
     </article>'''
     return shell(f'{x["name"]} 规格', f'{x["name"]}：{year} 年 {int(month)} 月推出，马来西亚有卖。规格资料整理。', f"/library/{x['id']}/", body, look="mist",
@@ -852,10 +885,11 @@ def library_phone(x, same, small):
         return library_new(x, same)
     old = datetime.now(MYT).date().toordinal() - datetime.fromisoformat(films[0]["d"]).toordinal() > 365
     note = '<p class="order">这是旧款。影片里的价格和优惠是当时的，现在可能已经不同。</p>' if old else ""
-    facts = sheet_table(x["sheet"])
+    facts = detail_table(x["detail"], x["sheet"]) if x.get("detail") else sheet_table(x["sheet"])
     if p:
         rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(p, k, u))}</td></tr>' for k, n, u in SPECS if spec(p, k, u))
-        facts = f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table><p><a href="/phones/{p["id"]}/" class="btn line">看价格和选购资料</a></p>'
+        table = detail_table(x["detail"], None) if x.get("detail") else f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'
+        facts = f'{table}<p><a href="/phones/{p["id"]}/" class="btn line">看价格和选购资料</a></p>'
     posts = f'<h2 class="h-row">相关贴文</h2><div class="c-grid">{"".join(map(news_card, x["posts"]))}</div>' if x["posts"] else ""
     others = same_brand(x, same)
     body = f'''

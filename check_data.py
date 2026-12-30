@@ -5,6 +5,8 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+from pages import DETAIL
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -90,6 +92,21 @@ def check():
         for u in s.get("sources", []):
             link(f"手机库规格 {i}", u)
         when(f"手机库规格 {i}", s.get("checked"))
+    for i, x in read("library-details.json").items():
+        where = f"详细规格 {i}"
+        if i not in codes and i not in ids:
+            bad.append(f"{where}：手机库里没有这款")
+        if x.get("area") not in ("my", "global") or not x.get("sources"):
+            bad.append(f"{where}：要有 sources，area 写 my 或 global")
+        for g, d in x.get("detail", {}).items():
+            odd = [n for n in d if n not in DETAIL.get(g, [])]
+            if g not in DETAIL or odd:
+                bad.append(f"{where}：没有「{g}」分类，或不能用这些项目：{odd}")
+            if any(not isinstance(t, str) or not t.strip() for t in d.values()):
+                bad.append(f"{where}：{g} 的内容要写成文字，不能空白")
+        for u in x.get("sources", []):
+            link(where, u)
+        when(where, x.get("checked"))
     names = [g.get("id") for g in read("guides.json").get("guides", [])]
     bad += [f"专题编号重复：{i}" for i in sorted({i for i in names if names.count(i) > 1})]
     for g in read("guides.json").get("guides", []):

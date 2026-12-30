@@ -359,7 +359,7 @@ def model_name(name):
                       + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g(?![a-z])))") + OTHER_MODEL)
 
 
-def build_library(data, rows, phones, sheets, market=()):
+def build_library(data, rows, phones, sheets, market=(), details=None):
     """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。
     market 是 market.json 里还没拍过的手机，加进名单之后才拍的影片才算数，拍了就自动变成「杰哥拍过」。"""
     films = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"]).lower())) for x in rows if x["k"] == "v"]
@@ -379,7 +379,7 @@ def build_library(data, rows, phones, sheets, market=()):
                                                              or (p and p["film"] == "https://www.facebook.com/" + v["l"]))]
         if x.get("added"):
             own = [v for v in own if v["d"][:10] >= x["added"]]
-        base = {**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"])}
+        base = {**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"]), "detail": (details or {}).get(x["id"])}
         if not own and x.get("added"):
             done.append({**base, "films": [], "cover": "", "posts": []})
         elif own:
@@ -561,7 +561,8 @@ def update():
             films = [v for v in shown if name.search(near(v)) or v["link"] == p["film"]]
             return [by_id[v["id"]] for v in films[:6]], [by_id[x["id"]] for x in posts if name.search(near(x) + x["raw"])][:3]
 
-        library = build_library(load(ROOT / "library.json", {}), rows, phones, load(ROOT / "library-specs.json", {}), load(ROOT / "market.json", {}).get("phones", []))
+        library = build_library(load(ROOT / "library.json", {}), rows, phones, load(ROOT / "library-specs.json", {}), load(ROOT / "market.json", {}).get("phones", []),
+                                load(ROOT / "library-details.json", {}))
 
         page = PAGE.read_text(encoding="utf-8")
         # 首页同一条内容只出现一次：依编号和去掉参数的网址判断

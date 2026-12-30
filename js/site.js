@@ -108,7 +108,8 @@
     for (const b of $$("[data-save]")) {
       const on = saved.includes(b.dataset.id);
       b.setAttribute("aria-pressed", on);
-      b.textContent = on ? "已收藏" : "收藏";
+      const word = $("i", b); // 手机库的爱心按钮只换颜色和文字，图案不动
+      if (word) word.textContent = on ? "已收藏" : "收藏"; else if (!$("svg", b)) b.textContent = on ? "已收藏" : "收藏";
     }
     if ($("[data-compare-page]") || $("[data-pick]")) return;
     if (picked.length && !bar) {
@@ -623,7 +624,7 @@
     };
     const rows = $$("[data-phone]", lib).map((el) => ({
       el, text: el.dataset.phone.normalize("NFKC").toLowerCase().replace(/\s+/g, ""), brand: el.closest("[data-maker]").dataset.maker,
-      film: el.dataset.film, years: (el.dataset.years ?? "").split(" "), uses: (el.dataset.uses ?? "").split(" "), now: "now" in el.dataset, price: +el.dataset.price || 0,
+      save: $("[data-save]", el).dataset.id, film: el.dataset.film, years: (el.dataset.years ?? "").split(" "), uses: (el.dataset.uses ?? "").split(" "), now: "now" in el.dataset, price: +el.dataset.price || 0,
     }));
     const makers = $$("[data-maker]", lib).map((el) => ({ el, rows: rows.filter((r) => el.contains(r.el)) }));
     let opened = null; // 开始筛选之前打开了哪些品牌，清空后照旧
@@ -631,7 +632,8 @@
       const q = picked(), on = q.size > 0, uses = q.getAll("use"), year = q.get("year"), brand = q.get("brand");
       const words = (q.get("q") ?? "").normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
       const [low, high] = (q.get("budget") ?? "").split("-").map(Number);
-      const fits = (r) => words.every((w) => r.text.includes(w)) && uses.every((u) => r.uses.includes(u)) && (!year || r.years.includes(year))
+      const saved = read(SAVED), fav = q.has("fav");
+      const fits = (r) => (!fav || saved.includes(r.save)) && words.every((w) => r.text.includes(w)) && uses.every((u) => r.uses.includes(u)) && (!year || r.years.includes(year))
         && (!brand || r.brand === brand) && (!q.has("film") || r.film === q.get("film")) && (!q.has("now") || r.now) && (!q.has("budget") || (r.price && r.price >= low && (!high || r.price < high)));
       if (on && !opened) opened = makers.map((m) => m.el.open);
       let total = 0;
@@ -646,14 +648,16 @@
         m.el.hidden = !count;
         $("[data-many]", m.el).textContent = `${count} 款`;
         // 结果不多就全部打开；很多时只列品牌，免得一拉到底
-        if (on) m.el.open = count > 0 && (total <= 40 || !!brand); else if (opened) m.el.open = opened[n];
+        if (on) m.el.open = count > 0 && (total <= 40 || !!brand || fav); else if (opened) m.el.open = opened[n];
       });
       if (!on) opened = null;
       $("[data-count-text]", lib).textContent = on ? `找到 ${total} 款` : `共 ${total} 款`;
       clear.hidden = !on;
       $("[data-tip-use]", lib).hidden = !uses.length;
       $("[data-tip-price]", lib).hidden = !q.has("budget");
-      $("[data-none]", lib).hidden = total > 0;
+      const bare = fav && !saved.length;
+      $("[data-none]", lib).hidden = total > 0 || bare;
+      $("[data-none-fav]", lib).hidden = !bare;
       $("[data-lib-search]", lib).href = "/search/?type=all" + (words.length ? "&q=" + encodeURIComponent(q.get("q")) : "");
       if (save) go(location.pathname + (on ? "?" + q : ""));
     };
@@ -666,6 +670,7 @@
     show(false);
     form.addEventListener("input", () => show());
     form.addEventListener("submit", (e) => { e.preventDefault(); box.blur(); });
+    for (const n of ["bojio:saved", "storage"]) addEventListener(n, () => { if (form.elements.fav.checked) show(false); });
     clear.addEventListener("click", () => {
       for (const el of form.elements) if (el.type === "checkbox") el.checked = false; else el.value = "";
       show();

@@ -740,8 +740,16 @@ def library_uses(p, sheet):
     return {**uses, **sheet.get("uses", {})}
 
 
+HEART = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>'
+
+
+def save_id(x):
+    """有价格资料的手机沿用 phones.json 的编号，跟选手机页共用同一份收藏。"""
+    return e(x["info"]["id"] if x["info"] else x["id"])
+
+
 def quick(x, page=False):
-    """手机名字下面的小按钮：杰哥的影片和他放过的商店链接。都没有就不显示。"""
+    """手机名字下面的小按钮：杰哥的影片和他放过的商店链接。手机自己的页面另外有收藏。"""
     films, name = x["films"], e(x["name"])
     links = ""
     if films:
@@ -750,6 +758,8 @@ def quick(x, page=False):
         links += f'<a {go} aria-label="{name}，看杰哥的影片" class="film"><span>{text}</span></a>'
     for store, url in x.get("shops", {}).items():
         links += f'<a href="{e(url)}" {BUY} data-ev="shop" data-id="{e(x["id"])}" data-to="{store}" aria-label="{name}，去 {store}"><span>{store}</span></a>'
+    if page:
+        links += f'<button type="button" data-save data-id="{save_id(x)}" aria-label="收藏 {name}" aria-pressed="false" class="keep"><span>{HEART}<i>收藏</i></span></button>'
     return f'<div class="quick">{links}</div>' if links else ""
 
 
@@ -778,7 +788,7 @@ def library_row(x):
     if p:
         data += f' data-now data-price="{p["price"] or ""}"'
     return f'''
-            <li {data}><a href="{link}">{pic}<span><b>{e(x["name"])}</b><small>{word}</small>{price}{why}</span></a>{quick(x)}</li>'''
+            <li {data}><a href="{link}">{pic}<span><b>{e(x["name"])}</b><small>{word}</small>{price}{why}</span></a><button type="button" data-save data-id="{save_id(x)}" aria-label="收藏 {e(x["name"])}" aria-pressed="false" class="heart">{HEART}</button>{quick(x)}</li>'''
 
 
 def library_page(library, phones):
@@ -816,12 +826,14 @@ def library_page(library, phones):
           <select name="brand" aria-label="品牌"><option value="">全部品牌</option>{"".join(f"<option>{e(b)}</option>" for b in groups)}</select>
           <select name="year" aria-label="年份"><option value="">全部年份</option>{"".join(f"<option>{y}</option>" for y in every)}</select>
           <label class="chip"><input type="checkbox" name="now" value="1"><span>现在买得到</span></label>
+          <label class="chip"><input type="checkbox" name="fav" value="1"><span>我的收藏</span></label>
         </div>
       </form>
       <div class="bar"><p class="count" role="status" data-count-text>共 {len(rows)} 款</p><button type="button" class="link" data-reset hidden>清空条件</button></div>
       <p class="order" data-tip-use hidden>只列出已经分好用途的 {sorted_out} 款，其他手机的规格还在补。</p>
       <p class="order" data-tip-price hidden>只列出现在买得到、而且有官方价的手机。</p>
       <p class="order">{ORDER}</p>
+      <p class="none" data-none-fav hidden>你还没有收藏手机。按手机旁边的爱心就会放到这里，收藏只存在这个浏览器。</p>
       <p class="none" data-none hidden>没有符合的手机。可以少选一个条件，或者<a href="/search/?type=all" data-lib-search>到全站搜搜看</a>。</p>
       <div class="makers">{boxes}
       </div>
@@ -884,7 +896,7 @@ def library_new(x, same):
     <article class="wrap page lib-page">
       <a href="/library/" class="back">返回手机库</a>
       <h1 class="h-section">{e(x["name"])}</h1>
-      <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>{quick(x)}
+      <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>{quick(x, True)}
       {photo}
       <p>{year} 年 {int(month)} 月推出，马来西亚有卖。{cost}</p>
       {(detail_table(x["detail"], x["sheet"]) if x.get("detail") else sheet_table(x["sheet"])) or '<p class="order">规格还在整理。</p>'}

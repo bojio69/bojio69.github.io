@@ -855,7 +855,7 @@ DETAIL = {
 }
 
 
-def detail_table(x, s):
+def detail_table(x, s, brand=""):
     """详细规格。官网规格页没写的项目，用已经核实的简单规格补；都没有就不列。"""
     d = {g: dict(v) for g, v in x["detail"].items()}
     old = s["specs"] if s else {}
@@ -864,6 +864,10 @@ def detail_table(x, s):
     for key, group, name in (("chip", "性能", "处理器"), ("protect", "机身", "防水防尘"), ("weight", "机身", "重量"), ("net", "连接", "网络")):
         if key in old and name not in d.get(group, {}):
             d.setdefault(group, {})[name] = spec(s, key, "g" if key == "weight" else "")
+    # Apple 官网只写播放时间，不写 mAh；已经核实过容量的就一起列出
+    cell = d.get("电池和充电", {}).get("电池", "")
+    if s and "Apple" in brand and "mAh" not in cell and s["specs"].get("battery"):
+        d.setdefault("电池和充电", {})["电池"] = "，".join(t for t in (spec(s, "battery", "mAh"), cell) if t)
     boxes = ""
     for group, names in DETAIL.items():
         rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(d[group][n])}</td></tr>' for n in names if n in d.get(group, {}))
@@ -899,7 +903,7 @@ def library_new(x, same):
       <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>{quick(x, True)}
       {photo}
       <p>{year} 年 {int(month)} 月推出，马来西亚有卖。{cost}</p>
-      {(detail_table(x["detail"], x["sheet"]) if x.get("detail") else sheet_table(x["sheet"])) or '<p class="order">规格还在整理。</p>'}
+      {(detail_table(x["detail"], x["sheet"], x["brand"]) if x.get("detail") else sheet_table(x["sheet"])) or '<p class="order">规格还在整理。</p>'}
       {same_brand(x, same)}
     </article>'''
     return shell(f'{x["name"]} 规格', f'{x["name"]}：{year} 年 {int(month)} 月推出，马来西亚有卖。规格资料整理。', f"/library/{x['id']}/", body, look="mist",
@@ -912,7 +916,7 @@ def library_phone(x, same, small):
         return library_new(x, same)
     old = datetime.now(MYT).date().toordinal() - datetime.fromisoformat(films[0]["d"]).toordinal() > 365
     note = '<p class="order">这是旧款。影片里的价格和优惠是当时的，现在可能已经不同。</p>' if old else ""
-    facts = detail_table(x["detail"], x["sheet"]) if x.get("detail") else sheet_table(x["sheet"])
+    facts = detail_table(x["detail"], x["sheet"], x["brand"]) if x.get("detail") else sheet_table(x["sheet"])
     if p:
         rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(p, k, u))}</td></tr>' for k, n, u in SPECS if spec(p, k, u))
         table = detail_table(x["detail"], None) if x.get("detail") else f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'

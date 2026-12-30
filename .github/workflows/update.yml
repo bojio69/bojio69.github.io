@@ -2,7 +2,7 @@ name: 更新网站
 
 on:
   schedule:
-    - cron: "13,43 * * * *"   # 每半小时一次
+    - cron: "0 3-13/2 * * *"   # 马来西亚时间 11:00 到 21:00，每两小时一次
   push:
     branches: [main]
   workflow_dispatch:

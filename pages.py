@@ -364,12 +364,15 @@ def compare_page(phones):
     return shell("手机对比", "自选 2 到 4 款手机，并列看价格、容量、屏幕、电池和镜头。", "/compare/", body, crumbs=[("选手机", "/phones/"), ("手机对比", "/compare/")])
 
 
-def phone_page(p, related, small):
+def phone_page(p, related, small, detail=None):
     videos, posts = related
     rows = [("版本", f'{p["ram"]}GB + {p["storage"]}GB'), ("官方价", f'{money(p["price"])}（{day(p["price_checked"])}查）' if p["price"] is not None else "价格待更新")]
     rows += [(n, spec(p, k, u) or "暂无数据") for k, n, u in SPECS]
     rows += [(n, test(p, k)) for k, n in TESTS if test(p, k)]
+    if detail:  # 有详细规格就用分类的表，上面先放版本和官方价
+        rows = rows[:2] + [(n, test(p, k)) for k, n in TESTS if test(p, k)]
     table = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in rows)
+    full = f'<h2>{"价格" if detail else "规格"}</h2><table class="specs"><tbody>{table}</tbody></table>' + (detail_table(detail, None) if detail else "")
     uses = "".join(f"<li><b>{e(u)}</b>{e(x)}</li>" for u, x in p["uses"].items())
     buy = f'<a href="{e(p["buy"])}" {BUY} data-ev="shop" data-id="{p["id"]}" data-to="Shopee" class="btn main">去 Shopee 查价</a>' if p["buy"] else ""
     film = f'<a href="{e(p["film"])}" {OUT} data-ev="watch" data-id="{p["id"]}" data-to="Facebook" class="btn line">看杰哥的影片</a>' if p["film"] else ""
@@ -399,7 +402,7 @@ def phone_page(p, related, small):
       </div>
       <div class="two even">
         <div><h2>适合谁</h2><ul class="why">{uses}</ul>{note}</div>
-        <div><h2>规格</h2><table class="specs"><tbody>{table}</tbody></table><h3 class="sub-h">资料说明</h3><p class="fine">{facts}同一型号在不同地区的规格可能不同，购买前以商店页面为准。</p></div>
+        <div>{full}<h3 class="sub-h">资料说明</h3><p class="fine">{facts}同一型号在不同地区的规格可能不同，购买前以商店页面为准。</p></div>
       </div>
       {more}
     </article>'''
@@ -709,7 +712,9 @@ def years(x):
     return a if a == b else f"{a}–{b}"
 
 
-AREA = {"my": "以上是马来西亚版的规格。", "global": "以上是国际版的规格，马来西亚版可能有少许不同。"}
+GLOBAL = "以上是国际版的规格，马来西亚版可能有少许不同。"
+# 来源网址记在资料文件里，网页上不列出来
+NOTE = "资料来自官方和互联网，可能会出错，请注意甄别。"
 
 
 def library_uses(p, sheet):
@@ -839,20 +844,17 @@ def detail_table(x, s):
         rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(d[group][n])}</td></tr>' for n in names if n in d.get(group, {}))
         if rows:
             boxes += f'<tbody><tr class="part"><th colspan="2" scope="rowgroup">{group}</th></tr>{rows}</tbody>'
-    links = [*x["sources"], *(s["sources"] if s and old else [])]
-    names = "、".join(f'<a href="{e(a)}" {OUT}>{h}</a>' for h, a in {urllib.parse.urlparse(a).hostname.removeprefix("www."): a for a in reversed(links)}.items())
     return (f'<h2 class="h-row">规格</h2><table class="specs full">{boxes}</table>'
-            f'<p class="fine">{AREA[x["area"]]}没有列出的项目，是还没有查到可靠资料。资料来自 {names}，{day(x["checked"])}查。购买前以商店页面为准。</p>')
+            f'<p class="fine">{GLOBAL if x["area"] == "global" else ""}{NOTE}</p>')
 
 
 def sheet_table(s):
     """核实过的规格表。没有核实的就不放。"""
     if not s:
         return ""
-    names = "、".join(dict.fromkeys(f'<a href="{e(a)}" {OUT}>{e(urllib.parse.urlparse(a).hostname.removeprefix("www."))}</a>' for a in s["sources"]))
     rows = "".join(f'<tr><th scope="row">{n}</th><td>{e(spec(s, k, u))}</td></tr>' for k, n, u in SPECS if spec(s, k, u))
     return (f'<h2 class="h-row">规格</h2><table class="specs"><tbody>{rows}</tbody></table>'
-            f'<p class="fine">{AREA[s["area"]]}资料来自 {names}，{day(s["checked"])}查。购买前以商店页面为准。</p>')
+            f'<p class="fine">{GLOBAL if s["area"] == "global" else ""}{NOTE}</p>')
 
 
 def same_brand(x, same):
@@ -911,6 +913,8 @@ def library_phone(x, same, small):
 # ---------- 全部写出来 ----------
 
 def build(library, phones, guides, deals, business, related, small, search):
+    detail = load("library-details.json", {})
+    detail = {**detail, **{x["info"]["id"]: x["detail"] for x in library if x["info"] and x.get("detail")}}
     pages = {
         "phones/index.html": phones_page(phones), "pick/index.html": pick_page(phones), "compare/index.html": compare_page(phones),
         "guides/index.html": guides_page(guides, phones), "search/index.html": search,
@@ -921,7 +925,7 @@ def build(library, phones, guides, deals, business, related, small, search):
       <form role="search" action="/search/" method="get" class="find"><label class="sr" for="q">搜索</label><input type="hidden" name="type" value="all"><input id="q" name="q" type="search" placeholder="例如 HONOR、UGREEN"><button type="submit" class="btn main">搜索</button></form>
       <p><a href="/">回首页</a></p></section>''', index=False)}
     for p in phones:
-        pages[f"phones/{p['id']}/index.html"] = phone_page(p, related(p), small)
+        pages[f"phones/{p['id']}/index.html"] = phone_page(p, related(p), small, detail.get(p["id"]))
     pages["library/index.html"] = library_page(library, phones)
     for n, x in enumerate(library):
         pages[f"library/{x['id']}/index.html"] = library_phone(x, [y for y in library if y["brand"] == x["brand"] and y is not x], small)

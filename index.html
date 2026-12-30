@@ -18,8 +18,8 @@
   <link rel="canonical" href="https://bojio69.github.io/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/mark.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=c091bcb6">
-  <script src="/js/site.js?v=92b80901" defer></script>
+  <link rel="stylesheet" href="/css/style.css?v=2b3c35a1">
+  <script src="/js/site.js?v=2e714673" defer></script>
   <noscript><style>@layer base{.drawer[hidden]{display:block!important}}.c-more{display:none}</style></noscript>
 </head>
 <body id="top" class="home mist">
@@ -28,18 +28,17 @@
   <header class="top">
     <nav aria-label="主导航" class="wrap">
       <a href="/" class="logo" aria-label="BOJIO 科技 · 杰哥，返回首页"><img src="/assets/avatar.webp" alt="" width="40" height="40"><span class="mark"><i>BOJIO</i><b>科技</b></span></a>
-      <a href="/phones/" class="btn main">选手机</a>
+      <a href="/library/" class="btn main">选手机</a>
       <a href="/search/?type=all" class="icon" aria-label="搜索" data-search-link><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
-      <a href="/phones/?fav=1" class="icon fav" aria-label="我的收藏"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg></a>
+      <a href="/library/?fav=1" class="icon fav" aria-label="我的收藏"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg></a>
       <button type="button" class="icon burger" aria-label="菜单" popovertarget="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
       <ul id="menu" popover>
         <li><a href="/search/?type=news">科技快讯</a></li>
         <li><a href="/search/">实测影片</a></li>
-        <li><a href="/library/">手机库</a></li>
         <li><a href="/guides/">选购指南</a></li>
         <!-- deals-nav:start --><!-- deals-nav:end -->
         <li><a href="/business/">商务合作</a></li>
-        <li class="small"><a href="/phones/?fav=1">我的收藏</a></li>
+        <li class="small"><a href="/library/?fav=1">我的收藏</a></li>
         <li class="small"><a href="/compare/">手机对比</a></li>
       </ul>
     </nav>
@@ -159,10 +158,10 @@
     <!-- guides:start -->
     <section id="guides" aria-labelledby="guides-title" class="alt">
       <div class="wrap">
-        <div class="row-top"><h2 id="guides-title" class="h-row">按用途选购</h2><a href="/phones/" class="link">看全部 24 款手机</a></div>
+        <div class="row-top"><h2 id="guides-title" class="h-row">杰哥亲测手机库</h2><a href="/library/" class="link">看全部 297 款</a></div>
+        <form action="/library/" method="get" role="search" class="find"><label class="sr" for="home-q">搜索手机型号</label><input id="home-q" name="q" type="search" enterkeyhint="search" required placeholder="搜型号，例如 X9b"><button type="submit" class="btn main">搜索</button></form>
+        <div class="use-row"><h3>按用途选购</h3><ul><li><a href="/library/?use=camera">摄影</a></li><li><a href="/library/?use=video">视频</a></li><li><a href="/library/?use=gaming">游戏</a></li><li><a href="/library/?use=battery">续航</a></li><li><a href="/library/?use=balanced">均衡</a></li><li><a href="/library/?use=compact">小屏</a></li><li><a href="/library/?use=durable">耐用</a></li><li><a href="/library/?use=senior">长辈</a></li></ul></div>
         <ul class="topics"><li><a href="/guides/phones-under-rm1500/"><b>RM1,500 以内有哪些选择</b><span>6 款机型</span></a></li><li><a href="/guides/camera-phones/"><b>喜欢拍照可以看哪些机型</b><span>11 款机型</span></a></li><li><a href="/guides/gaming-phones/"><b>打机时要留意什么</b><span>6 款机型</span></a></li><li><a href="/guides/long-battery-phones/"><b>长续航机型一览</b><span>17 款机型</span></a></li><li><a href="/guides/vlog-phones/"><b>拍 Vlog 的手机怎么选</b><span>11 款机型</span></a></li><li><a href="/guides/buying-checklist/"><b>买手机前的检查清单</b><span>6 件事</span></a></li></ul>
-        <div class="use-row"><h3>直接筛选</h3><ul><li><a href="/phones/?use=camera">摄影</a></li><li><a href="/phones/?use=video">视频</a></li><li><a href="/phones/?use=gaming">游戏</a></li><li><a href="/phones/?use=battery">续航</a></li><li><a href="/phones/?use=balanced">均衡</a></li><li><a href="/phones/?use=compact">小屏</a></li><li><a href="/phones/?use=durable">耐用</a></li><li><a href="/phones/?use=senior">长辈</a></li></ul></div>
-        <a href="/library/" class="to-lib"><b>杰哥亲测手机库</b><span>从旧款到新款，297 款手机的影片都在这里</span></a>
       </div>
     </section><!-- guides:end -->
 

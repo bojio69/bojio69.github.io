@@ -5,6 +5,8 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+from pages import DETAIL
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -58,6 +60,53 @@ def check():
             bad.append(f"手机库 {x.get('id')}：要有 id（小写英文、数字、连字符）、brand 和 name")
         if x.get("phone") and x["phone"] not in ids:
             bad.append(f"手机库 {x.get('id')}：phones.json 里没有 {x['phone']}")
+    for x in read("market.json").get("phones", []):
+        where = f"新机名单 {x.get('id')}"
+        if not (re.fullmatch(r"[a-z0-9-]+", x.get("id") or "") and x.get("brand") and x.get("name")):
+            bad.append(f"{where}：要有 id（小写英文、数字、连字符）、brand 和 name")
+        if x.get("id") in codes or x.get("id") in ids:
+            bad.append(f"{where}：编号重复，或者杰哥已经拍过")
+        if not re.fullmatch(r"20(2[2-9]|[3-9]\d)-(0[1-9]|1[0-2])", x.get("release") or ""):
+            bad.append(f"{where}：release 要写推出的年月，例如 2025-09，从 2022 年起")
+        if "price" in x and not (isinstance(x["price"], int) and x["price"] > 0):
+            bad.append(f"{where}：price 是马来西亚上市价（RM），要写整数")
+        if not x.get("source"):
+            bad.append(f"{where}：要有 source，证明有在卖")
+        else:
+            link(where, x["source"])
+        when(where, x.get("added"))
+        if x.get("image"):
+            if x["image"] != "new-" + str(x.get("id")) or not (ROOT / "assets" / "phones" / f"{x['image']}.webp").exists():
+                bad.append(f"{where}：image 要写 new-加编号，图片放在 assets/phones/")
+            link(f"{where} 的官方图来源", x.get("image_from"))
+        codes.append(x.get("id"))
+    named = [re.sub(r"\s+|5g$", "", x["name"].lower()) for x in [*shelf, *read("market.json").get("phones", [])] if x.get("name")]
+    bad += [f"手机库同一款写了两次：{n}" for n in sorted({n for n in named if named.count(n) > 1})]
+    for i, s in read("library-specs.json").items():
+        if i not in codes:
+            bad.append(f"手机库规格 {i}：library.json 和 market.json 里都没有这款")
+        if not s.get("specs") or not s.get("sources"):
+            bad.append(f"手机库规格 {i}：要有 specs 和 sources")
+        if s.get("area") not in ("my", "global"):
+            bad.append(f"手机库规格 {i}：area 要写 my（马来西亚版）或 global（国际版）")
+        for u in s.get("sources", []):
+            link(f"手机库规格 {i}", u)
+        when(f"手机库规格 {i}", s.get("checked"))
+    for i, x in read("library-details.json").items():
+        where = f"详细规格 {i}"
+        if i not in codes and i not in ids:
+            bad.append(f"{where}：手机库里没有这款")
+        if x.get("area") not in ("my", "global") or not x.get("sources"):
+            bad.append(f"{where}：要有 sources，area 写 my 或 global")
+        for g, d in x.get("detail", {}).items():
+            odd = [n for n in d if n not in DETAIL.get(g, [])]
+            if g not in DETAIL or odd:
+                bad.append(f"{where}：没有「{g}」分类，或不能用这些项目：{odd}")
+            if any(not isinstance(t, str) or not t.strip() for t in d.values()):
+                bad.append(f"{where}：{g} 的内容要写成文字，不能空白")
+        for u in x.get("sources", []):
+            link(where, u)
+        when(where, x.get("checked"))
     names = [g.get("id") for g in read("guides.json").get("guides", [])]
     bad += [f"专题编号重复：{i}" for i in sorted({i for i in names if names.count(i) > 1})]
     for g in read("guides.json").get("guides", []):

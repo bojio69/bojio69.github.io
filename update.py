@@ -348,7 +348,7 @@ def find_video(p, videos, fb):
     return ""
 
 
-SUFFIX = {"pro", "ultra", "plus", "+", "max", "lite", "fe", "mini", "neo", "air", "turbo"}
+SUFFIX = {"pro", "ultra", "plus", "+", "max", "lite", "fe", "mini", "air", "turbo"}
 # 型号后面跟着这些字，就是另一款手机
 OTHER_MODEL = (r"(?!\d|\s*(?:pro|ultra|plus|\+|max|lite|fe(?![a-z])|mini|turbo|air|flip|pm(?![a-z]))|[a-z](?![a-z])|s\s?(?:pro|ultra))")
 
@@ -357,17 +357,34 @@ def model_name(name):
     """library.json 的型号写法变成比对规则，空格有没有都可以。"""
     words = re.findall(r"[a-z]+|\d+|[^\sa-z\d]", name.lower())
     return re.compile(r"(?<![a-z0-9])" + r"\s*".join(map(re.escape, words))
-                      + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g))") + OTHER_MODEL)
+                      + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g(?![a-z])))") + OTHER_MODEL)
 
 
-def build_library(data, rows, phones, posts):
-    """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。"""
+PLAIN = re.compile(r"\b[45]g\b|\d+\s*(?:gb|tb)|[\s+/()（）,，-]")
+
+
+def shop_links(rules, brand, goods):
+    """杰哥放过的商店链接，每个商店取最新一个。去掉型号后还有其他字的（手机壳、保护膜、整个系列）不算。"""
+    found = {}
+    for p in goods:  # 新的在前
+        name = p["name"].lower()
+        hit = next((m for m in (r.search(name) for r in rules) if m), None)
+        if hit and p["store"] not in found and not PLAIN.sub("", (name[:hit.start()] + name[hit.end():]).replace(brand.lower(), "")):
+            found[p["store"]] = p["url"]
+    return found
+
+
+def build_library(data, rows, phones, sheets, market=(), details=None, goods=()):
+    """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。
+    market 是 market.json 里还没拍过的手机，加进名单之后才拍的影片才算数，拍了就自动变成「杰哥拍过」。"""
     films = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"]).lower())) for x in rows if x["k"] == "v"]
     near = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"] + " / " + x.get("s", "")).lower())) for x in rows if x["k"] == "p"]
     by_phone = {p["id"]: p for p in phones}
     items = [dict(x) for x in data.get("phones", [])]
     known = {x.get("phone") for x in items} | set(data.get("not", []))
     items += [{"id": p["id"], "brand": p["brand"], "name": p["name"], "phone": p["id"]} for p in phones if p["film"] and p["id"] not in known]
+    mine = {x["id"] for x in items}
+    items += [dict(x) for x in market if x["id"] not in mine and x["id"] not in by_phone]
     done = []
     for x in items:
         p = by_phone.get(x.get("phone"))
@@ -375,10 +392,19 @@ def build_library(data, rows, phones, posts):
         add, skip = set(x.get("add", [])), set(x.get("skip", []))
         own = [v for v, t in films if v["i"] not in skip and (v["i"] in add or any(r.search(t) for r in rules)
                                                              or (p and p["film"] == "https://www.facebook.com/" + v["l"]))]
-        if own:
+        if x.get("added"):
+            own = [v for v in own if v["d"][:10] >= x["added"]]
+        base = {**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"]), "detail": (details or {}).get(x["id"])}
+        shops = shop_links(rules, x["brand"], goods)
+        if p and p.get("buy"):
+            shops["Shopee"] = p["buy"]
+        base["shops"] = {k: shops[k] for k in ("Shopee",) if k in shops}  # 杰哥说手机库不放 Lazada
+        if not own and x.get("added"):
+            done.append({**base, "films": [], "cover": "", "posts": []})
+        elif own:
             own.sort(key=lambda v: v["d"], reverse=True)
             cover = next((v["c"] for v in own if v.get("c") and "-v." not in v["c"]), own[0].get("c", ""))
-            done.append({**x, "ram": 0, "storage": 0, "info": p, "films": own, "cover": cover,
+            done.append({**base, "films": own, "cover": cover,
                          "posts": [v for v, t in near if any(r.search(t) for r in rules)][:6]})
     return sorted(done, key=pages.natural)
 
@@ -557,7 +583,9 @@ def update():
             films = [v for v in shown if name.search(near(v)) or v["link"] == p["film"]]
             return [by_id[v["id"]] for v in films[:6]], [by_id[x["id"]] for x in posts if name.search(near(x) + x["raw"])][:3]
 
-        library = build_library(load(ROOT / "library.json", {}), rows, phones, posts)
+        library = build_library(load(ROOT / "library.json", {}), rows, phones, load(ROOT / "library-specs.json", {}), load(ROOT / "market.json", {}).get("phones", []),
+                                load(ROOT / "library-details.json", {}),
+                                [g for x in sorted([*shown, *posts], key=lambda x: x["date"], reverse=True) for g in content.get(x["id"], {}).get("products", [])])
 
         page = PAGE.read_text(encoding="utf-8")
         # 首页同一条内容只出现一次：依编号和去掉参数的网址判断
@@ -576,7 +604,7 @@ def update():
         parts = {
             "lead": pages.home_lead(lead), "feed": pages.home_feed(feed), "budget": pages.home_budget(),
             "films": pages.home_films(wide, tall, len(shown)),
-            "guides": pages.home_guides(guides, phones, deals, len(library)),
+            "guides": pages.home_guides(guides, phones, deals, sum(bool(x["films"]) for x in library)),
             "posts": pages.home_more([x for x in rest if x["k"] == "p"][:6], len(posts)),
             "audience": pages.audience(business), "contact": pages.contact(business),
             "deals-nav": '<li><a href="/deals/">优惠</a></li>' if deals else "",

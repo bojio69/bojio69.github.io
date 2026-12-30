@@ -359,7 +359,21 @@ def model_name(name):
                       + ("" if words[-1].isdigit() or words[-1] in SUFFIX else r"(?!\s*\d+(?!\d|g(?![a-z])))") + OTHER_MODEL)
 
 
-def build_library(data, rows, phones, sheets, market=(), details=None):
+PLAIN = re.compile(r"\b[45]g\b|\d+\s*(?:gb|tb)|[\s+/()（）,，-]")
+
+
+def shop_links(rules, brand, goods):
+    """杰哥放过的商店链接，每个商店取最新一个。去掉型号后还有其他字的（手机壳、保护膜、整个系列）不算。"""
+    found = {}
+    for p in goods:  # 新的在前
+        name = p["name"].lower()
+        hit = next((m for m in (r.search(name) for r in rules) if m), None)
+        if hit and p["store"] not in found and not PLAIN.sub("", (name[:hit.start()] + name[hit.end():]).replace(brand.lower(), "")):
+            found[p["store"]] = p["url"]
+    return found
+
+
+def build_library(data, rows, phones, sheets, market=(), details=None, goods=()):
     """杰哥亲测手机库：每款手机配上自己的影片。新影片的标题写了型号就会自动加进来。
     market 是 market.json 里还没拍过的手机，加进名单之后才拍的影片才算数，拍了就自动变成「杰哥拍过」。"""
     films = [(x, re.sub(r"\s+", " ", unicodedata.normalize("NFKC", x["t"]).lower())) for x in rows if x["k"] == "v"]
@@ -380,6 +394,10 @@ def build_library(data, rows, phones, sheets, market=(), details=None):
         if x.get("added"):
             own = [v for v in own if v["d"][:10] >= x["added"]]
         base = {**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"]), "detail": (details or {}).get(x["id"])}
+        shops = shop_links(rules, x["brand"], goods)
+        if p and p.get("buy"):
+            shops["Shopee"] = p["buy"]
+        base["shops"] = {k: shops[k] for k in ("Shopee", "Lazada") if k in shops}
         if not own and x.get("added"):
             done.append({**base, "films": [], "cover": "", "posts": []})
         elif own:
@@ -562,7 +580,8 @@ def update():
             return [by_id[v["id"]] for v in films[:6]], [by_id[x["id"]] for x in posts if name.search(near(x) + x["raw"])][:3]
 
         library = build_library(load(ROOT / "library.json", {}), rows, phones, load(ROOT / "library-specs.json", {}), load(ROOT / "market.json", {}).get("phones", []),
-                                load(ROOT / "library-details.json", {}))
+                                load(ROOT / "library-details.json", {}),
+                                [g for x in sorted([*shown, *posts], key=lambda x: x["date"], reverse=True) for g in content.get(x["id"], {}).get("products", [])])
 
         page = PAGE.read_text(encoding="utf-8")
         # 首页同一条内容只出现一次：依编号和去掉参数的网址判断

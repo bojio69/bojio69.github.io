@@ -740,6 +740,19 @@ def library_uses(p, sheet):
     return {**uses, **sheet.get("uses", {})}
 
 
+def quick(x, page=False):
+    """手机名字下面的小按钮：杰哥的影片和他放过的商店链接。都没有就不显示。"""
+    films, name = x["films"], e(x["name"])
+    links = ""
+    if films:
+        text = f"看影片（{len(films)}）" if page and len(films) > 1 else "看影片"
+        go = 'href="#films"' if page and len(films) > 1 else f'href="https://www.facebook.com/{e(films[0]["l"])}" {OUT} data-ev="watch" data-id="{e(films[0]["i"])}" data-to="Facebook"'
+        links += f'<a {go} aria-label="{name}，看杰哥的影片" class="film"><span>{text}</span></a>'
+    for store, url in x.get("shops", {}).items():
+        links += f'<a href="{e(url)}" {BUY} data-ev="shop" data-id="{e(x["id"])}" data-to="{store}" aria-label="{name}，去 {store}"><span>{store}</span></a>'
+    return f'<div class="quick">{links}</div>' if links else ""
+
+
 def library_row(x):
     p, films = x["info"], x["films"]
     if films:
@@ -765,12 +778,12 @@ def library_row(x):
     if p:
         data += f' data-now data-price="{p["price"] or ""}"'
     return f'''
-            <li {data}><a href="{link}">{pic}<span><b>{e(x["name"])}</b><small>{word}</small>{price}{why}</span></a></li>'''
+            <li {data}><a href="{link}">{pic}<span><b>{e(x["name"])}</b><small>{word}</small>{price}{why}</span></a>{quick(x)}</li>'''
 
 
 def library_page(library, phones):
     have = {x["info"]["id"] for x in library if x["info"]}
-    extra = [{"brand": p["brand"], "name": p["name"], "ram": 0, "storage": 0, "info": p, "uses": p["uses"], "films": []} for p in phones if p["id"] not in have]
+    extra = [{"id": p["id"], "shops": {"Shopee": p["buy"]} if p["buy"] else {}, "brand": p["brand"], "name": p["name"], "ram": 0, "storage": 0, "info": p, "uses": p["uses"], "films": []} for p in phones if p["id"] not in have]
     rows, groups = sorted([*library, *extra], key=natural), {}
     for x in rows:
         groups.setdefault(x["brand"], []).append(x)
@@ -871,7 +884,7 @@ def library_new(x, same):
     <article class="wrap page lib-page">
       <a href="/library/" class="back">返回手机库</a>
       <h1 class="h-section">{e(x["name"])}</h1>
-      <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>
+      <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>{quick(x)}
       {photo}
       <p>{year} 年 {int(month)} 月推出，马来西亚有卖。{cost}</p>
       {(detail_table(x["detail"], x["sheet"]) if x.get("detail") else sheet_table(x["sheet"])) or '<p class="order">规格还在整理。</p>'}
@@ -898,8 +911,8 @@ def library_phone(x, same, small):
     <article class="wrap page lib-page">
       <a href="/library/" class="back">返回手机库</a>
       <h1 class="h-section">{e(x["name"])}</h1>
-      <p class="lead">杰哥在 {years(x)} 年拍过 {len(films)} 条影片。</p>{note}
-      <h2 class="h-row">杰哥的影片</h2>
+      <p class="lead">杰哥在 {years(x)} 年拍过 {len(films)} 条影片。</p>{quick(x, True)}{note}
+      <h2 class="h-row" id="films">杰哥的影片</h2>
       <div class="c-grid">{"".join(news_card(v, 3, n > 2) for n, v in enumerate(films))}
       </div>
       {facts}

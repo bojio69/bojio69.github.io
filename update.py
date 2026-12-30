@@ -397,7 +397,7 @@ def build_library(data, rows, phones, sheets, market=(), details=None, goods=())
         shops = shop_links(rules, x["brand"], goods)
         if p and p.get("buy"):
             shops["Shopee"] = p["buy"]
-        base["shops"] = {k: shops[k] for k in ("Shopee", "Lazada") if k in shops}
+        base["shops"] = {k: shops[k] for k in ("Shopee",) if k in shops}  # 杰哥说手机库不放 Lazada
         if not own and x.get("added"):
             done.append({**base, "films": [], "cover": "", "posts": []})
         elif own:

@@ -730,10 +730,78 @@ LOCAL = "以上规格是马来西亚版。"
 NOTE = "资料来自官网和互联网，可能会出错，请注意甄别。"
 
 
-def library_uses(p, sheet):
+def spec_uses(d, old=None, price=None):
+    """从详细规格判断用途。每一项都要有写明的规格做依据，没写的不猜。"""
+    old = old or {}  # 简单规格：详细规格没写的才用它补
+    get = lambda g, k: d.get(g, {}).get(k, "")
+    uses = {}
+    screen, main, tele, video, chip = get("屏幕", "尺寸"), get("后置镜头", "主摄"), get("后置镜头", "长焦"), get("后置镜头", "录像"), get("性能", "处理器") or old.get("chip", "")
+    size = re.match(r"([\d.]+) 寸", screen)
+    size = size or re.match(r"([\d.]+) 寸", old.get("screen", ""))
+    size = float(size[1]) if size else 0
+    fold = bool(get("屏幕", "外屏")) or "屏" in screen
+    mah = re.search(r"(\d{1,2},\d{3}|\d{4,5})\s*mAh", get("电池和充电", "电池"))
+    mah = int(mah[1].replace(",", "")) if mah else old.get("battery", 0)
+    hz = max([int(x) for x in re.findall(r"(\d+)\s*Hz", get("屏幕", "刷新率") or old.get("screen", ""))] or [0])
+    watt = max([int(x) for x in re.findall(r"(\d+)\s*W", get("电池和充电", "有线快充"))] or [old.get("charge", 0) or 0])
+    mp = re.match(r"(\d+)MP", main)
+    inch = re.search(r"1/(1\.\d+) 寸", main)
+    brand = next((b for b in ("蔡司", "哈苏", "徕卡") if b in main + tele + get("后置镜头", "超广角")), "")
+    ois = re.search(r"OIS|光学防抖", main)
+    tele_mp = re.match(r"(\d+)MP", tele)
+    # 摄影
+    why = []
+    if mp and int(mp[1]) >= 100: why.append(mp[0] + " 主摄")
+    elif "（1 寸）" in main or "传感器 1 寸" in main or "1 寸传感器" in main: why.append("1 寸大底主摄")
+    elif inch and float(inch[1]) <= 1.35: why.append(f"1/{inch[1]} 寸大底主摄")
+    if tele_mp and int(tele_mp[1]) >= 8: why.append(tele_mp[0] + (" 潜望长焦" if "潜望" in tele else " 长焦"))
+    if brand: why.append(brand + "影像")
+    if why: uses["摄影"] = "，".join(why)
+    # 视频：4K 60fps 加防抖，或 8K
+    if re.search(r"4K[^；]*(?:60|120)\s*fps|4K 60", video) and ois:
+        uses["视频"] = "4K 60fps 录像，光学防抖" + ("，前镜头也能拍 4K" if "4K" in get("前置镜头", "录像") else "")
+    # 游戏
+    top = re.search(r"Snapdragon 8(?:\d\d|s| |\+|$)|Dimensity (?:8|9)\d{3}|Exynos 2\d00|A1[4-9]|A[2-9]\d (?:Pro|Bionic)|Kirin 90\d\d|骁龙 8", chip)
+    fan = "风扇" in get("性能", "散热")
+    short = re.sub(r"（.*?）|MediaTek |Qualcomm |Mobile Platform|for Galaxy", "", chip).split("、")[0].split("；")[0].strip()
+    if (top or fan) and hz >= 120:
+        uses["游戏"] = f"{short}，{hz}Hz 屏幕" + ("，内置风扇" if fan else "")
+    # 续航
+    play = re.search(r"(?:视频|影片)播放最长 (\d+) 小时", get("电池和充电", "电池"))
+    if mah >= 6000: uses["续航"] = f"{mah:,}mAh 电池" + (f"，{watt}W 快充" if watt >= 18 else "")
+    elif not mah and play and int(play[1]) >= 28: uses["续航"] = f"视频播放最长 {play[1]} 小时"
+    # 均衡
+    mem = get("性能", "内存和容量")
+    ram = max([int(x) for x in re.findall(r"(\d+)GB\s*\+", mem) + re.findall(r"(\d+)GB", (re.search(r"内存 ([^，]+)", mem) or [""])[0])] or [0])
+    res = [int(x) for x in re.findall(r"\d{3,4}", get("屏幕", "分辨率"))[:2]]
+    if ram >= 8 and hz >= 90 and mah >= 4500 and watt >= 18 and res and min(res) >= 1000:
+        uses["均衡"] = f"{ram}GB 内存，{hz}Hz 屏幕，{mah:,}mAh 电池"
+    if 0 < size < 6.4 and not fold: uses["小屏"] = f"{size:g} 寸屏幕"
+    ip = re.findall(r"IP6[5-9]K?", get("机身", "防水防尘") or old.get("protect", ""))
+    if ip: uses["耐用"] = "、".join(dict.fromkeys(ip)) + " 防水防尘"
+    elif get("机身", "耐用认证"): uses["耐用"] = get("机身", "耐用认证")
+    if price and price <= 1000 and mah >= 5000 and size >= 6.5:
+        uses["长辈"] = f"{size:g} 寸大屏，{mah:,}mAh 电池，上市价 RM{price:,}"
+    return {u: uses[u] for u in ("摄影", "视频", "游戏", "续航", "均衡", "小屏", "耐用", "长辈") if u in uses}
+
+
+# 手机库的分类标准，写给网友看的，跟上面 spec_uses 一致
+USE_RULES = {"摄影": "有长焦镜头、1 亿像素或以上的主摄、大底主摄，或蔡司、哈苏、徕卡影像", "视频": "能拍 4K 60fps，主摄有光学防抖",
+             "游戏": "旗舰级处理器或内置风扇，屏幕 120Hz 或以上", "续航": "电池 6,000mAh 或以上，iPhone 看官方播放时间",
+             "均衡": "内存 8GB 或以上，屏幕 90Hz 或以上而且够清晰，电池 4,500mAh 或以上，充电 18W 或以上",
+             "小屏": "屏幕 6.4 寸以下，折叠机不算", "耐用": "IP65 或以上，或有耐用认证", "长辈": "上市价 RM1,000 以内，屏幕 6.5 寸或以上，电池 5,000mAh 或以上"}
+
+
+def library_uses(p, sheet, detail=None, price=None):
     """用途和依据。phones.json 有写的直接用，其余按 use_rules 从核实过的规格判断；规格没写的不猜。"""
-    if p:
-        return p["uses"]
+    auto = {}
+    if detail:
+        old = sheet["specs"] if sheet and sheet["area"] == detail["area"] else {}
+        auto = spec_uses(detail["detail"], old, price)
+    if p or detail:
+        mine = p["uses"] if p else (sheet or {}).get("uses", {})
+        auto = {**auto, **mine}
+        return {u: auto[u] for u in USE_ID if u in auto}
     if not sheet:
         return {}
     s, uses = sheet["specs"], {}
@@ -790,6 +858,7 @@ def library_row(x):
         word, link = "只有规格资料", f"/phones/{p['id']}/"
     price = f'<small class="cost">官方价 {money(p["price"])}</small>' if p and p["price"] is not None else ""
     why = "".join(f'<small class="why-use" data-why="{USE_ID[u]}" hidden><i>{u}</i>{e(t)}</small>' for u, t in x["uses"].items())
+    tags = f'<small class="tags">{" ".join(f"<i>{u}</i>" for u in x["uses"])}</small>' if x["uses"] else ""
     data = f'data-phone="{e((x["brand"] + " " + x["name"] + " " + " ".join(x.get("also", []))).lower())}"'
     if films:
         data += f' data-years="{" ".join(sorted({v["d"][:4] for v in films}))}"'
@@ -801,7 +870,7 @@ def library_row(x):
     if p:
         data += f' data-now data-price="{p["price"] or ""}"'
     return f'''
-            <li {data}><a href="{link}">{pic}<span><b>{e(x["name"])}</b><small>{word}</small>{price}{why}</span></a><button type="button" data-save data-id="{save_id(x)}" aria-label="收藏 {e(x["name"])}" aria-pressed="false" class="heart">{HEART}</button>{quick(x)}</li>'''
+            <li {data}><a href="{link}">{pic}<span><b>{e(x["name"])}</b><small>{word}</small>{price}{tags}{why}</span></a><button type="button" data-save data-id="{save_id(x)}" aria-label="收藏 {e(x["name"])}" aria-pressed="false" class="heart">{HEART}</button>{quick(x)}</li>'''
 
 
 def library_page(library, phones):
@@ -843,7 +912,7 @@ def library_page(library, phones):
         </div>
       </form>
       <div class="bar"><p class="count" role="status" data-count-text>共 {len(rows)} 款</p><button type="button" class="link" data-reset hidden>清空条件</button></div>
-      <p class="order" data-tip-use hidden>只列出已经分好用途的 {sorted_out} 款，其他手机的规格还在补。</p>
+      <p class="order" data-tip-use hidden>符合条件的才列出来。一共有 {sorted_out} 款分好了用途，其他的规格没有特别符合哪一类。</p>
       <p class="order" data-tip-price hidden>只列出现在买得到、而且有官方价的手机。</p>
       <p class="order">{ORDER}</p>
       <p class="none" data-none-fav hidden>你还没有收藏手机。按手机旁边的爱心就会放到这里。</p>
@@ -851,6 +920,7 @@ def library_page(library, phones):
       <div class="makers">{boxes}
       </div>
       <p class="fine">除了杰哥拍过的 {owned} 款，也列出 {len(extra)} 款现在买得到、只有规格资料的手机。年份是杰哥拍影片的年份，还没拍过的手机就是推出的年份。用途是按规格资料分的，不代表实测结果。要比较价格和规格，可以看<a href="/phones/">现在买得到的 {len(phones)} 款</a>。</p>
+      <details class="fine"><summary>用途是怎样分的</summary><ul>{"".join(f"<li>{u}：{t}</li>" for u, t in USE_RULES.items())}</ul></details>
     </section>'''
     return shell("杰哥亲测手机库", f"BOJIO 杰哥拍过的 {owned} 款手机，可以按用途、预算、品牌和年份找。", "/library/", body, look="mist", now="/library/", crumbs=[("亲测手机库", "/library/")])
 
@@ -899,6 +969,12 @@ def sheet_table(s):
             f'<p class="fine">{GLOBAL if s["area"] == "global" else LOCAL}{NOTE}</p>')
 
 
+def use_tags(x):
+    """手机页：适合什么用途和依据，按一下看同类手机。"""
+    rows = "".join(f'<li><a href="/library/?use={USE_ID[u]}">{u}</a><span>{e(t)}</span></li>' for u, t in x["uses"].items())
+    return f'<h2 class="h-row">适合</h2><ul class="use-tags">{rows}</ul>' if rows else ""
+
+
 def same_brand(x, same):
     near = [y for y in same if y["films"]] or same
     return f'<h2 class="h-row">其他 {e(x["brand"])} 手机</h2><ul class="lib-more">{"".join(f'<li><a href="/library/{y["id"]}/">{e(y["name"])}</a></li>' for y in near)}</ul>' if near else ""
@@ -916,6 +992,7 @@ def library_new(x, same):
       <p class="lead">杰哥还没拍过这款，这里只有规格资料。</p>{quick(x, True)}
       {photo}
       <p>{year} 年 {int(month)} 月推出。{cost}</p>
+      {use_tags(x)}
       {(detail_table(x["detail"], x["sheet"], x["brand"]) if x.get("detail") else sheet_table(x["sheet"])) or '<p class="order">规格还在整理。</p>'}
       {same_brand(x, same)}
     </article>'''
@@ -941,6 +1018,7 @@ def library_phone(x, same, small):
       <a href="/library/" class="back">返回手机库</a>
       <h1 class="h-section">{e(x["name"])}</h1>
       <p class="lead">杰哥在 {years(x)} 年拍过 {len(films)} 条影片。</p>{quick(x, True)}{note}
+      {use_tags(x)}
       <h2 class="h-row" id="films">杰哥的影片</h2>
       <div class="c-grid">{"".join(news_card(v, 3, n > 2) for n, v in enumerate(films))}
       </div>

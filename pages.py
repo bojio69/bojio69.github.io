@@ -632,6 +632,11 @@ def go_to(x):
     return f'href="https://www.facebook.com/{e(x["l"])}" {OUT} data-ev="{"watch" if x["k"] == "v" else "post"}" data-id="{e(x["i"])}" data-to="Facebook"'
 
 
+def ems(text):
+    """标题排成一行大概要多少个字宽（粗体），CSS 用它把长标题自动缩小到一行。宁可多算一点，不要切到字。"""
+    return round(sum(1 if ord(c) > 0x2E7F else 0.3 if c in " .,:;!|'il1I" else 0.93 if c in "MW%@—…" else 0.7 if c.isupper() else 0.62 for c in text) * 1.075 + 0.1, 2)
+
+
 def home_lead(items):
     """首页头条：几条轮流向左滑，js/site.js 负责自动换；没有 JavaScript 时可以自己左右滑。"""
     def one(x, n):
@@ -642,7 +647,7 @@ def home_lead(items):
           <li class="lead-box">
             <a {go_to(x)} class="lead-pic" tabindex="-1" aria-hidden="true"><img src="/{e(x["pic"])}" alt="" width="{x["size"][0]}" height="{x["size"][1]}" {load}>{play}</a>
             {meta(x)}
-            <h2><a {go_to(x)}>{e(x["t"])}</a></h2>{intro}
+            <h2 style="--w:{ems(x["t"])}"><a {go_to(x)}>{e(x["t"])}</a></h2>{intro}
           </li>'''
     return f'''
         <section class="leads" aria-label="头条" data-leads>

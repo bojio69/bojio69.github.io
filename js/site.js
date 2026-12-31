@@ -24,6 +24,53 @@
   const keep = (k, v) => { memory[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 只留在本页 */ } };
   const PICKED = "bojio.compare", SAVED = "bojio.saved", MAX = 4;
 
+  // 首页头条：每 5 秒向左滑到下一条，走完接回第一条。手指滑、鼠标停在上面、切去别的分页时先停
+  const leads = $("[data-leads]"), row = leads && $(".slides", leads);
+  if (row && row.children.length > 1) {
+    const total = row.children.length, twin = row.firstElementChild.cloneNode(true);
+    twin.inert = true; twin.setAttribute("aria-hidden", "true");
+    row.append(twin); // 最后面放一份第一条，滑到它再悄悄跳回开头，看起来就是一直向左
+    const nav = document.createElement("div");
+    nav.className = "lead-nav";
+    nav.innerHTML = Array.from({ length: total }, (_, n) => `<button type="button" data-go="${n}" aria-label="第 ${n + 1} 条头条"><i></i></button>`).join("")
+      + '<button type="button" class="hold"></button>';
+    leads.append(nav);
+    const hold = $(".hold", nav), dots = $$("[data-go]", nav);
+    let clock, held = still, over = false, seen = true, rest;
+    const step = () => twin.offsetLeft / total;
+    const at = () => Math.round(row.scrollLeft / step());
+    const move = (n, soft = true) => row.scrollTo({ left: n * step(), behavior: soft && !still ? "smooth" : "instant" });
+    const mark = () => dots.forEach((d, n) => d.toggleAttribute("aria-current", n === at() % total));
+    const run = () => {
+      clearTimeout(clock);
+      if (!held && !over && seen && !document.hidden && !row.contains(document.activeElement)) clock = setTimeout(() => move(at() + 1), 5000);
+    };
+    const face = () => {
+      hold.setAttribute("aria-label", held ? "继续自动播放头条" : "暂停自动播放头条");
+      hold.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${held ? "M4 2l10 6-10 6z" : "M3 2h3.5v12H3zM9.5 2H13v12H9.5z"}"/></svg>`;
+    };
+    row.addEventListener("scroll", () => {
+      mark(); clearTimeout(clock); clearTimeout(rest);
+      rest = setTimeout(() => { if (at() >= total) move(0, false); run(); }, 160);
+    }, { passive: true });
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b === hold) { held = !held; face(); run(); } else move(+b.dataset.go);
+    });
+    leads.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { over = true; run(); } });
+    leads.addEventListener("pointerleave", () => { over = false; run(); });
+    row.addEventListener("touchstart", () => clearTimeout(clock), { passive: true });
+    row.addEventListener("touchend", run, { passive: true });
+    for (const n of ["focusin", "focusout"]) row.addEventListener(n, () => setTimeout(run));
+    document.addEventListener("visibilitychange", run);
+    addEventListener("resize", () => { if (at() >= total) move(0, false); });
+    new IntersectionObserver(([x]) => { seen = x.isIntersecting; run(); }).observe(leads);
+    const ready = () => $$("img", row).forEach((x) => { x.loading = "eager"; }); // 先把后面几张图准备好，滑过去才不会空白
+    if (document.readyState === "complete") ready(); else addEventListener("load", ready);
+    face(); mark(); run();
+  }
+
   // 提示
   let timer;
   const say = (text, link) => { // link：文字后面可以按的部分 [文字, 网址, 后面的字]

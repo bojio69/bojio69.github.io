@@ -486,21 +486,37 @@ def crop(path, box, width=1280):
         return target.relative_to(ROOT).as_posix(), image.size
 
 
-def front(items, picks, today):
-    """选主打：设定里第一条还有效而且有封面的；都不行就用最近有横图的内容。"""
-    known = {x["i"]: x for x in items}
-    for p in picks:
-        x = known.get(p.get("id"))
-        if x and x["cover"] and not (p.get("until") and p["until"] < today) and (ROOT / x["cover"]).exists():
-            try:
-                pic, size = crop(x["cover"], p.get("crop") or [0, 0, 1, 1])
-            except (OSError, ValueError, ImportError, TypeError, IndexError):
+def side_bars(path):
+    """直拍影片硬放进横封面，左右两边是黑边或糊掉的暗图，不适合当头条。"""
+    from PIL import Image, ImageStat
+    with Image.open(ROOT / path) as image:
+        g = image.convert("L").resize((100, 56))
+    light = lambda l, r: ImageStat.Stat(g.crop((l, 0, r, 56))).mean[0]
+    return max(light(0, 25), light(75, 100)) < light(36, 64) * 0.45
+
+
+def fronts(items, picks, today, most=6):
+    """首页轮播的头条：设定里还有效的排最前，后面接最近的内容，全部裁成 16:9。贴文海报的标题都在上面，所以从上面裁。"""
+    known, out = {x["i"]: x for x in items}, []
+    chosen = [(known[p["id"]], p) for p in picks if p.get("id") in known and not (p.get("until") and p["until"] < today)][:most]
+    ids = {x["i"] for x, _ in chosen}
+    for x, p in [*chosen, *((x, {}) for x in items[:30] if x["i"] not in ids)]:
+        if len(out) == most:
+            break
+        if not x["cover"] or "-v." in x["cover"] or not (ROOT / x["cover"]).exists():
+            continue
+        try:
+            from PIL import Image
+            if not p and x["k"] == "v" and side_bars(x["cover"]):
                 continue
-            return {**x, "t": p.get("title") or x["t"], "lead": p.get("lead") or short(x.get("s", ""), 60), "pic": pic, "size": size}
-    flat = [x for x in items if x["cover"] and "-v." not in x["cover"]]
-    x = next((x for x in flat[:10] if x["k"] == "v"), flat[0])  # 影片封面是横的，比方形的贴文图合适
-    pic, size = crop(x["cover"], [0, 0, 1, 1])
-    return {**x, "lead": short(x.get("s", ""), 60), "pic": pic, "size": size}
+            with Image.open(ROOT / x["cover"]) as image:
+                w, h = image.size
+            left, top, right = (p.get("crop") or [0, 0, 1, 1])[:3]
+            pic, size = crop(x["cover"], [left, top, right, min(1, round(top + (right - left) * w * 9 / 16 / h, 4))])
+        except (OSError, ValueError, ImportError, TypeError, IndexError):
+            continue
+        out.append({**x, "t": p.get("title") or x["t"], "lead": p.get("lead") or short(x.get("s", ""), 60), "pic": pic, "size": size})
+    return out
 
 
 def index_rows(videos, posts, content, titles):
@@ -596,13 +612,13 @@ def update():
             if x["i"] not in seen and bare_link(x["l"]) not in seen:
                 seen |= {x["i"], bare_link(x["l"])}
                 flow.append({**x, "cover": cover[x["i"]]})
-        lead = front(flow, load(ROOT / "featured.json", {}).get("list", []), datetime.now(MYT).date().isoformat())
-        rest = [x for x in flow if x["i"] != lead["i"]]
+        leads = fronts(flow, load(ROOT / "featured.json", {}).get("list", []), datetime.now(MYT).date().isoformat())
+        rest = [x for x in flow if x["i"] not in {y["i"] for y in leads}]
         feed, rest = rest[:3], rest[3:]
         wide = [x for x in rest if x["k"] == "v" and "-v." not in x["cover"]][:COUNT]
         tall = [x for x in rest if x["k"] == "v" and "-v." in x["cover"]][:6]
         parts = {
-            "lead": pages.home_lead(lead), "feed": pages.home_feed(feed), "budget": pages.home_budget(),
+            "lead": pages.home_lead(leads), "feed": pages.home_feed(feed), "budget": pages.home_budget(),
             "films": pages.home_films(wide, tall, len(shown)),
             "guides": pages.home_guides(guides, phones, deals, sum(bool(x["films"]) for x in library)),
             "posts": pages.home_more([x for x in rest if x["k"] == "p"][:6], len(posts)),

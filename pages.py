@@ -632,16 +632,23 @@ def go_to(x):
     return f'href="https://www.facebook.com/{e(x["l"])}" {OUT} data-ev="{"watch" if x["k"] == "v" else "post"}" data-id="{e(x["i"])}" data-to="Facebook"'
 
 
-def home_lead(x):
-    """首页左边的主打：图片和标题都打开原帖。"""
-    intro = f'\n          <p class="intro">{e(x["lead"])}</p>' if x["lead"] else ""
-    play = '<span class="where">Facebook</span>' if x["k"] == "v" else ""
+def home_lead(items):
+    """首页头条：几条轮流向左滑，js/site.js 负责自动换；没有 JavaScript 时可以自己左右滑。"""
+    def one(x, n):
+        intro = f'<p class="intro">{e(x["lead"])}</p>' if x["lead"] else ""
+        play = '<span class="where">Facebook</span>' if x["k"] == "v" else ""
+        load = 'fetchpriority="high"' if n == 0 else 'loading="lazy" decoding="async"'
+        return f'''
+          <li class="lead-box">
+            <a {go_to(x)} class="lead-pic" tabindex="-1" aria-hidden="true"><img src="/{e(x["pic"])}" alt="" width="{x["size"][0]}" height="{x["size"][1]}" {load}>{play}</a>
+            {meta(x)}
+            <h2><a {go_to(x)}>{e(x["t"])}</a></h2>{intro}
+          </li>'''
     return f'''
-        <article class="lead-box">
-          <a {go_to(x)} class="lead-pic" tabindex="-1" aria-hidden="true"><img src="/{e(x["pic"])}" alt="" width="{x["size"][0]}" height="{x["size"][1]}" fetchpriority="high">{play}</a>
-          {meta(x)}
-          <h2><a {go_to(x)}>{e(x["t"])}</a></h2>{intro}
-        </article>'''
+        <section class="leads" aria-label="头条" data-leads>
+          <ul class="slides">{"".join(one(x, n) for n, x in enumerate(items))}
+          </ul>
+        </section>'''
 
 
 def home_feed(items):

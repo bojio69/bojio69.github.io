@@ -547,7 +547,7 @@ def search_page(cards, total, posts):
 # ---------- 商务合作 ----------
 
 def wan(n):
-    return f"{n / 10000:g} 万"
+    return f"{n // 1000 / 10:g} 万"  # 只留一位小数，不进位
 
 
 def mail(to, subject, lines):

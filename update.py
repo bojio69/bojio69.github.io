@@ -598,7 +598,7 @@ def update():
                 flow.append({**x, "cover": cover[x["i"]]})
         lead = front(flow, load(ROOT / "featured.json", {}).get("list", []), datetime.now(MYT).date().isoformat())
         rest = [x for x in flow if x["i"] != lead["i"]]
-        feed, rest = rest[:4], rest[4:]
+        feed, rest = rest[:3], rest[3:]
         wide = [x for x in rest if x["k"] == "v" and "-v." not in x["cover"]][:COUNT]
         tall = [x for x in rest if x["k"] == "v" and "-v." in x["cover"]][:6]
         parts = {

@@ -141,7 +141,7 @@ def check():
     b = read("business.json")
     if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", b.get("as_of", "")):
         bad.append("business.json：as_of 要写成 2026-03 这样")
-    if any(not isinstance(n, int) or n <= 0 for _, n in [*b.get("followers", []), *b.get("views_30d", [])]):
+    if any(not isinstance(n, int) or n <= 0 for _, n in [*b.get("followers", []), *b.get("views_28d", [])]):
         bad.append("business.json：粉丝和观看数要写整数")
     return bad
 

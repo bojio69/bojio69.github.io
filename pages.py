@@ -566,13 +566,13 @@ def audience(b, zh=True):
     num = wan if zh else (lambda n: f"{n:,}")
     rows = "".join(f'<tr><th scope="row">{"Xiaohongshu" if a == "小红书" and not zh else a}</th><td>{num(n)}</td></tr>' for a, n in b["followers"])
     big = f"{total // 10000} 万+" if zh else f"{total // 1000}K+"
-    views = ("，".join(f"{a} {wan(n)}次" for a, n in b["views_30d"]) if zh else ", ".join(f"{a} {n:,}" for a, n in b["views_30d"]))
+    views = ("，".join(f"{a} {wan(n)}次" for a, n in b["views_28d"]) if zh else ", ".join(f"{a} {n:,}" for a, n in b["views_28d"]))
     return f'''
           <p data-count class="big">{big}</p>
           <p class="strong">{"五个平台的粉丝加起来" if zh else "Combined followers on five platforms"}</p>
           <table class="specs"><caption class="sr">{"各平台粉丝数" if zh else "Followers by platform"}</caption><tbody>{rows}</tbody></table>
-          <p>{f"统计当时的 30 天观看：{views}。" if zh else f"Views over the 30 days to the reporting date: {views}."}</p>
-          <p class="fine">{f"历史数据，截至 {y}年{m}月。最新数字可以来信索取。" if zh else f"Historical figures as of {month}. Email us for the latest numbers."}</p>'''
+          <p>{f"最近 28 天的观看：{views}。" if zh else f"Views over the last 28 days: {views}."}</p>
+          <p class="fine">{f"数字截至 {y}年{m}月。要更详细的数据可以来信索取。" if zh else f"Figures as of {month}. Email us for more detailed numbers."}</p>'''
 
 
 def contact(b, zh=True):

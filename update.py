@@ -394,7 +394,7 @@ def build_library(data, rows, phones, sheets, market=(), details=None, goods=())
                                                              or (p and p["film"] == "https://www.facebook.com/" + v["l"]))]
         if x.get("added"):
             own = [v for v in own if v["d"][:10] >= x["added"]]
-        base = {**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"])), "sheet": sheets.get(x["id"]), "detail": (details or {}).get(x["id"])}
+        base = {**x, "ram": 0, "storage": 0, "info": p, "uses": pages.library_uses(p, sheets.get(x["id"]), (details or {}).get(x["id"]), x.get("price")), "sheet": sheets.get(x["id"]), "detail": (details or {}).get(x["id"])}
         shops = shop_links(rules, x["brand"], goods)
         if p and p.get("buy"):
             shops["Shopee"] = p["buy"]
